@@ -4,11 +4,11 @@
 
 **Blocked by:** 03 (Convidados), 05 (Financeiro Casamento), 06 (Financeiro Casados)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Aba `Preferências` com as colunas `id`, `email`, `bloco` (`convidados` | `buffet` | `financeiro_casados`), `visivel`
-- [ ] Tela inicial com os três blocos, reutilizando os cálculos dos tickets 03, 05 e 06
-- [ ] O bloco do buffet localiza o contrato pelo nome "Buffet". Se ele não existir, o bloco mostra que não há contrato
-- [ ] Opção para mostrar ou esconder cada bloco, salva por e-mail do usuário logado
-- [ ] Sem preferência salva para um bloco, ele aparece
-- [ ] Testes com a planilha em memória: preferências separadas por e-mail, padrão "tudo visível" e valores dos três blocos
+- [x] Aba `Preferências` com as colunas `id`, `email`, `bloco` (`convidados` | `buffet` | `financeiro_casados`), `visivel`
+- [x] Tela inicial com os três blocos, reutilizando os cálculos dos tickets 03, 05 e 06
+- [x] O bloco do buffet localiza o contrato pelo nome "Buffet". Se ele não existir, o bloco mostra que não há contrato
+- [x] Opção para mostrar ou esconder cada bloco, salva por e-mail do usuário logado
+- [x] Sem preferência salva para um bloco, ele aparece
+- [x] Testes com a planilha em memória: preferências separadas por e-mail, padrão "tudo visível" e valores dos três blocos

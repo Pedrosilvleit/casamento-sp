@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { PlanilhaEmMemoria } from "@/lib/planilha/memoria";
+import { adicionarConvidado, alternarPresenca } from "./convidados";
+import { adicionarContrato, adicionarPagamento } from "./financeiro-casamento";
+import { adicionarLancamento } from "./financeiro-casados";
+import { montarInicio } from "./inicio";
+import { definirVisibilidade, lerVisibilidade } from "./preferencias";
+
+const PEDRO = "pedrosilv.leit@gmail.com";
+const SOPHIA = "somedeiros14@gmail.com";
+
+describe("preferências da tela inicial", () => {
+  it("sem nada salvo, tudo aparece", async () => {
+    expect(await lerVisibilidade(new PlanilhaEmMemoria(), PEDRO)).toEqual({
+      convidados: true,
+      buffet: true,
+      financeiro_casados: true,
+    });
+  });
+
+  it("cada pessoa tem a sua escolha, salva na aba Preferências", async () => {
+    const planilha = new PlanilhaEmMemoria();
+    await definirVisibilidade(planilha, PEDRO, "financeiro_casados", false);
+    await definirVisibilidade(planilha, "SOMEDEIROS14@gmail.com", "buffet", false);
+    await definirVisibilidade(planilha, PEDRO, "financeiro_casados", true);
+    await definirVisibilidade(planilha, PEDRO, "convidados", false);
+
+    expect(await lerVisibilidade(planilha, PEDRO)).toEqual({
+      convidados: false,
+      buffet: true,
+      financeiro_casados: true,
+    });
+    expect(await lerVisibilidade(planilha, SOPHIA)).toEqual({
+      convidados: true,
+      buffet: false,
+      financeiro_casados: true,
+    });
+    // Uma linha por pessoa e bloco: mudar de novo atualiza em vez de duplicar.
+    expect((await planilha.lerAbaBruta("Preferências"))!.length).toBe(1 + 3);
+  });
+});
+
+describe("resumo da tela inicial", () => {
+  it("junta convidados, buffet e o mês atual do Financeiro Casados", async () => {
+    const planilha = new PlanilhaEmMemoria();
+    const ana = await adicionarConvidado(planilha, { nome: "Ana", tipo: "adulto", ate10Anos: false, familiaId: "", observacao: "" });
+    await adicionarConvidado(planilha, { nome: "Bia", tipo: "adulto", ate10Anos: false, familiaId: "", observacao: "" });
+    await alternarPresenca(planilha, ana.id, "2026-11-05");
+    const buffet = await adicionarContrato(planilha, { nome: "Buffet", valorTotal: 52000, prazo: "2027-06-25", situacao: "em_aberto", observacao: "" });
+    await adicionarPagamento(planilha, { data: "2026-03-01", contratoId: buffet.id, tipo: "entrada", valor: 24891.44, observacao: "" });
+    await adicionarLancamento(planilha, { data: "2026-11-02", tipo: "entrada", descricao: "Salário", categoria: "", valor: 1000 });
+    await adicionarLancamento(planilha, { data: "2026-10-02", tipo: "saida", descricao: "Antigo", categoria: "", valor: 500 });
+
+    const inicio = await montarInicio(planilha, PEDRO, "2026-11-05");
+
+    expect(inicio.convidados).toMatchObject({ confirmados: 1, pendentes: 1, naoVao: 0, vagasRestantes: 198 });
+    expect(inicio.buffet).toMatchObject({ pago: 24891.44, saldo: 27108.56, valorMensal: 3388.57 });
+    expect(inicio.casadosMesAtual).toMatchObject({ mes: "2026-11", saldo: 1000 });
+    expect(inicio.visibilidade.buffet).toBe(true);
+  });
+
+  it("sem contrato chamado Buffet, o bloco fica sem dados", async () => {
+    expect((await montarInicio(new PlanilhaEmMemoria(), PEDRO, "2026-11-05")).buffet).toBeUndefined();
+  });
+});
