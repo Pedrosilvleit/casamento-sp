@@ -1,0 +1,206 @@
+import { JWT } from "google-auth-library";
+import {
+  conferirCabecalho,
+  gerarId,
+  linhaParaRegistro,
+  linhaVazia,
+  registroParaLinha,
+  semId,
+} from "./comum";
+import {
+  RegistroNaoEncontrado,
+  type AcessoPlanilha,
+  type DadosRegistro,
+  type DefinicaoAba,
+  type Registro,
+} from "./tipos";
+
+const API = "https://sheets.googleapis.com/v4/spreadsheets";
+
+interface CredenciaisContaServico {
+  email: string;
+  chavePrivada: string;
+}
+
+/**
+ * Acesso real ao Google Planilhas, autenticado por uma conta de serviço.
+ * A planilha precisa estar compartilhada com o e-mail da conta de serviço como editora.
+ */
+export class PlanilhaGoogle implements AcessoPlanilha {
+  private cliente: JWT;
+  private idsDasAbas: Map<string, number> | null = null;
+
+  constructor(
+    private readonly planilhaId: string,
+    credenciais: CredenciaisContaServico,
+  ) {
+    this.cliente = new JWT({
+      email: credenciais.email,
+      key: credenciais.chavePrivada,
+      scopes: ["https://www.googleapis.com/auth/spreadsheets"],
+    });
+  }
+
+  async listar(aba: DefinicaoAba): Promise<Registro[]> {
+    const linhas = await this.lerAbaNova(aba);
+    return linhas
+      .slice(1)
+      .filter((linha) => !linhaVazia(linha))
+      .map((linha) => linhaParaRegistro(aba, linha));
+  }
+
+  async adicionar(aba: DefinicaoAba, dados: DadosRegistro): Promise<Registro> {
+    await this.lerAbaNova(aba); // garante a aba e confere o cabeçalho
+    const registro = linhaParaRegistro(
+      aba,
+      registroParaLinha(aba, { ...semId(dados), id: gerarId() }),
+    );
+    await this.requisitar(
+      `/values/${this.intervalo(aba.nome, "A1")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+      "POST",
+      { values: [registroParaLinha(aba, registro)] },
+    );
+    return registro;
+  }
+
+  async atualizar(aba: DefinicaoAba, id: string, dados: DadosRegistro): Promise<Registro> {
+    // Relê a aba antes de gravar: a linha pode ter mudado de lugar por edição manual.
+    const linhas = await this.lerAbaNova(aba);
+    const indice = this.indiceDoId(aba, linhas, id);
+    const novo = { ...linhaParaRegistro(aba, linhas[indice]), ...semId(dados), id } as Registro;
+    const numeroLinha = indice + 1;
+    const ultimaColuna = letraDaColuna(aba.colunas.length);
+    await this.requisitar(
+      `/values/${this.intervalo(aba.nome, `A${numeroLinha}:${ultimaColuna}${numeroLinha}`)}?valueInputOption=RAW`,
+      "PUT",
+      { values: [registroParaLinha(aba, novo)] },
+    );
+    return linhaParaRegistro(aba, registroParaLinha(aba, novo));
+  }
+
+  async excluir(aba: DefinicaoAba, id: string): Promise<void> {
+    const linhas = await this.lerAbaNova(aba);
+    const indice = this.indiceDoId(aba, linhas, id);
+    const sheetId = await this.idDaAba(aba.nome);
+    await this.requisitar(":batchUpdate", "POST", {
+      requests: [
+        {
+          deleteDimension: {
+            range: { sheetId, dimension: "ROWS", startIndex: indice, endIndex: indice + 1 },
+          },
+        },
+      ],
+    });
+  }
+
+  async lerAbaBruta(nomeAba: string): Promise<string[][] | null> {
+    if (!(await this.abaExiste(nomeAba))) return null;
+    return this.lerValores(nomeAba);
+  }
+
+  // ---------- internos ----------
+
+  private async lerAbaNova(aba: DefinicaoAba): Promise<string[][]> {
+    if (!(await this.abaExiste(aba.nome))) {
+      await this.criarAba(aba);
+      return [[...aba.colunas]];
+    }
+    const linhas = await this.lerValores(aba.nome);
+    if (linhas.length === 0 || linhaVazia(linhas[0])) {
+      await this.escreverCabecalho(aba);
+      return [[...aba.colunas]];
+    }
+    conferirCabecalho(aba, linhas[0]);
+    return linhas;
+  }
+
+  private async lerValores(nomeAba: string): Promise<string[][]> {
+    const resposta = await this.requisitar<{ values?: unknown[][] }>(
+      `/values/${this.intervalo(nomeAba, "A:ZZ")}?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING`,
+      "GET",
+    );
+    const valores = resposta.values ?? [];
+    const largura = Math.max(0, ...valores.map((linha) => linha.length));
+    return valores.map((linha) =>
+      Array.from({ length: largura }, (_, i) => (linha[i] == null ? "" : String(linha[i]))),
+    );
+  }
+
+  private async criarAba(aba: DefinicaoAba): Promise<void> {
+    await this.requisitar(":batchUpdate", "POST", {
+      requests: [{ addSheet: { properties: { title: aba.nome } } }],
+    });
+    this.idsDasAbas = null;
+    await this.escreverCabecalho(aba);
+  }
+
+  private async escreverCabecalho(aba: DefinicaoAba): Promise<void> {
+    const ultimaColuna = letraDaColuna(aba.colunas.length);
+    await this.requisitar(
+      `/values/${this.intervalo(aba.nome, `A1:${ultimaColuna}1`)}?valueInputOption=RAW`,
+      "PUT",
+      { values: [[...aba.colunas]] },
+    );
+  }
+
+  private async abaExiste(nomeAba: string): Promise<boolean> {
+    const ids = await this.carregarIdsDasAbas();
+    if (ids.has(nomeAba)) return true;
+    // A aba pode ter sido criada à mão depois do último carregamento.
+    this.idsDasAbas = null;
+    return (await this.carregarIdsDasAbas()).has(nomeAba);
+  }
+
+  private async idDaAba(nomeAba: string): Promise<number> {
+    const id = (await this.carregarIdsDasAbas()).get(nomeAba);
+    if (id === undefined) throw new Error(`Aba "${nomeAba}" não encontrada na planilha.`);
+    return id;
+  }
+
+  private async carregarIdsDasAbas(): Promise<Map<string, number>> {
+    if (!this.idsDasAbas) {
+      const resposta = await this.requisitar<{
+        sheets?: { properties: { sheetId: number; title: string } }[];
+      }>("?fields=sheets.properties(sheetId,title)", "GET");
+      this.idsDasAbas = new Map(
+        (resposta.sheets ?? []).map((s) => [s.properties.title, s.properties.sheetId]),
+      );
+    }
+    return this.idsDasAbas;
+  }
+
+  private indiceDoId(aba: DefinicaoAba, linhas: string[][], id: string): number {
+    const indice = linhas.findIndex((linha, i) => i > 0 && linha[0] === id);
+    if (indice === -1) throw new RegistroNaoEncontrado(aba.nome, id);
+    return indice;
+  }
+
+  private intervalo(nomeAba: string, celulas: string): string {
+    return encodeURIComponent(`'${nomeAba.replace(/'/g, "''")}'!${celulas}`);
+  }
+
+  private async requisitar<T = unknown>(
+    caminho: string,
+    metodo: "GET" | "POST" | "PUT",
+    corpo?: unknown,
+  ): Promise<T> {
+    const resposta = await this.cliente.request<T>({
+      url: `${API}/${this.planilhaId}${caminho}`,
+      method: metodo,
+      data: corpo,
+    });
+    return resposta.data;
+  }
+}
+
+/** 1 → A, 26 → Z, 27 → AA. */
+export function letraDaColuna(numero: number): string {
+  let letras = "";
+  let n = numero;
+  while (n > 0) {
+    const resto = (n - 1) % 26;
+    letras = String.fromCharCode(65 + resto) + letras;
+    n = Math.floor((n - 1) / 26);
+  }
+  return letras;
+}
