@@ -4,12 +4,12 @@
 
 **Blocked by:** 03 (Convidados)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Aba `Famílias` com as colunas `id`, `nome`, `lado` (`sophia` | `pedro` | `ambos`), `observacao` (criada se não existir)
-- [ ] Lista de famílias com adicionar, editar e excluir (com confirmação)
-- [ ] Campo família (opcional) no formulário do convidado, com as famílias cadastradas
-- [ ] Filtro por família na lista de convidados
-- [ ] Tela da família com os membros e a contagem de confirmados, pendentes e "não vai"
-- [ ] Excluir uma família limpa o `familia_id` dos convidados dela, sem apagá-los
-- [ ] Testes com a planilha em memória: ligar convidado a uma família, contagem de confirmados por família e exclusão que limpa o vínculo
+- [x] Aba `Famílias` com as colunas `id`, `nome`, `lado` (`sophia` | `pedro` | `ambos`), `observacao` (criada se não existir)
+- [x] Lista de famílias com adicionar, editar e excluir (com confirmação)
+- [x] Campo família (opcional) no formulário do convidado, com as famílias cadastradas
+- [x] Filtro por família na lista de convidados
+- [x] Tela da família com os membros e a contagem de confirmados, pendentes e "não vai"
+- [x] Excluir uma família limpa o `familia_id` dos convidados dela, sem apagá-los
+- [x] Testes com a planilha em memória: ligar convidado a uma família, contagem de confirmados por família e exclusão que limpa o vínculo

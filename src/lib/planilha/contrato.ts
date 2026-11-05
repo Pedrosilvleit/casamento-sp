@@ -126,6 +126,46 @@ export function contratoAcessoPlanilha(
       expect(await planilha.listar(pessoas)).toEqual([{ id: "a1", nome: "Ana", cidade: "Recife" }]);
     });
 
+    it("adiciona vários registros de uma vez, cada um com id próprio", async () => {
+      const planilha = criar();
+      const novos = await planilha.adicionarVarios(pessoas, [{ nome: "Ana" }, { nome: "Bia" }]);
+      expect(novos).toHaveLength(2);
+      expect(novos[0].id).not.toBe(novos[1].id);
+      expect((await planilha.listar(pessoas)).map((p) => p.nome)).toEqual(["Ana", "Bia"]);
+      expect(await planilha.adicionarVarios(pessoas, [])).toEqual([]);
+    });
+
+    it("atualiza vários registros de uma vez", async () => {
+      const planilha = criar({
+        Pessoas: [
+          ["id", "nome", "cidade"],
+          ["a1", "Ana", "Recife"],
+          ["b2", "Bia", "Natal"],
+          ["c3", "Cris", "Olinda"],
+        ],
+      });
+      await planilha.atualizarVarios(pessoas, [
+        { id: "c3", dados: { cidade: "Recife" } },
+        { id: "a1", dados: { nome: "Ana Maria" } },
+      ]);
+      expect(await planilha.listar(pessoas)).toEqual([
+        { id: "a1", nome: "Ana Maria", cidade: "Recife" },
+        { id: "b2", nome: "Bia", cidade: "Natal" },
+        { id: "c3", nome: "Cris", cidade: "Recife" },
+      ]);
+    });
+
+    it("não grava nada no lote se algum id não existe", async () => {
+      const planilha = criar({ Pessoas: [["id", "nome", "cidade"], ["a1", "Ana", ""]] });
+      await expect(
+        planilha.atualizarVarios(pessoas, [
+          { id: "a1", dados: { nome: "Mudou" } },
+          { id: "zz", dados: { nome: "X" } },
+        ]),
+      ).rejects.toBeInstanceOf(RegistroNaoEncontrado);
+      expect((await planilha.listar(pessoas))[0].nome).toBe("Ana");
+    });
+
     it("lê abas antigas em formato bruto e devolve null se a aba não existe", async () => {
       const planilha = criar({ "lista de convidados": [["Convidados"], ["Marcelo Medeiros"]] });
       expect(await planilha.lerAbaBruta("lista de convidados")).toEqual([

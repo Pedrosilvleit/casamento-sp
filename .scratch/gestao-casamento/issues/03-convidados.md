@@ -4,16 +4,16 @@
 
 **Blocked by:** 01 (Esqueleto: login, PWA e acesso à planilha)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Aba `Convidados` com as colunas `id`, `nome`, `tipo`, `ate_10_anos`, `familia_id`, `presenca`, `data_resposta`, `observacao` (criada se não existir)
-- [ ] Lista de convidados com busca por nome que não diferencia acentos nem maiúsculas
-- [ ] Filtros por presença (pendente, confirmado, não vai) e por tipo (adulto, criança)
-- [ ] Um toque na presença faz o ciclo pendente → confirmado → não vai → pendente
-- [ ] `data_resposta` recebe a data de hoje ao ir para confirmado ou não vai e é limpa ao voltar para pendente
-- [ ] Formulário para adicionar e editar (nome, tipo, "até 10 anos (não paga)", observação). O campo família fica para o ticket 04
-- [ ] Exclusão com confirmação, que apaga a linha da planilha
-- [ ] Totais: adultos, crianças, pagantes, não pagantes, vagas restantes (200 − pagantes com presença diferente de "não vai")
-- [ ] Alerta quando os pagantes passam de 200
-- [ ] A capacidade de 200 é uma constante do sistema
-- [ ] Testes com a planilha em memória e data injetável, cobrindo: ciclo de presença e data da resposta, busca sem acentos, filtros, cálculo de pagantes e vagas (pendente conta, "não vai" não conta, criança até 10 anos não conta) e alerta de capacidade
+- [x] Aba `Convidados` com as colunas `id`, `nome`, `tipo`, `ate_10_anos`, `familia_id`, `presenca`, `data_resposta`, `observacao` (criada se não existir)
+- [x] Lista de convidados com busca por nome que não diferencia acentos nem maiúsculas
+- [x] Filtros por presença (pendente, confirmado, não vai) e por tipo (adulto, criança)
+- [x] Um toque na presença faz o ciclo pendente → confirmado → não vai → pendente
+- [x] `data_resposta` recebe a data de hoje ao ir para confirmado ou não vai e é limpa ao voltar para pendente
+- [x] Formulário para adicionar e editar (nome, tipo, "até 10 anos (não paga)", observação). O campo família fica para o ticket 04
+- [x] Exclusão com confirmação, que apaga a linha da planilha
+- [x] Totais: adultos, crianças, pagantes, não pagantes, vagas restantes (200 − pagantes com presença diferente de "não vai")
+- [x] Alerta quando os pagantes passam de 200
+- [x] A capacidade de 200 é uma constante do sistema
+- [x] Testes com a planilha em memória e data injetável, cobrindo: ciclo de presença e data da resposta, busca sem acentos, filtros, cálculo de pagantes e vagas (pendente conta, "não vai" não conta, criança até 10 anos não conta) e alerta de capacidade

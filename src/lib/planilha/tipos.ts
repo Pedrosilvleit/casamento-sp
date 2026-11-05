@@ -24,8 +24,17 @@ export interface AcessoPlanilha {
   /** Adiciona um registro ao fim da aba, gerando um `id` único. Devolve o registro gravado. */
   adicionar(aba: DefinicaoAba, dados: DadosRegistro): Promise<Registro>;
 
+  /** Adiciona vários registros de uma vez (uma única chamada ao Google). */
+  adicionarVarios(aba: DefinicaoAba, lista: DadosRegistro[]): Promise<Registro[]>;
+
   /** Atualiza os campos informados do registro com esse `id`. Devolve o registro completo. */
   atualizar(aba: DefinicaoAba, id: string, dados: DadosRegistro): Promise<Registro>;
+
+  /** Atualiza vários registros de uma vez (uma leitura + uma gravação). */
+  atualizarVarios(
+    aba: DefinicaoAba,
+    alteracoes: { id: string; dados: DadosRegistro }[],
+  ): Promise<void>;
 
   /** Exclui a linha do registro com esse `id`. */
   excluir(aba: DefinicaoAba, id: string): Promise<void>;

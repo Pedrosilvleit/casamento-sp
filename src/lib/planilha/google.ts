@@ -50,32 +50,56 @@ export class PlanilhaGoogle implements AcessoPlanilha {
   }
 
   async adicionar(aba: DefinicaoAba, dados: DadosRegistro): Promise<Registro> {
+    const [registro] = await this.adicionarVarios(aba, [dados]);
+    return registro;
+  }
+
+  async adicionarVarios(aba: DefinicaoAba, lista: DadosRegistro[]): Promise<Registro[]> {
     await this.lerAbaNova(aba); // garante a aba e confere o cabeçalho
-    const registro = linhaParaRegistro(
-      aba,
-      registroParaLinha(aba, { ...semId(dados), id: gerarId() }),
+    if (lista.length === 0) return [];
+    const registros = lista.map((dados) =>
+      linhaParaRegistro(aba, registroParaLinha(aba, { ...semId(dados), id: gerarId() })),
     );
     await this.requisitar(
       `/values/${this.intervalo(aba.nome, "A1")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
       "POST",
-      { values: [registroParaLinha(aba, registro)] },
+      { values: registros.map((registro) => registroParaLinha(aba, registro)) },
     );
-    return registro;
+    return registros;
   }
 
   async atualizar(aba: DefinicaoAba, id: string, dados: DadosRegistro): Promise<Registro> {
-    // Relê a aba antes de gravar: a linha pode ter mudado de lugar por edição manual.
+    const [registro] = await this.gravarAlteracoes(aba, [{ id, dados }]);
+    return registro;
+  }
+
+  async atualizarVarios(
+    aba: DefinicaoAba,
+    alteracoes: { id: string; dados: DadosRegistro }[],
+  ): Promise<void> {
+    if (alteracoes.length > 0) await this.gravarAlteracoes(aba, alteracoes);
+  }
+
+  /** Relê a aba (a linha pode ter mudado de lugar por edição manual) e grava tudo numa chamada. */
+  private async gravarAlteracoes(
+    aba: DefinicaoAba,
+    alteracoes: { id: string; dados: DadosRegistro }[],
+  ): Promise<Registro[]> {
     const linhas = await this.lerAbaNova(aba);
-    const indice = this.indiceDoId(aba, linhas, id);
-    const novo = { ...linhaParaRegistro(aba, linhas[indice]), ...semId(dados), id } as Registro;
-    const numeroLinha = indice + 1;
     const ultimaColuna = letraDaColuna(aba.colunas.length);
-    await this.requisitar(
-      `/values/${this.intervalo(aba.nome, `A${numeroLinha}:${ultimaColuna}${numeroLinha}`)}?valueInputOption=RAW`,
-      "PUT",
-      { values: [registroParaLinha(aba, novo)] },
-    );
-    return linhaParaRegistro(aba, registroParaLinha(aba, novo));
+    const novos = alteracoes.map(({ id, dados }) => {
+      const indice = this.indiceDoId(aba, linhas, id);
+      const registro = { ...linhaParaRegistro(aba, linhas[indice]), ...semId(dados), id };
+      return { indice, linha: registroParaLinha(aba, registro) };
+    });
+    await this.requisitar("/values:batchUpdate", "POST", {
+      valueInputOption: "RAW",
+      data: novos.map(({ indice, linha }) => ({
+        range: `'${aba.nome.replace(/'/g, "''")}'!A${indice + 1}:${ultimaColuna}${indice + 1}`,
+        values: [linha],
+      })),
+    });
+    return novos.map(({ linha }) => linhaParaRegistro(aba, linha));
   }
 
   async excluir(aba: DefinicaoAba, id: string): Promise<void> {

@@ -44,22 +44,39 @@ export class PlanilhaEmMemoria implements AcessoPlanilha {
   }
 
   async adicionar(aba: DefinicaoAba, dados: DadosRegistro): Promise<Registro> {
-    const linhas = this.garantirAba(aba);
-    const registro = linhaParaRegistro(
-      aba,
-      registroParaLinha(aba, { ...semId(dados), id: gerarId() }),
-    );
-    linhas.push(registroParaLinha(aba, registro));
+    const [registro] = await this.adicionarVarios(aba, [dados]);
     return registro;
   }
 
-  async atualizar(aba: DefinicaoAba, id: string, dados: DadosRegistro): Promise<Registro> {
+  async adicionarVarios(aba: DefinicaoAba, lista: DadosRegistro[]): Promise<Registro[]> {
     const linhas = this.garantirAba(aba);
-    const indice = this.indiceDoId(aba, linhas, id);
-    const atual = linhaParaRegistro(aba, linhas[indice]);
-    const novo = { ...atual, ...semId(dados), id } as Registro;
-    linhas[indice] = registroParaLinha(aba, novo);
-    return linhaParaRegistro(aba, linhas[indice]);
+    return lista.map((dados) => {
+      const registro = linhaParaRegistro(
+        aba,
+        registroParaLinha(aba, { ...semId(dados), id: gerarId() }),
+      );
+      linhas.push(registroParaLinha(aba, registro));
+      return registro;
+    });
+  }
+
+  async atualizar(aba: DefinicaoAba, id: string, dados: DadosRegistro): Promise<Registro> {
+    await this.atualizarVarios(aba, [{ id, dados }]);
+    const linhas = this.garantirAba(aba);
+    return linhaParaRegistro(aba, linhas[this.indiceDoId(aba, linhas, id)]);
+  }
+
+  async atualizarVarios(
+    aba: DefinicaoAba,
+    alteracoes: { id: string; dados: DadosRegistro }[],
+  ): Promise<void> {
+    const linhas = this.garantirAba(aba);
+    // Confere todos os ids antes de gravar qualquer coisa.
+    const indices = alteracoes.map(({ id }) => this.indiceDoId(aba, linhas, id));
+    alteracoes.forEach(({ id, dados }, i) => {
+      const atual = linhaParaRegistro(aba, linhas[indices[i]]);
+      linhas[indices[i]] = registroParaLinha(aba, { ...atual, ...semId(dados), id });
+    });
   }
 
   async excluir(aba: DefinicaoAba, id: string): Promise<void> {
