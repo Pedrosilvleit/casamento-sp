@@ -454,3 +454,15 @@ table.tabela th.valor {
 .rolagem {
   overflow-x: auto;
 }
+
+button.seta {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  font-size: 1.1rem;
+}
+
+button.seta:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
