@@ -15,6 +15,9 @@ export default async function LayoutPainel({ children }: { children: React.React
           </Link>
           <div className="usuario">
             <span>{email}</span>
+            <Link href="/admin" aria-label="Administração" title="Administração">
+              ⚙
+            </Link>
             <form
               action={async () => {
                 "use server";

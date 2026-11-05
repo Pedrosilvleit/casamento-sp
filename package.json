@@ -8,7 +8,8 @@
     "start": "next start",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:google": "vitest run --config vitest.integracao.mts"
   },
   "dependencies": {
     "google-auth-library": "^11.3.3",

@@ -17,7 +17,10 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 Painel de gestão do casamento (Next.js 16 + TypeScript, PWA). A planilha do Google é o banco de dados; spec e tickets em `.scratch/gestao-casamento/`.
 
 - `npm run dev`: servidor local. Com `.env.local` em `PLANILHA_MODO=memoria` e `LOGIN_DEV=sim`, roda sem credenciais do Google (planilha falsa em memória + login por e-mail autorizado).
-- `npm test`: testes (Vitest). `npm run typecheck`: checagem de tipos.
+- `npm test`: testes (Vitest, planilha em memória). `npm run typecheck`: checagem de tipos.
+- `npm run test:google`: teste de integração contra o Google de verdade (usa a planilha do `.env.local`, cria e apaga uma aba temporária).
+- Em `PLANILHA_MODO=memoria`, a planilha falsa começa com a reprodução das abas antigas (`src/modulos/__fixtures__`), para testar a migração em `/admin`.
+- Para um segundo servidor sem conflitar com o `npm run dev`: `NEXT_DIST_DIR=.next-teste`.
 - Variáveis de ambiente documentadas em `.env.example`.
 - Todo acesso ao Google Planilhas passa por `obterPlanilha()` (interface `AcessoPlanilha`); os testes usam `PlanilhaEmMemoria`. Novos módulos devem receber o acesso à planilha e a data de hoje como parâmetros, para serem testáveis.
 - Toda página do painel e toda ação do servidor chama `exigirUsuario()` antes de qualquer coisa.

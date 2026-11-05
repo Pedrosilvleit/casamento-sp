@@ -1,9 +1,16 @@
 import "server-only";
+import { CORTEJO, COPIA_DE_FINANCEIRO, LISTA_DE_CONVIDADOS } from "@/modulos/__fixtures__/abas-antigas";
 import { PlanilhaGoogle } from "./google";
 import { PlanilhaEmMemoria } from "./memoria";
 import type { AcessoPlanilha } from "./tipos";
 
 export * from "./tipos";
+
+const ABAS_ANTIGAS_EXEMPLO = {
+  "lista de convidados": LISTA_DE_CONVIDADOS,
+  "Cópia de FINANCEIRO": COPIA_DE_FINANCEIRO,
+  cortejo: CORTEJO,
+};
 
 const global = globalThis as unknown as {
   __planilha?: { chave: string; acesso: AcessoPlanilha };
@@ -23,7 +30,8 @@ export function obterPlanilha(): AcessoPlanilha {
   if (global.__planilha?.chave !== chave) {
     global.__planilha = {
       chave,
-      acesso: memoria ? new PlanilhaEmMemoria() : criarPlanilhaGoogle(),
+      // Em memória, começa com a reprodução das abas antigas para dar para testar a migração.
+      acesso: memoria ? new PlanilhaEmMemoria(structuredClone(ABAS_ANTIGAS_EXEMPLO)) : criarPlanilhaGoogle(),
     };
   }
   return global.__planilha.acesso;

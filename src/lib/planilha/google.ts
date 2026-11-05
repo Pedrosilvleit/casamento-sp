@@ -122,6 +122,15 @@ export class PlanilhaGoogle implements AcessoPlanilha {
     return this.lerValores(nomeAba);
   }
 
+  /** Apaga uma aba inteira. Usado só pelo teste de integração para limpar a aba temporária. */
+  async excluirAba(nomeAba: string): Promise<void> {
+    if (!(await this.abaExiste(nomeAba))) return;
+    await this.requisitar(":batchUpdate", "POST", {
+      requests: [{ deleteSheet: { sheetId: await this.idDaAba(nomeAba) } }],
+    });
+    this.idsDasAbas = null;
+  }
+
   // ---------- internos ----------
 
   private async lerAbaNova(aba: DefinicaoAba): Promise<string[][]> {
