@@ -4,11 +4,11 @@
 
 **Blocked by:** 01 (Esqueleto: login, PWA e acesso à planilha)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Aba `Financeiro Casados` com as colunas `id`, `data`, `tipo` (`entrada` | `saida`), `descricao`, `categoria`, `valor`
-- [ ] Adicionar, editar e excluir (com confirmação) lançamentos, com a categoria em texto livre
-- [ ] Resumo por mês: entradas, saídas e saldo do mês, com os lançamentos de cada mês
-- [ ] Saldo acumulado de todos os meses até o atual
-- [ ] Mensagem amigável quando ainda não há lançamentos
-- [ ] Testes com a planilha em memória e data injetável: saldo do mês, saldo acumulado, meses sem lançamentos e lançamentos em meses diferentes
+- [x] Aba `Financeiro Casados` com as colunas `id`, `data`, `tipo` (`entrada` | `saida`), `descricao`, `categoria`, `valor`
+- [x] Adicionar, editar e excluir (com confirmação) lançamentos, com a categoria em texto livre
+- [x] Resumo por mês: entradas, saídas e saldo do mês, com os lançamentos de cada mês
+- [x] Saldo acumulado de todos os meses até o atual
+- [x] Mensagem amigável quando ainda não há lançamentos
+- [x] Testes com a planilha em memória e data injetável: saldo do mês, saldo acumulado, meses sem lançamentos e lançamentos em meses diferentes
