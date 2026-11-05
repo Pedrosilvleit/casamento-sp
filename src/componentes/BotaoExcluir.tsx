@@ -17,11 +17,14 @@ export function BotaoExcluir({
   id,
   pergunta,
   rotulo = "Excluir",
+  extras = {},
 }: {
   acao: (dados: FormData) => Promise<void>;
   id: string;
   pergunta: string;
   rotulo?: string;
+  /** Campos escondidos adicionais enviados junto com o id. */
+  extras?: Record<string, string>;
 }) {
   return (
     <form
@@ -31,6 +34,9 @@ export function BotaoExcluir({
       }}
     >
       <input type="hidden" name="id" value={id} />
+      {Object.entries(extras).map(([nome, valor]) => (
+        <input key={nome} type="hidden" name={nome} value={valor} />
+      ))}
       <Botao rotulo={rotulo} />
     </form>
   );
