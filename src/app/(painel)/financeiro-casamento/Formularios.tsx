@@ -9,7 +9,11 @@ const paraCampo = (valor?: number) => (valor === undefined ? "" : valor.toFixed(
 
 export function FormularioContrato({ contrato }: { contrato?: Contrato }) {
   return (
-    <Formulario acao={salvarContrato} rotuloBotao={contrato ? "Salvar contrato" : "Criar contrato"}>
+    <Formulario
+      acao={salvarContrato}
+      rotuloBotao={contrato ? "Salvar contrato" : "Criar contrato"}
+      className="formulario cartao"
+    >
       {contrato && <input type="hidden" name="id" value={contrato.id} />}
       <label>
         Nome
@@ -46,10 +50,13 @@ export function FormularioContrato({ contrato }: { contrato?: Contrato }) {
 
 export function FormularioPagamento({
   contratoId,
+  contratos,
   pagamento,
   hoje,
 }: {
-  contratoId: string;
+  /** Contrato fixo. Sem ele, o formulário mostra a lista `contratos` para escolher. */
+  contratoId?: string;
+  contratos?: { id: string; nome: string }[];
   pagamento?: Pagamento;
   hoje: string;
 }) {
@@ -57,9 +64,26 @@ export function FormularioPagamento({
     <Formulario
       acao={salvarPagamento}
       rotuloBotao={pagamento ? "Salvar pagamento" : "Registrar pagamento"}
+      className="formulario cartao"
     >
       {pagamento && <input type="hidden" name="id" value={pagamento.id} />}
-      <input type="hidden" name="contrato_id" value={contratoId} />
+      {contratoId ? (
+        <input type="hidden" name="contrato_id" value={contratoId} />
+      ) : (
+        <label>
+          Contrato
+          <select name="contrato_id" required defaultValue="">
+            <option value="" disabled>
+              Escolha o contrato…
+            </option>
+            {(contratos ?? []).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nome}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label>
         Data
         <input name="data" type="date" defaultValue={pagamento?.data ?? hoje} required />

@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BotaoExcluir } from "@/componentes/BotaoExcluir";
+import { Icone } from "@/componentes/Icone";
 import { formatarData, formatarReais, hojeIso } from "@/lib/formato";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
 import { resumirFinanceiro } from "@/modulos/financeiro-casamento";
 import { excluirContratoAcao } from "../acoes";
 import { NumerosContrato } from "../CartaoContrato";
-import { FormularioContrato, FormularioPagamento } from "../Formularios";
+import { FormularioContrato } from "../Formularios";
 
 export const metadata = { title: "Contrato · Casamento S&P" };
 
@@ -19,68 +20,70 @@ export default async function PaginaContrato({ params }: { params: Promise<{ id:
   const resumo = resumos.find((r) => r.contrato.id === id);
   if (!resumo) notFound();
   const { contrato } = resumo;
+  // Mais recentes primeiro.
+  const pagamentos = [...resumo.pagamentos].reverse();
 
   return (
     <>
-      <p>
-        <Link href="/financeiro-casamento">← Financeiro Casamento</Link>
-      </p>
-      <h1>{contrato.nome}</h1>
-      {contrato.observacao && <p className="texto-suave">{contrato.observacao}</p>}
+      <Link href="/financeiro-casamento" className="voltar">
+        <Icone nome="voltar" tamanho={18} /> Financeiro Casamento
+      </Link>
+      <header className="titulo-pagina">
+        <div>
+          <p className="sobretitulo">Contrato</p>
+          <h1>{contrato.nome}</h1>
+          {contrato.observacao && <p className="texto-suave">{contrato.observacao}</p>}
+        </div>
+        <Link href={`/financeiro-casamento/pagamentos/novo?contrato=${contrato.id}`} className="botao">
+          <Icone nome="mais" tamanho={18} /> Registrar pagamento
+        </Link>
+      </header>
+
       <NumerosContrato resumo={resumo} />
 
-      <h2>Registrar pagamento</h2>
-      <FormularioPagamento contratoId={contrato.id} hoje={hoje} />
-
-      <h2>Histórico de pagamentos</h2>
-      {resumo.pagamentos.length === 0 ? (
-        <p className="vazio">Nenhum pagamento registrado.</p>
+      <h2 className="titulo-grupo">
+        Pagamentos <span>{pagamentos.length}</span>
+      </h2>
+      {pagamentos.length === 0 ? (
+        <p className="vazio">Nenhum pagamento registrado ainda.</p>
       ) : (
-        <div className="rolagem">
-          <table className="tabela">
-            <thead>
-              <tr>
-                <th>Data</th>
-                <th>Tipo</th>
-                <th className="valor">Valor</th>
-                <th>Obs.</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {resumo.pagamentos.map((p) => (
-                <tr key={p.id}>
-                  <td>{formatarData(p.data)}</td>
-                  <td>{p.tipo === "entrada" ? "Entrada" : "Parcela"}</td>
-                  <td className="valor">{formatarReais(p.valor)}</td>
-                  <td>{p.observacao}</td>
-                  <td>
-                    <Link href={`/financeiro-casamento/pagamentos/${p.id}`}>editar</Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr>
-                <th colSpan={2}>Total pago</th>
-                <th className="valor">{formatarReais(resumo.pago)}</th>
-                <th colSpan={2}></th>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
+        <ul className="lista-pagamentos cartao">
+          {pagamentos.map((p) => (
+            <li key={p.id}>
+              <Link href={`/financeiro-casamento/pagamentos/${p.id}`} className="pagamento-linha">
+                <span className="pagamento-data">
+                  <strong>{formatarData(p.data)}</strong>
+                  <small>
+                    {p.tipo === "entrada" ? "Entrada" : "Parcela"}
+                    {p.observacao && ` · ${p.observacao}`}
+                  </small>
+                </span>
+                <span className="texto-pago">+ {formatarReais(p.valor)}</span>
+                <Icone nome="editar" tamanho={16} className="pagamento-editar" />
+              </Link>
+            </li>
+          ))}
+          <li className="pagamento-total">
+            <span>Total pago</span>
+            <strong className="texto-pago">{formatarReais(resumo.pago)}</strong>
+          </li>
+        </ul>
       )}
 
-      <h2>Editar contrato</h2>
-      <FormularioContrato contrato={contrato} />
-      <div className="acoes">
-        <BotaoExcluir
-          acao={excluirContratoAcao}
-          id={contrato.id}
-          pergunta={`Excluir o contrato ${contrato.nome} e os ${resumo.pagamentos.length} pagamento(s) dele?`}
-          rotulo="Excluir contrato"
-        />
-      </div>
+      <details className="editar-recolhido">
+        <summary>
+          <Icone nome="editar" tamanho={16} /> Editar contrato
+        </summary>
+        <FormularioContrato contrato={contrato} />
+        <div className="acoes zona-perigo">
+          <BotaoExcluir
+            acao={excluirContratoAcao}
+            id={contrato.id}
+            pergunta={`Excluir o contrato ${contrato.nome} e os ${resumo.pagamentos.length} pagamento(s) dele?`}
+            rotulo="Excluir contrato"
+          />
+        </div>
+      </details>
     </>
   );
 }

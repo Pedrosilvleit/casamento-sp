@@ -2247,3 +2247,286 @@ h1 .marca-reservado {
 .interruptor[aria-checked="true"] i {
   transform: translateX(18px);
 }
+
+/* ---------- Financeiro: pago (verde suave) × falta (vermelho suave) ---------- */
+
+:root {
+  --pago: #3f8a5c;
+  --pago-suave: #e5f2e9;
+  --pago-barra-1: #9fd2b0;
+  --pago-barra-2: #5ea67a;
+  --falta: #c0565d;
+  --falta-suave: #fbe9e9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pago: #96d4ab;
+    --pago-suave: #1f3428;
+    --pago-barra-1: #4f8c66;
+    --pago-barra-2: #8fd0a6;
+    --falta: #f0a2a6;
+    --falta-suave: #3d2527;
+  }
+}
+
+.texto-pago {
+  color: var(--pago);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.texto-falta {
+  color: var(--falta);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.resumo-pagamento {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.pago-falta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.pago-falta > div {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--raio-pequeno);
+}
+
+/* Quitado: a caixa da direita também fica verde */
+.valor-falta.valor-quitado {
+  background: var(--pago-suave);
+}
+
+.valor-falta.valor-quitado strong,
+.valor-falta.valor-quitado .rotulo {
+  color: var(--pago);
+}
+
+.valor-pago {
+  background: var(--pago-suave);
+}
+
+.valor-falta {
+  background: var(--falta-suave);
+}
+
+.pago-falta strong {
+  font-family: var(--fonte-titulo-pilha);
+  font-size: clamp(1.15rem, 4.6vw, 1.55rem);
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+
+.valor-pago strong,
+.valor-pago .rotulo {
+  color: var(--pago);
+}
+
+.valor-falta strong,
+.valor-falta .rotulo {
+  color: var(--falta);
+}
+
+.resumo-pagamento-grande .pago-falta strong {
+  font-size: clamp(1.3rem, 5.4vw, 2.4rem);
+}
+
+.resumo-pagamento-grande .pago-falta > div {
+  padding: 0.9rem 1rem;
+}
+
+.barra-pago {
+  margin: 0;
+  height: 12px;
+  background: var(--falta-suave);
+}
+
+.resumo-pagamento-grande .barra-pago {
+  height: 16px;
+}
+
+.barra-pago span {
+  background: linear-gradient(90deg, var(--pago-barra-1), var(--pago-barra-2));
+  border-radius: 999px;
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pago-legenda {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.pago-legenda strong {
+  color: var(--pago);
+}
+
+.resumo-financeiro {
+  margin-bottom: 0.5rem;
+  padding: 1.25rem;
+}
+
+.titulo-grupo-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0.75rem;
+}
+
+.titulo-grupo-linha .titulo-grupo {
+  margin: 0;
+}
+
+.botao.botao-pequeno {
+  min-height: 38px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+.lista-contratos {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (min-width: 760px) {
+  .lista-contratos {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.cartao-contrato {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+}
+
+.contrato-cabeca {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.contrato-cabeca h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1.5rem;
+}
+
+.contrato-cabeca h2 a {
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.contrato-ver {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  justify-self: start;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.etiqueta-quitado {
+  background: var(--pago-suave);
+  color: var(--pago);
+}
+
+.etiqueta-vencido {
+  background: var(--falta-suave);
+  color: var(--falta);
+}
+
+/* Histórico de pagamentos */
+.lista-pagamentos {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0.25rem 0;
+}
+
+.lista-pagamentos li + li {
+  border-top: 1px solid var(--borda);
+}
+
+.pagamento-linha {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.pagamento-linha:hover {
+  background: var(--superficie-2);
+}
+
+.pagamento-data {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+
+.pagamento-data small {
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pagamento-editar {
+  color: var(--texto-suave);
+  flex: 0 0 auto;
+}
+
+.pagamento-total {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.85rem 2.75rem 0.85rem 1rem;
+  font-weight: 700;
+  background: var(--pago-suave);
+}
+
+/* Bloco recolhido (ex.: editar contrato) */
+.editar-recolhido {
+  margin-top: 0.5rem;
+}
+
+.editar-recolhido summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.9rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  color: var(--texto-suave);
+  border: 1px solid var(--borda-forte);
+}
+
+.editar-recolhido summary::-webkit-details-marker {
+  display: none;
+}
+
+.editar-recolhido summary:hover {
+  background: var(--neutro-fundo);
+  color: var(--texto);
+}

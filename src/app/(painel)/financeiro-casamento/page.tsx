@@ -1,57 +1,61 @@
 import Link from "next/link";
+import { Icone } from "@/componentes/Icone";
 import { AbasFinanceiro } from "@/componentes/Menu";
-import { formatarReais, hojeIso } from "@/lib/formato";
+import { hojeIso } from "@/lib/formato";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
 import { resumirFinanceiro } from "@/modulos/financeiro-casamento";
-import { NumerosContrato } from "./CartaoContrato";
+import { CartaoContrato, ResumoPagamento } from "./CartaoContrato";
 
 export const metadata = { title: "Financeiro Casamento · Casamento S&P" };
 
 export default async function PaginaFinanceiroCasamento() {
   await exigirUsuario();
   const { resumos, totais } = await resumirFinanceiro(obterPlanilha(), hojeIso());
+  // Primeiro o que ainda falta pagar; os quitados vão para o fim.
+  const ordenados = [...resumos].sort((a, b) => Number(a.quitado) - Number(b.quitado));
 
   return (
     <>
       <AbasFinanceiro />
-      <div className="titulo-secao">
-        <h1>Financeiro Casamento</h1>
-        <Link href="/financeiro-casamento/novo" className="botao">
-          + Novo contrato
+      <header className="titulo-pagina">
+        <div>
+          <p className="sobretitulo">Financeiro</p>
+          <h1>Casamento</h1>
+        </div>
+        {resumos.length > 0 && (
+          <Link href="/financeiro-casamento/pagamentos/novo" className="botao">
+            <Icone nome="mais" tamanho={18} /> Registrar pagamento
+          </Link>
+        )}
+      </header>
+
+      {resumos.length > 0 && (
+        <section className="cartao resumo-financeiro" aria-label="Total dos contratos">
+          <ResumoPagamento pago={totais.pago} total={totais.valorTotal} falta={totais.restante} grande />
+        </section>
+      )}
+
+      <div className="titulo-grupo-linha">
+        <h2 className="titulo-grupo">
+          Contratos <span>{resumos.length}</span>
+        </h2>
+        <Link href="/financeiro-casamento/novo" className="botao secundario botao-pequeno">
+          <Icone nome="mais" tamanho={16} /> Novo contrato
         </Link>
       </div>
 
-      <div className="numeros">
-        <div className="numero">
-          <strong>{formatarReais(totais.pago)}</strong>
-          <span>pago no total</span>
+      {resumos.length === 0 ? (
+        <p className="vazio">
+          Nenhum contrato cadastrado ainda. Comece em “Novo contrato” (ex.: buffet, fotógrafo).
+        </p>
+      ) : (
+        <div className="lista-contratos">
+          {ordenados.map((resumo) => (
+            <CartaoContrato key={resumo.contrato.id} resumo={resumo} />
+          ))}
         </div>
-        <div className="numero">
-          <strong>{formatarReais(totais.restante)}</strong>
-          <span>falta para quitar</span>
-        </div>
-        <div className="numero">
-          <strong>{formatarReais(totais.valorTotal)}</strong>
-          <span>soma dos contratos</span>
-        </div>
-      </div>
-
-      {resumos.length === 0 && <p className="vazio">Nenhum contrato cadastrado ainda.</p>}
-
-      {resumos.map((resumo) => (
-        <section key={resumo.contrato.id}>
-          <div className="titulo-secao">
-            <h2>
-              <Link href={`/financeiro-casamento/${resumo.contrato.id}`}>{resumo.contrato.nome}</Link>
-            </h2>
-            <Link href={`/financeiro-casamento/${resumo.contrato.id}`}>
-              {resumo.pagamentos.length} pagamento(s) →
-            </Link>
-          </div>
-          <NumerosContrato resumo={resumo} />
-        </section>
-      ))}
+      )}
     </>
   );
 }

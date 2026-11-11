@@ -176,16 +176,16 @@ function PainelBuffet({ buffet }: { buffet?: ResumoContrato }) {
           <Icone nome="alerta" tamanho={16} /> O prazo do buffet ({formatarData(buffet.contrato.prazo)}) já passou.
         </p>
       )}
-      <p className="valor-destaque">
+      <p className={`valor-destaque ${buffet.quitado ? "texto-pago" : "texto-falta"}`}>
         {buffet.quitado ? "Quitado" : formatarReais(buffet.saldo)}
         {!buffet.quitado && <small> faltam</small>}
       </p>
-      <div className="barra barra-dinheiro" role="img" aria-label={`${Math.round(feito)}% pago`}>
+      <div className="barra barra-pago" role="img" aria-label={`${Math.round(feito)}% pago`}>
         <span style={{ width: `${feito}%` }} />
       </div>
       <p className="dinheiro-legenda">
         <span>
-          <strong>{formatarReais(buffet.pago)}</strong> pagos
+          <strong className="texto-pago">{formatarReais(buffet.pago)}</strong> pagos
         </span>
         <span>
           {Math.round(feito)}% de {formatarReais(total)}

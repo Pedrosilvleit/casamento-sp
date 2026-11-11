@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BotaoExcluir } from "@/componentes/BotaoExcluir";
+import { Icone } from "@/componentes/Icone";
 import { formatarData, formatarReais, hojeIso } from "@/lib/formato";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
@@ -24,14 +25,17 @@ export default async function PaginaPagamento({ params }: { params: Promise<{ id
 
   return (
     <>
-      <p>
-        <Link href={`/financeiro-casamento/${pagamento.contratoId}`}>
-          ← {contrato?.nome ?? "Contrato"}
-        </Link>
-      </p>
-      <h1>Editar pagamento</h1>
+      <Link href={`/financeiro-casamento/${pagamento.contratoId}`} className="voltar">
+        <Icone nome="voltar" tamanho={18} /> {contrato?.nome ?? "Contrato"}
+      </Link>
+      <header className="titulo-pagina">
+        <div>
+          <p className="sobretitulo">{contrato?.nome ?? "Contrato"}</p>
+          <h1>Editar pagamento</h1>
+        </div>
+      </header>
       <FormularioPagamento contratoId={pagamento.contratoId} pagamento={pagamento} hoje={hojeIso()} />
-      <div className="acoes">
+      <div className="acoes zona-perigo">
         <BotaoExcluir
           acao={excluirPagamentoAcao}
           id={pagamento.id}
