@@ -1,14 +1,19 @@
 import Link from "next/link";
+import { Icone } from "@/componentes/Icone";
 import { formatarData, formatarReais, hojeIso } from "@/lib/formato";
-import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
-import { CAPACIDADE_CONTRATADA } from "@/modulos/convidados";
-import { nomeDoMes } from "@/modulos/financeiro-casados";
-import { montarInicio } from "@/modulos/inicio";
+import { obterPlanilha } from "@/lib/planilha";
+import type { Totais } from "@/modulos/convidados";
+import type { ResumoContrato } from "@/modulos/financeiro-casamento";
+import { nomeDoMes, type ResumoMes } from "@/modulos/financeiro-casados";
+import { DATA_CASAMENTO, diasAte, montarInicio } from "@/modulos/inicio";
 import { BLOCOS_INICIO, ROTULO_BLOCO } from "@/modulos/preferencias";
 import { alternarBlocoAcao } from "./acoes-inicio";
+import { LinhaVagas } from "./convidados/ResumoConvidados";
 
 export const metadata = { title: "Início · Casamento S&P" };
+
+const pct = (parte: number, todo: number) => (todo > 0 ? Math.min(100, (parte / todo) * 100) : 0);
 
 export default async function PaginaInicio() {
   const email = await exigirUsuario();
@@ -21,114 +26,195 @@ export default async function PaginaInicio() {
   const nenhumVisivel = BLOCOS_INICIO.every((b) => !visibilidade[b]);
 
   return (
-    <>
-      <h1>Olá! Faltam {diasAte("2027-07-25", hoje)} dias para o casamento 💍</h1>
+    <div className="inicio">
+      <Contagem dias={diasAte(DATA_CASAMENTO, hoje)} />
 
-      {visibilidade.convidados && (
-        <section>
-          <div className="titulo-secao">
-            <h2>Convidados</h2>
-            <Link href="/convidados">ver lista →</Link>
-          </div>
-          {convidados.capacidadeExcedida && (
-            <p className="alerta">⚠️ Os pagantes passaram dos {CAPACIDADE_CONTRATADA} contratados.</p>
-          )}
-          <div className="numeros">
-            <div className="numero">
-              <strong>{convidados.confirmados}</strong>
-              <span>confirmados</span>
-            </div>
-            <div className="numero">
-              <strong>{convidados.pendentes}</strong>
-              <span>pendentes</span>
-            </div>
-            <div className="numero">
-              <strong>{convidados.naoVao}</strong>
-              <span>não vão</span>
-            </div>
-            <div className="numero">
-              <strong>{convidados.vagasRestantes}</strong>
-              <span>vagas de {CAPACIDADE_CONTRATADA}</span>
-            </div>
-          </div>
-        </section>
-      )}
+      {visibilidade.convidados && <PainelConvidados totais={convidados} />}
 
-      {visibilidade.buffet && (
-        <section>
-          <div className="titulo-secao">
-            <h2>Buffet</h2>
-            <Link href={buffet ? `/financeiro-casamento/${buffet.contrato.id}` : "/financeiro-casamento"}>
-              ver pagamentos →
-            </Link>
-          </div>
-          {!buffet ? (
-            <p className="texto-suave">Nenhum contrato chamado “Buffet” cadastrado.</p>
-          ) : (
-            <>
-              {buffet.prazoVencido && <p className="alerta">⚠️ O prazo do buffet já passou.</p>}
-              <div className="numeros">
-                <div className="numero">
-                  <strong>{formatarReais(buffet.pago)}</strong>
-                  <span>pago</span>
-                </div>
-                <div className="numero">
-                  <strong>{buffet.quitado ? "Quitado ✓" : formatarReais(buffet.saldo)}</strong>
-                  <span>restante</span>
-                </div>
-                {!buffet.quitado && (
-                  <div className="numero">
-                    <strong>{formatarReais(buffet.valorMensal)}</strong>
-                    <span>por mês até {formatarData(buffet.contrato.prazo)}</span>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-        </section>
-      )}
-
-      {visibilidade.financeiro_casados && (
-        <section>
-          <div className="titulo-secao">
-            <h2>Financeiro Casados</h2>
-            <Link href="/financeiro-casados">ver lançamentos →</Link>
-          </div>
-          <div className="numeros">
-            <div className="numero">
-              <strong>{formatarReais(casadosMesAtual.saldo)}</strong>
-              <span>saldo de {nomeDoMes(casadosMesAtual.mes)}</span>
-            </div>
-          </div>
-        </section>
+      {(visibilidade.buffet || visibilidade.financeiro_casados) && (
+        <div className="inicio-dupla">
+          {visibilidade.buffet && <PainelBuffet buffet={buffet} />}
+          {visibilidade.financeiro_casados && <PainelCasados mes={casadosMesAtual} />}
+        </div>
       )}
 
       {nenhumVisivel && (
-        <p className="vazio">Todos os blocos estão escondidos. Escolha o que mostrar abaixo.</p>
+        <p className="vazio">Todos os painéis estão escondidos. Escolha o que mostrar em “Personalizar”.</p>
       )}
 
-      <details style={{ marginTop: "2rem" }}>
-        <summary className="texto-suave">Personalizar a tela inicial</summary>
-        <ul className="lista" style={{ marginTop: "0.75rem" }}>
+      <details className="personalizar">
+        <summary>
+          <Icone nome="ajustes" tamanho={16} /> Personalizar o início
+        </summary>
+        <p className="texto-suave">Escolha o que aparece para você. Vale só para a sua conta.</p>
+        <ul>
           {BLOCOS_INICIO.map((bloco) => (
-            <li key={bloco} className="item">
-              <div className="item-principal">{ROTULO_BLOCO[bloco]}</div>
+            <li key={bloco}>
+              <span>{ROTULO_BLOCO[bloco]}</span>
               <form action={alternarBlocoAcao}>
                 <input type="hidden" name="bloco" value={bloco} />
                 <input type="hidden" name="visivel" value={visibilidade[bloco] ? "nao" : "sim"} />
-                <button type="submit" className={visibilidade[bloco] ? "secundario" : ""}>
-                  {visibilidade[bloco] ? "Esconder" : "Mostrar"}
+                <button
+                  type="submit"
+                  className="interruptor"
+                  role="switch"
+                  aria-checked={visibilidade[bloco]}
+                  aria-label={`Mostrar ${ROTULO_BLOCO[bloco]}`}
+                >
+                  <i />
                 </button>
               </form>
             </li>
           ))}
         </ul>
-        <p className="texto-suave">Essa escolha vale só para você, no celular e no computador.</p>
       </details>
-    </>
+    </div>
   );
 }
 
-function diasAte(dataIso: string, hoje: string): number {
-  return Math.round((Date.parse(dataIso) - Date.parse(hoje)) / 86_400_000);
+function Contagem({ dias }: { dias: number }) {
+  const [ano, mes, dia] = DATA_CASAMENTO.split("-");
+  return (
+    <section className="contagem-casamento" aria-label="Contagem para o casamento">
+      <p className="sobretitulo">Sophia &amp; Pedro</p>
+      {dias > 0 ? (
+        <>
+          <p className="contagem-numero">
+            {dias}
+            <small>{dias === 1 ? " dia" : " dias"}</small>
+          </p>
+          <p className="contagem-texto">para o grande dia</p>
+        </>
+      ) : (
+        <p className="contagem-numero contagem-hoje">{dias === 0 ? "É hoje!" : "Casados!"}</p>
+      )}
+      <p className="contagem-data">
+        {dia} · {mes} · {ano}
+      </p>
+    </section>
+  );
+}
+
+function CabecalhoPainel({ titulo, href, rotulo }: { titulo: string; href: string; rotulo: string }) {
+  return (
+    <div className="painel-cabeca">
+      <h2>{titulo}</h2>
+      <Link href={href} className="painel-link">
+        {rotulo} <Icone nome="seta" tamanho={16} />
+      </Link>
+    </div>
+  );
+}
+
+function PainelConvidados({ totais }: { totais: Totais }) {
+  const respondidos = totais.confirmados + totais.naoVao;
+  return (
+    <section className="cartao painel-inicio">
+      <CabecalhoPainel titulo="Convidados" href="/convidados" rotulo="Ver lista" />
+
+      <div className="pagantes">
+        <div className="pagante pagante-sim">
+          <strong>{totais.pagantes}</strong>
+          <span>Pagantes</span>
+          <small>adultos · mais de 10 anos</small>
+        </div>
+        <div className="pagante pagante-nao">
+          <strong>{totais.naoPagantes}</strong>
+          <span>Não pagantes</span>
+          <small>crianças · até 10 anos</small>
+        </div>
+      </div>
+
+      <LinhaVagas totais={totais} semCartao comNota={false} compacta />
+
+      <div className="respostas">
+        <div className="respostas-topo">
+          <span className="rotulo">Respostas</span>
+          <span className="texto-suave">
+            {respondidos} de {totais.total} responderam
+          </span>
+        </div>
+        <div className="barra barra-respostas" role="img" aria-label={`${totais.confirmados} confirmados, ${totais.pendentes} sem resposta, ${totais.naoVao} não vão`}>
+          <span className="resp-confirmado" style={{ width: `${pct(totais.confirmados, totais.total)}%` }} />
+          <span className="resp-nao" style={{ width: `${pct(totais.naoVao, totais.total)}%` }} />
+        </div>
+        <ul className="legenda">
+          <li>
+            <i className="ponto resp-confirmado" />
+            <strong>{totais.confirmados}</strong> confirmados
+          </li>
+          <li>
+            <i className="ponto ponto-livre" />
+            <strong>{totais.pendentes}</strong> sem resposta
+          </li>
+          <li>
+            <i className="ponto resp-nao" />
+            <strong>{totais.naoVao}</strong> não vão
+          </li>
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function PainelBuffet({ buffet }: { buffet?: ResumoContrato }) {
+  if (!buffet) {
+    return (
+      <section className="cartao painel-inicio">
+        <CabecalhoPainel titulo="Buffet" href="/financeiro-casamento" rotulo="Financeiro" />
+        <p className="texto-suave">Cadastre um contrato chamado “Buffet” para acompanhar aqui.</p>
+      </section>
+    );
+  }
+  const total = buffet.contrato.valorTotal;
+  const feito = pct(buffet.pago, total);
+  return (
+    <section className="cartao painel-inicio">
+      <CabecalhoPainel titulo="Buffet" href={`/financeiro-casamento/${buffet.contrato.id}`} rotulo="Pagamentos" />
+      {buffet.prazoVencido && (
+        <p className="alerta">
+          <Icone nome="alerta" tamanho={16} /> O prazo do buffet ({formatarData(buffet.contrato.prazo)}) já passou.
+        </p>
+      )}
+      <p className="valor-destaque">
+        {buffet.quitado ? "Quitado" : formatarReais(buffet.saldo)}
+        {!buffet.quitado && <small> faltam</small>}
+      </p>
+      <div className="barra barra-dinheiro" role="img" aria-label={`${Math.round(feito)}% pago`}>
+        <span style={{ width: `${feito}%` }} />
+      </div>
+      <p className="dinheiro-legenda">
+        <span>
+          <strong>{formatarReais(buffet.pago)}</strong> pagos
+        </span>
+        <span>
+          {Math.round(feito)}% de {formatarReais(total)}
+        </span>
+      </p>
+      {!buffet.quitado && !buffet.prazoVencido && (
+        <p className="dica">
+          <strong>{formatarReais(buffet.valorMensal)}</strong> por mês até {formatarData(buffet.contrato.prazo)}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function PainelCasados({ mes }: { mes: ResumoMes }) {
+  const nome = nomeDoMes(mes.mes);
+  return (
+    <section className="cartao painel-inicio">
+      <CabecalhoPainel titulo="Finanças do casal" href="/financeiro-casados" rotulo="Lançamentos" />
+      <span className="rotulo">Saldo de {nome}</span>
+      <p className={`valor-destaque ${mes.saldo < 0 ? "negativo" : ""}`}>{formatarReais(mes.saldo)}</p>
+      <div className="entradas-saidas">
+        <span>
+          <i className="seta-entrada">↑</i> {formatarReais(mes.entradas)} entraram
+        </span>
+        <span>
+          <i className="seta-saida">↓</i> {formatarReais(mes.saidas)} saíram
+        </span>
+      </div>
+    </section>
+  );
 }

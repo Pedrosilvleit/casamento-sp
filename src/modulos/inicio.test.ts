@@ -3,7 +3,17 @@ import { PlanilhaEmMemoria } from "@/lib/planilha/memoria";
 import { adicionarConvidado, alternarPresenca } from "./convidados";
 import { adicionarContrato, adicionarPagamento } from "./financeiro-casamento";
 import { adicionarLancamento } from "./financeiro-casados";
-import { montarInicio } from "./inicio";
+import { DATA_CASAMENTO, diasAte, montarInicio } from "./inicio";
+
+describe("contagem regressiva", () => {
+  it("conta os dias até o casamento, sem errar com horário de verão", () => {
+    expect(DATA_CASAMENTO).toBe("2027-07-25");
+    expect(diasAte(DATA_CASAMENTO, "2027-07-24")).toBe(1);
+    expect(diasAte(DATA_CASAMENTO, DATA_CASAMENTO)).toBe(0);
+    expect(diasAte(DATA_CASAMENTO, "2026-11-11")).toBe(256);
+    expect(diasAte(DATA_CASAMENTO, "2027-07-26")).toBe(-1);
+  });
+});
 import { definirVisibilidade, lerVisibilidade } from "./preferencias";
 
 const PEDRO = "pedrosilv.leit@gmail.com";

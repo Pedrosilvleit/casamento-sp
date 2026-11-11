@@ -21,6 +21,41 @@ function estadoDas(ocupadas: number, capacidade: number, limite: number): Estado
  * com a margem extra de até 15%, e os dois blocos Adultos e Crianças.
  */
 export function ResumoConvidados({ totais }: { totais: Totais }) {
+  return (
+    <>
+      <LinhaVagas totais={totais} />
+      <div className="blocos">
+        <div className="bloco bloco-adulto">
+          <span className="bloco-rotulo">Adultos</span>
+          <strong>{totais.adultos}</strong>
+          <span className="bloco-nota">pagam · mais de 10 anos</span>
+        </div>
+        <div className="bloco bloco-crianca">
+          <span className="bloco-rotulo">Crianças</span>
+          <strong>{totais.criancas}</strong>
+          <span className="bloco-nota">não pagam · até 10 anos</span>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/**
+ * A linha de vagas: pagantes contra o contrato, com a margem extra de até 15%.
+ * Usada em Convidados e no Início. `semCartao` tira a moldura (quando já está dentro de um cartão).
+ */
+export function LinhaVagas({
+  totais,
+  semCartao = false,
+  comNota = true,
+  compacta = false,
+}: {
+  totais: Totais;
+  semCartao?: boolean;
+  comNota?: boolean;
+  /** Sem o número grande (quando o total de pagantes já aparece logo acima, como no Início). */
+  compacta?: boolean;
+}) {
   const capacidade = CAPACIDADE_CONTRATADA;
   const limite = totais.limiteMaximo;
   const ocupadas = totais.pagantesOcupandoVaga;
@@ -33,15 +68,28 @@ export function ResumoConvidados({ totais }: { totais: Totais }) {
 
   return (
     <>
-      <section className={`cartao vagas vagas-${estado}`} style={corExtra} aria-label="Vagas do buffet">
+      <section
+        className={`${semCartao ? "" : "cartao "}vagas vagas-${estado}`}
+        style={corExtra}
+        aria-label="Vagas do buffet"
+      >
         <div className="vagas-topo">
-          <div>
-            <span className="rotulo">Pagantes na lista</span>
-            <p className="vagas-numero">
-              <span className="vagas-ocupadas">{ocupadas}</span>
-              <small> de {capacidade}</small>
-            </p>
-          </div>
+          {compacta ? (
+            <div>
+              <span className="rotulo">Vagas do buffet</span>
+              <p className="vagas-resumo">
+                <strong className="vagas-ocupadas">{ocupadas}</strong> de {capacidade} ocupadas
+              </p>
+            </div>
+          ) : (
+            <div>
+              <span className="rotulo">Pagantes na lista</span>
+              <p className="vagas-numero">
+                <span className="vagas-ocupadas">{ocupadas}</span>
+                <small> de {capacidade}</small>
+              </p>
+            </div>
+          )}
           <div className="selos">
             <span className="selo">
               {estado === "lotado" || estado === "extra" ? (
@@ -101,7 +149,7 @@ export function ResumoConvidados({ totais }: { totais: Totais }) {
             <strong>{totais.extrasDisponiveis}</strong> extras
           </li>
         </ul>
-        <p className="vagas-nota">
+        {comNota && <p className="vagas-nota">
           Só entra na conta quem paga (adultos, mais de 10 anos). Dá para passar de {capacidade} em
           até 15% ({limite}), porque nem todo convidado vai.
           {totais.naoVao > 0 && ` ${totais.naoVao} disseram que não vão e liberaram a vaga.`}
@@ -109,21 +157,8 @@ export function ResumoConvidados({ totais }: { totais: Totais }) {
             ` ${totais.reservados} ${totais.reservados === 1 ? "vaga está reservada" : "vagas estão reservadas"} (RESERVADO), esperando o ok dos pais.`}
           {totais.fornecedores > 0 &&
             ` ${totais.fornecedores} ${totais.fornecedores === 1 ? "vaga é de fornecedor" : "vagas são de fornecedores"}.`}
-        </p>
+        </p>}
       </section>
-
-      <div className="blocos">
-        <div className="bloco bloco-adulto">
-          <span className="bloco-rotulo">Adultos</span>
-          <strong>{totais.adultos}</strong>
-          <span className="bloco-nota">pagam · mais de 10 anos</span>
-        </div>
-        <div className="bloco bloco-crianca">
-          <span className="bloco-rotulo">Crianças</span>
-          <strong>{totais.criancas}</strong>
-          <span className="bloco-nota">não pagam · até 10 anos</span>
-        </div>
-      </div>
     </>
   );
 }

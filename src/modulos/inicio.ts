@@ -4,6 +4,14 @@ import { acharBuffet, resumirFinanceiro, type ResumoContrato } from "./financeir
 import { listarLancamentos, resumirMes, type ResumoMes } from "./financeiro-casados";
 import { lerVisibilidade, type Visibilidade } from "./preferencias";
 
+/** Data do casamento (ISO). */
+export const DATA_CASAMENTO = "2027-07-25";
+
+/** Dias inteiros de `hoje` até `data` (ambas ISO). Negativo se já passou. */
+export function diasAte(data: string, hoje: string): number {
+  return Math.round((Date.parse(data) - Date.parse(hoje)) / 86_400_000);
+}
+
 export interface ResumoInicio {
   visibilidade: Visibilidade;
   convidados: Totais;
