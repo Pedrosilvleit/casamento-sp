@@ -2,6 +2,7 @@ import Link from "next/link";
 import { signOut } from "@/auth";
 import { Icone } from "@/componentes/Icone";
 import { Menu } from "@/componentes/Menu";
+import { RegistrarServiceWorker } from "@/componentes/RegistrarServiceWorker";
 import { exigirUsuario } from "@/lib/sessao";
 
 function Marca() {
@@ -45,6 +46,10 @@ export default async function LayoutPainel({ children }: { children: React.React
         <Marca />
         <Menu variante="lateral" />
         <div className="lateral-rodape">
+          <Link href="/avisos" className="lateral-link">
+            <Icone nome="sino" />
+            <span>Avisos</span>
+          </Link>
           <Link href="/admin" className="lateral-link">
             <Icone nome="ajustes" />
             <span>Administração</span>
@@ -65,6 +70,9 @@ export default async function LayoutPainel({ children }: { children: React.React
       <header className="topo">
         <Marca />
         <div className="topo-acoes">
+          <Link href="/avisos" className="botao-icone" aria-label="Avisos" title="Avisos">
+            <Icone nome="sino" />
+          </Link>
           <Link href="/admin" className="botao-icone" aria-label="Administração" title="Administração">
             <Icone nome="ajustes" />
           </Link>
@@ -73,6 +81,7 @@ export default async function LayoutPainel({ children }: { children: React.React
       </header>
 
       <main className="conteudo">{children}</main>
+      <RegistrarServiceWorker />
 
       <Menu variante="inferior" />
     </div>

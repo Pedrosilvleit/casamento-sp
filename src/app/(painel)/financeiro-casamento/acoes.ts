@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { tentar, texto, type EstadoAcao } from "@/lib/acao";
-import { lerValor } from "@/lib/formato";
+import { avisar } from "@/lib/avisos";
+import { formatarReais, lerValor } from "@/lib/formato";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
 import {
@@ -13,6 +14,8 @@ import {
   editarPagamento,
   excluirContrato,
   excluirPagamento,
+  listarContratos,
+  listarPagamentos,
   type DadosContrato,
   type DadosPagamento,
 } from "@/modulos/financeiro-casamento";
@@ -42,29 +45,46 @@ function atualizarTelas() {
   revalidatePath("/");
 }
 
+async function nomeDoContrato(id: string): Promise<string> {
+  return (await listarContratos(obterPlanilha())).find((c) => c.id === id)?.nome ?? "contrato";
+}
+
 export async function salvarContrato(
   _estado: EstadoAcao | null,
   dados: FormData,
 ): Promise<EstadoAcao | null> {
-  await exigirUsuario();
+  const email = await exigirUsuario();
   const id = texto(dados, "id");
   let destino = `/financeiro-casamento/${id}`;
+  const salvo: { c?: DadosContrato } = {};
   const erro = await tentar(async () => {
+    const c = (salvo.c = lerContrato(dados));
     if (id) {
-      await editarContrato(obterPlanilha(), id, lerContrato(dados));
+      await editarContrato(obterPlanilha(), id, c);
     } else {
-      const novo = await adicionarContrato(obterPlanilha(), lerContrato(dados));
+      const novo = await adicionarContrato(obterPlanilha(), c);
       destino = `/financeiro-casamento/${novo.id}`;
     }
   });
   if (erro) return erro;
+  if (salvo.c) {
+    const c = salvo.c;
+    avisar(
+      email,
+      id ? `editou o contrato ${c.nome.trim()}` : `cadastrou o contrato ${c.nome.trim()} (${formatarReais(c.valorTotal)})`,
+      destino,
+    );
+  }
   atualizarTelas();
   redirect(destino);
 }
 
 export async function excluirContratoAcao(dados: FormData): Promise<void> {
-  await exigirUsuario();
-  await excluirContrato(obterPlanilha(), texto(dados, "id"));
+  const email = await exigirUsuario();
+  const id = texto(dados, "id");
+  const nome = await nomeDoContrato(id);
+  await excluirContrato(obterPlanilha(), id);
+  avisar(email, `excluiu o contrato ${nome}`, "/financeiro-casamento");
   atualizarTelas();
   redirect("/financeiro-casamento");
 }
@@ -73,22 +93,41 @@ export async function salvarPagamento(
   _estado: EstadoAcao | null,
   dados: FormData,
 ): Promise<EstadoAcao | null> {
-  await exigirUsuario();
+  const email = await exigirUsuario();
   const id = texto(dados, "id");
-  const pagamento = lerPagamento(dados);
-  const erro = await tentar(() =>
-    id
-      ? editarPagamento(obterPlanilha(), id, pagamento)
-      : adicionarPagamento(obterPlanilha(), pagamento),
-  );
+  const salvo: { p?: DadosPagamento } = {};
+  const erro = await tentar(async () => {
+    const p = (salvo.p = lerPagamento(dados));
+    if (!p.contratoId) throw new Error("Escolha o contrato.");
+    await (id ? editarPagamento(obterPlanilha(), id, p) : adicionarPagamento(obterPlanilha(), p));
+  });
   if (erro) return erro;
+  const p = salvo.p!;
+  const contrato = await nomeDoContrato(p.contratoId);
+  avisar(
+    email,
+    id
+      ? `editou um pagamento de ${formatarReais(p.valor)} do ${contrato}`
+      : `registrou um pagamento de ${formatarReais(p.valor)} no ${contrato}`,
+    `/financeiro-casamento/${p.contratoId}`,
+  );
   atualizarTelas();
-  redirect(`/financeiro-casamento/${pagamento.contratoId}`);
+  redirect(`/financeiro-casamento/${p.contratoId}`);
 }
 
 export async function excluirPagamentoAcao(dados: FormData): Promise<void> {
-  await exigirUsuario();
-  await excluirPagamento(obterPlanilha(), texto(dados, "id"));
+  const email = await exigirUsuario();
+  const id = texto(dados, "id");
+  const contratoId = texto(dados, "contrato_id");
+  const pagamento = (await listarPagamentos(obterPlanilha())).find((p) => p.id === id);
+  await excluirPagamento(obterPlanilha(), id);
+  if (pagamento) {
+    avisar(
+      email,
+      `excluiu um pagamento de ${formatarReais(pagamento.valor)} do ${await nomeDoContrato(contratoId)}`,
+      `/financeiro-casamento/${contratoId}`,
+    );
+  }
   atualizarTelas();
-  redirect(`/financeiro-casamento/${texto(dados, "contrato_id")}`);
+  redirect(`/financeiro-casamento/${contratoId}`);
 }

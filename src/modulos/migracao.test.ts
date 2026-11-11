@@ -8,6 +8,7 @@ import { ABA_CASADOS, listarLancamentos } from "./financeiro-casados";
 import { ABA_FAMILIAS, listarFamilias } from "./familias";
 import { ABAS_ANTIGAS as ABAS_ANTIGAS_NOMES, lerPagamentosBuffet, migrar, MigracaoJaFeita } from "./migracao";
 import { ABA_PREFERENCIAS } from "./preferencias";
+import { ABA_ATIVIDADES, ABA_INSCRICOES } from "./atividades";
 
 const ABAS_ANTIGAS = {
   "lista de convidados": LISTA_DE_CONVIDADOS,
@@ -163,7 +164,10 @@ describe("migração das abas antigas", () => {
   });
 
   it("os nomes das abas novas não colidem com os das antigas, nem mudando maiúsculas", () => {
-    const novas = [ABA_CONVIDADOS, ABA_FAMILIAS, ABA_CONTRATOS, ABA_PAGAMENTOS, ABA_CASADOS, ABA_CORTEJO, ABA_PREFERENCIAS];
+    const novas = [
+      ABA_CONVIDADOS, ABA_FAMILIAS, ABA_CONTRATOS, ABA_PAGAMENTOS, ABA_CASADOS, ABA_CORTEJO, ABA_PREFERENCIAS,
+      ABA_ATIVIDADES, ABA_INSCRICOES,
+    ];
     const antigas = [...Object.values(ABAS_ANTIGAS_NOMES), "FINANCEIRO", "Planilha Gastos 2026"].map((n) => n.toLowerCase());
     for (const aba of novas) expect(antigas).not.toContain(aba.nome.toLowerCase());
   });

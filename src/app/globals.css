@@ -2530,3 +2530,124 @@ h1 .marca-reservado {
   background: var(--neutro-fundo);
   color: var(--texto);
 }
+
+/* ---------- Avisos e notificações ---------- */
+
+.notificacoes {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem 0.9rem;
+  align-items: start;
+  margin-bottom: 0.5rem;
+}
+
+.notificacoes-icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--dourado-suave);
+  color: var(--dourado);
+}
+
+.notificacoes-ligado .notificacoes-icone {
+  background: var(--pago-suave);
+  color: var(--pago);
+}
+
+.notificacoes-texto {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.notificacoes-texto p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--texto-suave);
+}
+
+.notificacoes-texto .erro,
+.notificacoes-texto .sucesso {
+  margin-top: 0.4rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--raio-pequeno);
+  font-size: 0.85rem;
+}
+
+.sucesso {
+  background: var(--pago-suave);
+  color: var(--pago) !important;
+}
+
+.notificacoes-acoes {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.notificacoes-acoes:empty {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .notificacoes {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+  }
+
+  .notificacoes-acoes {
+    grid-column: auto;
+  }
+}
+
+.lista-avisos {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0;
+}
+
+.lista-avisos li + li {
+  border-top: 1px solid var(--borda);
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.aviso:hover {
+  background: var(--superficie-2);
+}
+
+.aviso-texto {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.aviso-texto small {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+}
+
+.aviso-seta {
+  flex: 0 0 auto;
+  color: var(--texto-suave);
+}
+
+.avatar-voce {
+  background: var(--salvia-suave);
+  color: var(--salvia);
+}
