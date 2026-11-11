@@ -197,7 +197,24 @@ export interface RelatorioMigracao {
   totalPagoBuffet: number;
   paresCortejo: number;
   blocosCortejo: string[];
+  /** Partes que já estavam feitas (aba nova com dados) e foram puladas nesta vez. */
+  puladas: ParteMigracao[];
 }
+
+/** A migração é feita por partes; cada parte só roda se as abas dela estiverem vazias. */
+export type ParteMigracao = "convidados" | "financeiro" | "cortejo";
+
+export const ROTULO_PARTE: Record<ParteMigracao, string> = {
+  convidados: "Convidados",
+  financeiro: "Financeiro (contratos e pagamentos)",
+  cortejo: "Cortejo",
+};
+
+const ABAS_DA_PARTE: Record<ParteMigracao, DefinicaoAba[]> = {
+  convidados: [ABA_CONVIDADOS],
+  financeiro: [ABA_CONTRATOS, ABA_PAGAMENTOS],
+  cortejo: [ABA_CORTEJO],
+};
 
 async function abaTemDados(planilha: AcessoPlanilha, nome: string): Promise<boolean> {
   const linhas = await planilha.lerAbaBruta(nome);
@@ -210,10 +227,19 @@ async function lerAbaAntiga(planilha: AcessoPlanilha, nome: string): Promise<str
   return linhas;
 }
 
+/**
+ * Copia os dados das abas que o casal usa hoje para as abas do app.
+ * Roda por partes (convidados, financeiro, cortejo): uma parte cujas abas já têm dados é pulada,
+ * então dá para rodar de novo e completar uma migração que parou no meio, sem duplicar nada.
+ * Só recusa (MigracaoJaFeita) quando todas as partes já estão feitas.
+ */
 export async function migrar(planilha: AcessoPlanilha): Promise<RelatorioMigracao> {
   const ocupadas: string[] = [];
   for (const aba of ABAS_DE_DADOS) if (await abaTemDados(planilha, aba.nome)) ocupadas.push(aba.nome);
-  if (ocupadas.length > 0) throw new MigracaoJaFeita(ocupadas);
+  const partes = Object.keys(ABAS_DA_PARTE) as ParteMigracao[];
+  const puladas = partes.filter((p) => ABAS_DA_PARTE[p].some((aba) => ocupadas.includes(aba.nome)));
+  if (puladas.length === partes.length) throw new MigracaoJaFeita(ocupadas);
+  const fazer = (parte: ParteMigracao) => !puladas.includes(parte);
 
   // Lê e interpreta tudo antes de gravar qualquer coisa.
   const convidados = lerConvidadosAntigos(await lerAbaAntiga(planilha, ABAS_ANTIGAS.convidados));
@@ -221,7 +247,11 @@ export async function migrar(planilha: AcessoPlanilha): Promise<RelatorioMigraca
   const cortejo = lerCortejoAntigo(await lerAbaAntiga(planilha, ABAS_ANTIGAS.cortejo));
   const storymaker = pagamentosStorymaker();
 
-  await planilha.adicionarVarios(
+  // Cria (ou confere) todas as abas novas antes de gravar: se o Google recusar alguma
+  // (ex.: nome repetido), nada é gravado.
+  for (const aba of [...ABAS_DE_DADOS, ABA_PREFERENCIAS]) await planilha.listar(aba);
+
+  if (fazer("convidados")) await planilha.adicionarVarios(
     ABA_CONVIDADOS,
     convidados.map(
       (c): DadosRegistro => ({
@@ -236,24 +266,26 @@ export async function migrar(planilha: AcessoPlanilha): Promise<RelatorioMigraca
     ),
   );
 
-  const [contratoBuffet, contratoStorymaker] = await planilha.adicionarVarios(ABA_CONTRATOS, [
-    { nome: "Buffet", valor_total: valorParaPlanilha(52000), prazo: "2027-06-25", situacao: "em_aberto", observacao: "" },
-    { nome: "Storymaker", valor_total: valorParaPlanilha(600), prazo: "2026-11-30", situacao: "quitado", observacao: "" },
-  ]);
+  if (fazer("financeiro")) {
+    const [contratoBuffet, contratoStorymaker] = await planilha.adicionarVarios(ABA_CONTRATOS, [
+      { nome: "Buffet", valor_total: valorParaPlanilha(52000), prazo: "2027-06-25", situacao: "em_aberto", observacao: "" },
+      { nome: "Storymaker", valor_total: valorParaPlanilha(600), prazo: "2026-11-30", situacao: "quitado", observacao: "" },
+    ]);
 
-  const paraPagamento = (contratoId: string) => (p: PagamentoMigrado): DadosRegistro => ({
-    data: p.data,
-    contrato_id: contratoId,
-    tipo: p.tipo,
-    valor: valorParaPlanilha(p.valor),
-    observacao: "",
-  });
-  await planilha.adicionarVarios(ABA_PAGAMENTOS, [
-    ...buffet.map(paraPagamento(contratoBuffet.id)),
-    ...storymaker.map(paraPagamento(contratoStorymaker.id)),
-  ]);
+    const paraPagamento = (contratoId: string) => (p: PagamentoMigrado): DadosRegistro => ({
+      data: p.data,
+      contrato_id: contratoId,
+      tipo: p.tipo,
+      valor: valorParaPlanilha(p.valor),
+      observacao: "",
+    });
+    await planilha.adicionarVarios(ABA_PAGAMENTOS, [
+      ...buffet.map(paraPagamento(contratoBuffet.id)),
+      ...storymaker.map(paraPagamento(contratoStorymaker.id)),
+    ]);
+  }
 
-  await planilha.adicionarVarios(
+  if (fazer("cortejo")) await planilha.adicionarVarios(
     ABA_CORTEJO,
     cortejo.map((p, i) => ({
       bloco: p.bloco,
@@ -263,11 +295,6 @@ export async function migrar(planilha: AcessoPlanilha): Promise<RelatorioMigraca
       observacao: p.observacao,
     })),
   );
-
-  // Abas que começam vazias: só o cabeçalho.
-  await planilha.listar(ABA_FAMILIAS);
-  await planilha.listar(ABA_CASADOS);
-  await planilha.listar(ABA_PREFERENCIAS);
 
   const ehReservado = (nome: string) => normalizarTexto(nome) === "reservado";
   return {
@@ -280,5 +307,6 @@ export async function migrar(planilha: AcessoPlanilha): Promise<RelatorioMigraca
     totalPagoBuffet: buffet.reduce((t, p) => t + Math.round(p.valor * 100), 0) / 100,
     paresCortejo: cortejo.length,
     blocosCortejo: [...new Set(cortejo.map((p) => p.bloco))],
+    puladas,
   };
 }

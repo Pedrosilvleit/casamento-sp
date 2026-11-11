@@ -8,13 +8,22 @@ export default async function PaginaAdmin() {
   await exigirUsuario();
   return (
     <>
-      <h1>Administração</h1>
+      <header className="titulo-pagina">
+        <div>
+          <p className="sobretitulo">Configurações</p>
+          <h1>Administração</h1>
+        </div>
+      </header>
 
-      <h2>Migrar a planilha antiga</h2>
+      <h2>Trazer os dados para o app</h2>
       <p className="texto-suave">
-        Copia, uma única vez, os dados das abas antigas (<em>lista de convidados</em>,{" "}
-        <em>Cópia de FINANCEIRO</em> e <em>cortejo</em>) para as abas novas que o app usa. As abas
-        antigas não são alteradas. Se alguma aba nova já tiver dados, a migração não roda.
+        Copia para o app os dados que vocês já têm <strong>nesta mesma planilha</strong>, nas abas{" "}
+        <em>lista de convidados</em>, <em>Cópia de FINANCEIRO</em> e <em>cortejo</em>. Essas abas
+        continuam como estão: nada nelas é alterado. O app guarda os dados dele em abas próprias
+        (Convidados, Contratos, Financeiro Casamento, Ordem do cortejo…).
+      </p>
+      <p className="texto-suave">
+        Pode rodar de novo sem medo: o que já foi trazido é pulado e não fica duplicado.
       </p>
       <BotaoMigrar />
 

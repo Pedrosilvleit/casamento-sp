@@ -92,6 +92,15 @@ export class PlanilhaEmMemoria implements AcessoPlanilha {
 
   private garantirAba(aba: DefinicaoAba): string[][] {
     let linhas = this.abas.get(aba.nome);
+    if (!linhas) {
+      // Igual ao Google: nomes de aba não podem repetir, nem mudando só maiúsculas/minúsculas.
+      const parecida = [...this.abas.keys()].find((n) => n.toLowerCase() === aba.nome.toLowerCase());
+      if (parecida) {
+        throw new Error(
+          `Invalid requests[0].addSheet: A sheet with the name "${aba.nome}" already exists. Please enter another name.`,
+        );
+      }
+    }
     if (!linhas || linhas.length === 0) {
       linhas = [[...aba.colunas]];
       this.abas.set(aba.nome, linhas);

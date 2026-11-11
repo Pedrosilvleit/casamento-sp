@@ -1,7 +1,9 @@
 import type { AcessoPlanilha, DefinicaoAba, Registro } from "@/lib/planilha/tipos";
 
 export const ABA_CORTEJO: DefinicaoAba = {
-  nome: "Cortejo",
+  // Não pode ser "Cortejo": o Google não deixa repetir nome de aba mudando só maiúsculas,
+  // e a planilha já tem a aba antiga "cortejo".
+  nome: "Ordem do cortejo",
   colunas: ["id", "bloco", "ordem", "pessoa_1", "pessoa_2", "observacao"],
 };
 

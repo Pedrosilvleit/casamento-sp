@@ -144,6 +144,12 @@ export function contratoAcessoPlanilha(
       await expect(planilha.listar(comTelefone)).rejects.toBeInstanceOf(CabecalhoDivergente);
     });
 
+    it("não cria aba com o nome de outra que só difere em maiúsculas (o Google não deixa)", async () => {
+      const planilha = criar({ pessoas: [["Lista à mão"], ["Ana"]] });
+      await expect(planilha.listar(pessoas)).rejects.toThrow("already exists");
+      expect(await planilha.lerAbaBruta("pessoas")).toEqual([["Lista à mão"], ["Ana"]]);
+    });
+
     it("adiciona vários registros de uma vez, cada um com id próprio", async () => {
       const planilha = criar();
       const novos = await planilha.adicionarVarios(pessoas, [{ nome: "Ana" }, { nome: "Bia" }]);

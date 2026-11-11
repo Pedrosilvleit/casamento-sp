@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { PlanilhaEmMemoria } from "@/lib/planilha/memoria";
 import { CORTEJO, COPIA_DE_FINANCEIRO, LISTA_DE_CONVIDADOS } from "./__fixtures__/abas-antigas";
-import { calcularTotais, listarConvidados } from "./convidados";
-import { listarBlocos } from "./cortejo";
-import { acharBuffet, resumirFinanceiro } from "./financeiro-casamento";
-import { listarLancamentos } from "./financeiro-casados";
-import { listarFamilias } from "./familias";
-import { lerPagamentosBuffet, migrar, MigracaoJaFeita } from "./migracao";
+import { ABA_CONVIDADOS, calcularTotais, listarConvidados } from "./convidados";
+import { ABA_CORTEJO, listarBlocos } from "./cortejo";
+import { ABA_CONTRATOS, ABA_PAGAMENTOS, acharBuffet, resumirFinanceiro } from "./financeiro-casamento";
+import { ABA_CASADOS, listarLancamentos } from "./financeiro-casados";
+import { ABA_FAMILIAS, listarFamilias } from "./familias";
+import { ABAS_ANTIGAS as ABAS_ANTIGAS_NOMES, lerPagamentosBuffet, migrar, MigracaoJaFeita } from "./migracao";
+import { ABA_PREFERENCIAS } from "./preferencias";
 
 const ABAS_ANTIGAS = {
   "lista de convidados": LISTA_DE_CONVIDADOS,
@@ -131,12 +132,40 @@ describe("migração das abas antigas", () => {
     expect(planilha.instantaneo()).toEqual(antes);
   });
 
-  it("recusa rodar se alguém já cadastrou dados numa aba nova", async () => {
+  it("pula a parte cuja aba nova já tem dados e faz o resto", async () => {
     const planilha = new PlanilhaEmMemoria({
       ...structuredClone(ABAS_ANTIGAS),
-      Cortejo: [["id", "bloco", "ordem", "pessoa_1", "pessoa_2", "observacao"], ["x", "Pais", "1", "A", "B", ""]],
+      "Ordem do cortejo": [["id", "bloco", "ordem", "pessoa_1", "pessoa_2", "observacao"], ["x", "Pais", "1", "A", "B", ""]],
     });
-    await expect(migrar(planilha)).rejects.toThrow("Cortejo");
+    const relatorio = await migrar(planilha);
+    expect(relatorio.puladas).toEqual(["cortejo"]);
+    expect(await planilha.listar(ABA_CORTEJO)).toHaveLength(1);
+    expect((await planilha.lerAbaBruta("Convidados"))!.length).toBe(1 + relatorio.adultos + relatorio.criancas);
+  });
+
+  it("completa uma migração que parou no meio (como na produção em 11/11), sem duplicar nada", async () => {
+    const completa = planilhaAntiga();
+    await migrar(completa);
+    const parou = planilhaAntiga();
+    await migrar(parou);
+    // Simula a parada: apaga tudo do cortejo, como se a migração tivesse falhado ali.
+    for (const par of await parou.listar(ABA_CORTEJO)) await parou.excluir(ABA_CORTEJO, par.id);
+
+    const relatorio = await migrar(parou);
+
+    expect(relatorio.puladas).toEqual(["convidados", "financeiro"]);
+    for (const aba of ["Convidados", "Contratos", "Financeiro Casamento"]) {
+      expect((await parou.lerAbaBruta(aba))!.length).toBe((await completa.lerAbaBruta(aba))!.length);
+    }
+    expect((await parou.listar(ABA_CORTEJO)).map((p) => [p.bloco, p.pessoa_1])).toEqual(
+      (await completa.listar(ABA_CORTEJO)).map((p) => [p.bloco, p.pessoa_1]),
+    );
+  });
+
+  it("os nomes das abas novas não colidem com os das antigas, nem mudando maiúsculas", () => {
+    const novas = [ABA_CONVIDADOS, ABA_FAMILIAS, ABA_CONTRATOS, ABA_PAGAMENTOS, ABA_CASADOS, ABA_CORTEJO, ABA_PREFERENCIAS];
+    const antigas = [...Object.values(ABAS_ANTIGAS_NOMES), "FINANCEIRO", "Planilha Gastos 2026"].map((n) => n.toLowerCase());
+    for (const aba of novas) expect(antigas).not.toContain(aba.nome.toLowerCase());
   });
 
   it("avisa se uma aba antiga não existe, antes de gravar qualquer coisa", async () => {

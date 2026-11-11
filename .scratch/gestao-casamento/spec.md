@@ -156,7 +156,7 @@ Em todas as abas, a linha 1 tem o cabeçalho e a primeira coluna é `id` (um ide
 - **`Contratos`**: `id`, `nome`, `valor_total`, `prazo` (data), `situacao` (`em_aberto` | `quitado`), `observacao`.
 - **`Financeiro Casamento`**: `id`, `data`, `contrato_id`, `tipo` (`entrada` | `parcela`), `valor`, `observacao`.
 - **`Financeiro Casados`**: `id`, `data`, `tipo` (`entrada` | `saida`), `descricao`, `categoria` (texto livre), `valor`.
-- **`Cortejo`**: `id`, `bloco`, `ordem` (inteiro, ordem global de entrada), `pessoa_1`, `pessoa_2` (pode ser vazia), `observacao`.
+- **`Ordem do cortejo`** (antes chamada `Cortejo`; renomeada em 11/11/2026 porque o Google não aceita duas abas com o mesmo nome mudando só maiúsculas, e a planilha já tem a aba antiga `cortejo`): `id`, `bloco`, `ordem` (inteiro, ordem global de entrada), `pessoa_1`, `pessoa_2` (pode ser vazia), `observacao`.
 - **`Preferências`**: `id`, `email`, `bloco` (`convidados` | `buffet` | `financeiro_casados`), `visivel` (`sim` | `nao`). Se não houver uma linha para um bloco, ele aparece.
 
 ### Regras de negócio
@@ -195,6 +195,7 @@ Cada gravação é feita por `id`. Se o Pedro e a Sophia editarem o mesmo regist
 - **Um único ponto de teste: o módulo de acesso à planilha.** Nos testes, ele é trocado pela implementação em memória. Tudo o que fica acima (regras de convidados e famílias, cálculos dos financeiros, cortejo, preferências, migração) é testado pelo seu comportamento externo: dado um estado da planilha falsa, uma operação produz um resultado ou um novo estado esperado na planilha falsa.
 - Um bom teste **verifica o comportamento, não a implementação**. Por exemplo: "depois de registrar um pagamento de R$1.000, o saldo cai R$1.000" ou "em novembro de 2026 o buffet tem 8 meses restantes". Não se testa a estrutura interna nem as chamadas intermediárias.
 - **Os cálculos que dependem de data recebem a data de hoje como parâmetro** (um relógio injetável), para que os testes sejam determinísticos.
+- **A migração roda por partes** (decisão de 11/11/2026, ticket 16): convidados, financeiro (contratos + pagamentos) e cortejo. Uma parte cujas abas novas já têm dados é pulada, então rodar de novo completa uma migração que parou no meio, sem duplicar. Só recusa quando todas as partes já estão feitas. Antes de gravar, todas as abas novas são criadas: se o Google recusar alguma, nada é gravado.
 - **A migração é testada** com uma reprodução, na planilha em memória, das abas antigas atuais (lista de convidados, Cópia de FINANCEIRO, cortejo). Os testes conferem os números da seção de migração: as 15 crianças, pago R$24.891,44 e saldo R$27.108,56 do buffet, Storymaker R$600 quitado, o bloco "Pais" do cortejo e o aviso de nomes repetidos. Também conferem que a migração recusa rodar uma segunda vez.
 - **A implementação real** (Google Sheets API) e **as telas** não têm testes automáticos nesta fase. São verificadas manualmente contra uma **cópia** da planilha, configurada pela variável de ambiente do ID da planilha.
 - **Ferramenta**: Vitest. Não há testes anteriores neste repositório: este é o primeiro conjunto de testes.
