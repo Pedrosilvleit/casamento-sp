@@ -17,14 +17,27 @@ export async function GET(_requisicao: Request, contexto: { params: Promise<{ ta
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#8a5a44",
-          color: "#ffffff",
-          fontSize: tamanho * 0.34,
-          fontWeight: 700,
-          letterSpacing: tamanho * -0.01,
+          background: "#5c705e",
+          color: "#f8f4ee",
+          fontSize: tamanho * 0.32,
+          fontWeight: 600,
+          fontFamily: "Georgia, serif",
+          letterSpacing: tamanho * 0.005,
         }}
       >
-        S&amp;P
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "74%",
+            height: "74%",
+            borderRadius: "50%",
+            border: `${Math.max(2, tamanho * 0.012)}px solid #d8bd8a`,
+          }}
+        >
+          S&amp;P
+        </div>
       </div>
     ),
     { width: tamanho, height: tamanho },

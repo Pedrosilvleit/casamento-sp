@@ -1,6 +1,11 @@
 /** Estado devolvido pelas ações de formulário: mensagem de erro para mostrar ao usuário. */
 export interface EstadoAcao {
   erro?: string;
+  /**
+   * Pergunta de confirmação: o formulário mostra a mensagem com "Sim" e "Não".
+   * No "Sim", reenvia o formulário com o campo `confirmar_extra = sim`.
+   */
+  confirmar?: string;
 }
 
 /** Executa uma alteração e transforma erros em mensagem para o formulário. */

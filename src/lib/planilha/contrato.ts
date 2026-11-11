@@ -126,6 +126,24 @@ export function contratoAcessoPlanilha(
       expect(await planilha.listar(pessoas)).toEqual([{ id: "a1", nome: "Ana", cidade: "Recife" }]);
     });
 
+    it("acrescenta no cabeçalho as colunas novas do fim, quando a aba é de uma versão antiga", async () => {
+      const comTelefone: DefinicaoAba = { nome: "Pessoas", colunas: ["id", "nome", "cidade", "telefone"] };
+      const planilha = criar({ Pessoas: [["id", "nome", "cidade"], ["a1", "Ana", "Recife"]] });
+
+      expect(await planilha.listar(comTelefone)).toEqual([{ id: "a1", nome: "Ana", cidade: "Recife", telefone: "" }]);
+      await planilha.atualizar(comTelefone, "a1", { telefone: "81 9999" });
+
+      const bruto = await planilha.lerAbaBruta("Pessoas");
+      expect(bruto?.[0]).toEqual(["id", "nome", "cidade", "telefone"]);
+      expect(bruto?.[1]).toEqual(["a1", "Ana", "Recife", "81 9999"]);
+    });
+
+    it("não acrescenta coluna nova por cima de uma coluna manual que já está no lugar", async () => {
+      const comTelefone: DefinicaoAba = { nome: "Pessoas", colunas: ["id", "nome", "cidade", "telefone"] };
+      const planilha = criar({ Pessoas: [["id", "nome", "cidade", "anotação manual"]] });
+      await expect(planilha.listar(comTelefone)).rejects.toBeInstanceOf(CabecalhoDivergente);
+    });
+
     it("adiciona vários registros de uma vez, cada um com id próprio", async () => {
       const planilha = criar();
       const novos = await planilha.adicionarVarios(pessoas, [{ nome: "Ana" }, { nome: "Bia" }]);

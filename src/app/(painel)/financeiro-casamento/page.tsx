@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AbasFinanceiro } from "@/componentes/Menu";
 import { formatarReais, hojeIso } from "@/lib/formato";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
@@ -13,6 +14,7 @@ export default async function PaginaFinanceiroCasamento() {
 
   return (
     <>
+      <AbasFinanceiro />
       <div className="titulo-secao">
         <h1>Financeiro Casamento</h1>
         <Link href="/financeiro-casamento/novo" className="botao">

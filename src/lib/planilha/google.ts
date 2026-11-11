@@ -1,6 +1,7 @@
 import { JWT } from "google-auth-library";
 import {
   conferirCabecalho,
+  faltamColunasNoFim,
   gerarId,
   linhaParaRegistro,
   linhaVazia,
@@ -142,6 +143,11 @@ export class PlanilhaGoogle implements AcessoPlanilha {
     if (linhas.length === 0 || linhaVazia(linhas[0])) {
       await this.escreverCabecalho(aba);
       return [[...aba.colunas]];
+    }
+    if (faltamColunasNoFim(aba, linhas[0])) {
+      // Aba de uma versão antiga: completa o cabeçalho com as colunas novas do fim.
+      await this.escreverCabecalho(aba);
+      aba.colunas.forEach((coluna, i) => (linhas[0][i] = coluna));
     }
     conferirCabecalho(aba, linhas[0]);
     return linhas;

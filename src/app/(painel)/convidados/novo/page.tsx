@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icone } from "@/componentes/Icone";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
 import { listarFamilias } from "@/modulos/familias";
@@ -18,10 +19,15 @@ export default async function PaginaNovoConvidado({
 
   return (
     <>
-      <p>
-        <Link href={voltarPara ?? "/convidados"}>← Voltar</Link>
-      </p>
-      <h1>Novo convidado</h1>
+      <Link href={voltarPara ?? "/convidados"} className="voltar">
+        <Icone nome="voltar" tamanho={18} /> Voltar
+      </Link>
+      <header className="titulo-pagina">
+        <div>
+          <p className="sobretitulo">Lista de convidados</p>
+          <h1>Novo convidado</h1>
+        </div>
+      </header>
       <FormularioConvidado familias={familias} familiaInicial={familia} voltarPara={voltarPara} />
     </>
   );

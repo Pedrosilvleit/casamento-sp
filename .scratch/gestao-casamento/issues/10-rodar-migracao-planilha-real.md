@@ -12,9 +12,13 @@ Números esperados (lidos da cópia TESTE em 05/11/2026): 200 adultos (inclui 4 
 
 - [ ] Ensaiar a migração na **cópia** da planilha e conferir no app: total de convidados, 15 crianças, buffet pago R$24.891,44 e saldo R$27.108,56, Storymaker R$600 quitado e cortejo na ordem certa
 - [ ] Revisar a lista de nomes repetidos do relatório e decidir o que fazer com cada um
-- [ ] Renomear os 4 convidados "RESERVADO" quando souberem quem são
+- [ ] Quando souberem quem são os 4 "RESERVADO": excluir a vaga reservada e adicionar a pessoa (vaga reservada não pode ser renomeada, ver ticket 13)
 - [ ] Compartilhar a planilha real com o e-mail da conta de serviço, como editora (se ainda não foi feito)
 - [ ] Trocar a variável de ambiente do ID da planilha na Vercel para a planilha real
 - [ ] Rodar a migração na planilha real e conferir os mesmos números
 - [ ] Confirmar que as abas antigas continuam intactas
 - [ ] Avisar a Sophia que o app está pronto para uso
+
+## Comments
+
+- 11/11/2026: decidido que o projeto atual (Vercel + cópia da planilha) fica como **desenvolvimento**. A produção será um projeto separado, criado depois, já apontando para a planilha real. Os passos "trocar a variável do ID da planilha na Vercel" e "rodar a migração na planilha real" valem para esse projeto de produção.

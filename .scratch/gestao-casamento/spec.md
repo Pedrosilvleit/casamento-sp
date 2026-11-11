@@ -151,7 +151,7 @@ Uma migração única copia os dados atuais das abas antigas para as abas novas.
 
 Em todas as abas, a linha 1 tem o cabeçalho e a primeira coluna é `id` (um identificador único gerado pelo sistema, por exemplo um UUID curto). Regra para quem edita a planilha à mão: **pode editar valores, mas não mudar os cabeçalhos nem os `id`s**. Datas ficam no formato ISO (`AAAA-MM-DD`). Valores em reais são números com duas casas decimais, sem o símbolo de moeda.
 
-- **`Convidados`**: `id`, `nome`, `tipo` (`adulto` | `crianca`), `ate_10_anos` (`sim` | `nao`), `familia_id` (vazio ou o id de uma família), `presenca` (`pendente` | `confirmado` | `nao_vai`), `data_resposta` (vazia quando pendente), `observacao`.
+- **`Convidados`**: `id`, `nome`, `tipo` (`adulto` | `crianca`), `ate_10_anos` (`sim` | `nao`), `familia_id` (vazio ou o id de uma família), `presenca` (`pendente` | `confirmado` | `nao_vai`), `data_resposta` (vazia quando pendente), `observacao`, `fornecedor` (`sim` | `nao`; acrescentada no fim pelo ticket 14).
 - **`Famílias`**: `id`, `nome`, `lado` (`sophia` | `pedro` | `ambos`), `observacao`.
 - **`Contratos`**: `id`, `nome`, `valor_total`, `prazo` (data), `situacao` (`em_aberto` | `quitado`), `observacao`.
 - **`Financeiro Casamento`**: `id`, `data`, `contrato_id`, `tipo` (`entrada` | `parcela`), `valor`, `observacao`.
@@ -161,7 +161,10 @@ Em todas as abas, a linha 1 tem o cabeçalho e a primeira coluna é `id` (um ide
 
 ### Regras de negócio
 
-- **Pagante**: um adulto, ou uma criança com `ate_10_anos = nao`. A **capacidade contratada é de 200 pagantes**, configurada como constante do sistema. **Vagas restantes** = 200 − pagantes com presença diferente de `nao_vai`. Sem presença confirmada, o convidado continua contando, porque ocupa uma vaga até dizer que não vai.
+- **Pagante**: todo adulto. **Criança é sempre até 10 anos e não paga**; quem tem mais de 10 anos é cadastrado como adulto (decisão de 11/11/2026, ticket 11). A coluna `ate_10_anos` continua na planilha e acompanha o tipo; linhas antigas com `tipo = crianca` e `ate_10_anos = nao` são lidas como adulto. A **capacidade contratada é de 200 pagantes**, configurada como constante do sistema. **Vagas restantes** = 200 − pagantes com presença diferente de `nao_vai`. Sem presença confirmada, o convidado continua contando, porque ocupa uma vaga até dizer que não vai.
+- **Vaga reservada** (decisão de 11/11/2026, ticket 13): uma pessoa que ainda não sabemos quem é (esperando o ok dos pais). É o convidado com o nome **"RESERVADO"**, sem coluna nova, então as linhas RESERVADO da migração já entram assim. Só pode ser criada ao **adicionar**, marcando "Vaga reservada". Um convidado já cadastrado não vira reservado: é preciso excluí-lo e adicionar uma vaga nova. Na vaga reservada, só a observação pode ser alterada. Ela conta nos totais como qualquer convidado.
+- **Fornecedor** (decisão de 11/11/2026, ticket 14): convidado marcado na coluna `fornecedor` (`sim`/`nao`, no fim da aba `Convidados`). Conta como convidado normal. Pode ser marcado e desmarcado em qualquer convidado, a qualquer momento. Na lista, aparece com marca-texto verde-água.
+- **Margem extra** (decisão de 11/11/2026, ticket 12): como nem todo convidado vai, a lista pode passar dos 200 pagantes em **10% a 15%**. O máximo é 15% arredondado para cima: **230**. Do 201º ao 230º pagante, salvar pede confirmação ("Já tem cadastrado na lista 200 convidados… Tem certeza?", Sim / Não). A partir do 231º, salvar é recusado. Criança, quem "não vai" e a edição de quem já ocupava vaga não pedem confirmação.
 - **Ciclo da presença com um toque**: `pendente` → `confirmado` → `nao_vai` → `pendente`. A `data_resposta` recebe a data de hoje quando a presença passa para `confirmado` ou `nao_vai`, e é limpa quando volta para `pendente`.
 - **Excluir uma família** limpa o `familia_id` dos convidados dela. Os convidados não são apagados.
 - **Saldo de um contrato** = `valor_total` − soma dos pagamentos do contrato. Nunca é digitado.

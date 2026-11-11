@@ -27,7 +27,7 @@ export default async function PaginaFamilias() {
       {semFamilia > 0 && (
         <p className="texto-suave">
           {semFamilia} convidado(s) ainda sem família ·{" "}
-          <Link href="/convidados?familia=sem">ver quem são</Link>
+          <Link href="/convidados">ver na lista de convidados</Link>
         </p>
       )}
 

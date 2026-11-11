@@ -10,8 +10,14 @@ export default async function PaginaEntrar() {
   return (
     <main className="tela-central">
       <div className="cartao">
-        <h1>Casamento Sophia &amp; Pedro</h1>
-        <p className="texto-suave">Painel de gestão. Entre com sua conta Google.</p>
+        <span className="marca-monograma" aria-hidden="true">
+          S<em>&amp;</em>P
+        </span>
+        <div>
+          <p className="sobretitulo">25 · 07 · 2027</p>
+          <h1>Sophia &amp; Pedro</h1>
+        </div>
+        <p className="texto-suave">Painel do casamento. Entre com sua conta Google.</p>
         <form
           action={async () => {
             "use server";
@@ -28,7 +34,7 @@ export default async function PaginaEntrar() {
               await signIn("dev", { email: dados.get("email"), redirectTo: "/" });
             }}
           >
-            <p className="texto-suave">Login de desenvolvimento (só local)</p>
+            <p className="divisor">login de desenvolvimento (só local)</p>
             <input name="email" type="email" placeholder="seu e-mail autorizado" required />
             <button type="submit" className="secundario">
               Entrar sem Google

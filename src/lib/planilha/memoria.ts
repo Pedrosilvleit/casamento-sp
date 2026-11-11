@@ -1,5 +1,6 @@
 import {
   conferirCabecalho,
+  faltamColunasNoFim,
   gerarId,
   linhaParaRegistro,
   linhaVazia,
@@ -94,6 +95,9 @@ export class PlanilhaEmMemoria implements AcessoPlanilha {
     if (!linhas || linhas.length === 0) {
       linhas = [[...aba.colunas]];
       this.abas.set(aba.nome, linhas);
+    }
+    if (faltamColunasNoFim(aba, linhas[0])) {
+      aba.colunas.forEach((coluna, i) => (linhas[0][i] = coluna));
     }
     conferirCabecalho(aba, linhas[0]);
     return linhas;

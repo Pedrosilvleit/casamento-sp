@@ -19,6 +19,17 @@ export function conferirCabecalho(aba: DefinicaoAba, cabecalho: string[]): void 
   if (!ok) throw new CabecalhoDivergente(aba.nome, aba.colunas, cabecalho);
 }
 
+/**
+ * A aba é de uma versão antiga do sistema: o cabeçalho tem as primeiras colunas esperadas,
+ * na ordem, e as células onde ficariam as colunas novas do fim estão vazias. Nesse caso
+ * o cabeçalho pode ser completado sem mexer em nenhum dado.
+ */
+export function faltamColunasNoFim(aba: DefinicaoAba, cabecalho: string[]): boolean {
+  const iguais = aba.colunas.findIndex((coluna, i) => (cabecalho[i] ?? "").trim() !== coluna);
+  if (iguais <= 0) return false; // -1: está completo; 0: nem o começo bate
+  return aba.colunas.slice(iguais).every((_, j) => (cabecalho[iguais + j] ?? "").trim() === "");
+}
+
 /** Converte uma linha bruta em registro, usando as colunas da definição. */
 export function linhaParaRegistro(aba: DefinicaoAba, linha: string[]): Registro {
   const registro: Record<string, string> = {};

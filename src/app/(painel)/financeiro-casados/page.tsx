@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AbasFinanceiro } from "@/componentes/Menu";
 import { formatarData, formatarReais, hojeIso } from "@/lib/formato";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
@@ -23,6 +24,7 @@ export default async function PaginaFinanceiroCasados() {
 
   return (
     <>
+      <AbasFinanceiro />
       <h1>Financeiro Casados</h1>
 
       <div className="numeros">

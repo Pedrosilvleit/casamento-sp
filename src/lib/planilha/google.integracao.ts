@@ -48,5 +48,13 @@ describe("Google Planilhas (integração)", () => {
     const bruto = await planilha.lerAbaBruta(aba.nome);
     expect(bruto?.[0]).toEqual(["id", "nome", "valor"]);
     expect(await planilha.lerAbaBruta("aba que não existe")).toBeNull();
+
+    // Versão nova do sistema com uma coluna a mais no fim: o cabeçalho é completado sozinho.
+    const abaNova: DefinicaoAba = { ...aba, colunas: [...aba.colunas, "extra"] };
+    expect((await planilha.listar(abaNova))[0]).toEqual({ id: a.id, nome: "Ana Paula", valor: "10.00", extra: "" });
+    await planilha.atualizar(abaNova, a.id, { extra: "sim" });
+    const depois = await planilha.lerAbaBruta(aba.nome);
+    expect(depois?.[0]).toEqual(["id", "nome", "valor", "extra"]);
+    expect(depois?.[1]).toEqual([a.id, "Ana Paula", "10.00", "sim"]);
   }, 60_000);
 });

@@ -8,6 +8,9 @@ export const ABA_FAMILIAS: DefinicaoAba = {
 
 export type Lado = "sophia" | "pedro" | "ambos";
 
+/** Valor do campo família, na ficha do convidado, que cria uma família nova junto com ele. */
+export const NOVA_FAMILIA = "__nova__";
+
 export const ROTULO_LADO: Record<Lado, string> = {
   sophia: "Lado da Sophia",
   pedro: "Lado do Pedro",

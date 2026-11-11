@@ -12,7 +12,9 @@ function Botao({ presenca }: { presenca: Presenca }) {
       className={`presenca presenca-${presenca}`}
       disabled={pending}
       title="Toque para mudar: pendente → confirmado → não vai"
+      aria-label={`Presença: ${ROTULO_PRESENCA[presenca]}. Toque para mudar.`}
     >
+      <i aria-hidden="true" />
       {pending ? "…" : ROTULO_PRESENCA[presenca]}
     </button>
   );
