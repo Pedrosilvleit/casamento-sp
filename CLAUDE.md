@@ -25,3 +25,11 @@ Painel de gestão do casamento (Next.js 16 + TypeScript, PWA). A planilha do Goo
 - Todo acesso ao Google Planilhas passa por `obterPlanilha()` (interface `AcessoPlanilha`); os testes usam `PlanilhaEmMemoria`. Novos módulos devem receber o acesso à planilha e a data de hoje como parâmetros, para serem testáveis.
 - Toda página do painel e toda ação do servidor chama `exigirUsuario()` antes de qualquer coisa.
 - Interface em pt-BR; valores com `formatarReais`, datas gravadas em ISO e exibidas com `formatarData`.
+
+### Desenvolvimento e produção
+
+- **`desenv`**: branch de trabalho. Na Vercel, vira o ambiente **Preview**, ligado à **cópia de testes** da planilha. Localmente, o `.env.local` também aponta para a cópia.
+- **`main`**: **produção**, ligada à **planilha real**. Só recebe código pronto, por merge da `desenv` quando o Pedro pedir para publicar uma melhoria.
+- Antes de publicar: `npm test`, `npm run typecheck` e um build (`NEXT_DIST_DIR=.next-build npx next build`, depois desfazer a mudança que o build faz no `tsconfig.json` e apagar `.next-build`).
+- Colunas novas numa aba entram sempre **no fim**: a planilha real recebe o cabeçalho completo sozinha na primeira leitura.
+- Configuração da produção, passo a passo: `scripts/wizard-producao.sh`.

@@ -22,3 +22,4 @@ Números esperados (lidos da cópia TESTE em 05/11/2026): 200 adultos (inclui 4 
 ## Comments
 
 - 11/11/2026: decidido que o projeto atual (Vercel + cópia da planilha) fica como **desenvolvimento**. A produção será um projeto separado, criado depois, já apontando para a planilha real. Os passos "trocar a variável do ID da planilha na Vercel" e "rodar a migração na planilha real" valem para esse projeto de produção.
+- 11/11/2026 (depois): decidido **um projeto só na Vercel**. Production = branch `main` com a planilha real; Preview = branch `desenv` com a cópia de testes. O passo a passo (compartilhar a planilha real, variáveis por ambiente, OAuth, migração e conferência) está em `scripts/wizard-producao.sh`.

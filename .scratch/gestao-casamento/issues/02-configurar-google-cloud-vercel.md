@@ -14,3 +14,7 @@
 - [ ] Criar o repositório **privado** no GitHub e enviar o código
 - [ ] Criar o projeto na Vercel ligado ao repositório e configurar as variáveis de ambiente (ID da planilha de cópia, credenciais da conta de serviço, cliente OAuth, segredo do Auth.js, e-mails autorizados)
 - [ ] Conferir: o endereço `*.vercel.app` abre, o login com os dois e-mails funciona, outro e-mail é recusado, e o app consegue criar uma aba na cópia
+
+## Comments
+
+- 11/11/2026: já existiam a cópia, o projeto no Google Cloud, a conta de serviço, o cliente OAuth e o repositório privado. A parte da Vercel foi juntada à produção: um projeto só, com Production (`main`, planilha real) e Preview (`desenv`, cópia). Ver `scripts/wizard-producao.sh` e o ticket 10.
