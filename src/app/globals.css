@@ -5769,3 +5769,81 @@ button.paleta-cor[aria-checked="true"] {
     display: none;
   }
 }
+
+/* ---------- Interruptores do "Personalizar o painel" ----------
+   Mesmo visual e movimento do seletor Dias | Meses: trilho com borda dourada e uma
+   bolinha que desliza com mola; ligada, fica dourada e brilha. Não encolhe ao tocar. */
+
+.interruptor,
+.interruptor:hover {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 52px;
+  min-width: 52px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--dourado) 35%, transparent);
+  background: color-mix(in srgb, var(--superficie) 75%, transparent);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.18);
+  transition: background-color 0.3s, border-color 0.3s;
+}
+
+.interruptor[aria-checked="true"],
+.interruptor[aria-checked="true"]:hover {
+  background: color-mix(in srgb, var(--dourado) 22%, var(--superficie));
+  border-color: color-mix(in srgb, var(--dourado) 70%, transparent);
+}
+
+/* sem o "afundar" dos outros botões: o interruptor não sai do lugar */
+.interruptor:active:not(:disabled) {
+  transform: none;
+}
+
+.interruptor i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--texto-suave);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  transition:
+    transform 0.42s var(--curva-mola),
+    width 0.2s var(--curva-mola),
+    background-color 0.3s,
+    box-shadow 0.3s;
+}
+
+.interruptor[aria-checked="true"] i {
+  transform: translateX(22px);
+  background: var(--dourado);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--dourado) 55%, transparent);
+}
+
+/* Ao apertar, a bolinha estica um pouco para o lado em que vai (como no celular) */
+.interruptor:active i {
+  width: 28px;
+}
+
+.interruptor[aria-checked="true"]:active i {
+  transform: translateX(16px);
+}
+
+.interruptor:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+.personalizar li {
+  align-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interruptor i {
+    transition: none;
+  }
+}

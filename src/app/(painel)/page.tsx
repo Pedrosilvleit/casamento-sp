@@ -28,6 +28,7 @@ import { AgendaSemana } from "./agenda/AgendaSemana";
 import { mesCurto, nomeDoMes, Saldo } from "./casal/componentes";
 import { LinhaVagas } from "./convidados/ResumoConvidados";
 import { ContagemCasamento } from "./ContagemCasamento";
+import { Interruptor } from "./Interruptor";
 import { OrdenarWidgets } from "./OrdenarWidgets";
 
 export const metadata = { title: "Início · Casamento S&P" };
@@ -167,19 +168,7 @@ export default async function PaginaInicio() {
               {BLOCOS_INICIO.filter((b) => GRUPO_BLOCO[b] === grupo).map((bloco) => (
                 <li key={bloco}>
                   <span>{ROTULO_BLOCO[bloco]}</span>
-                  <form action={alternarBlocoAcao}>
-                    <input type="hidden" name="bloco" value={bloco} />
-                    <input type="hidden" name="visivel" value={visibilidade[bloco] ? "nao" : "sim"} />
-                    <button
-                      type="submit"
-                      className="interruptor"
-                      role="switch"
-                      aria-checked={visibilidade[bloco]}
-                      aria-label={`Mostrar ${ROTULO_BLOCO[bloco]}`}
-                    >
-                      <i />
-                    </button>
-                  </form>
+                  <Interruptor bloco={bloco} visivel={visibilidade[bloco]} rotulo={ROTULO_BLOCO[bloco]} />
                 </li>
               ))}
             </ul>
