@@ -5525,3 +5525,138 @@ button.paleta-cor[aria-checked="true"] {
     padding-inline: 0.1rem;
   }
 }
+
+/* Seletor Dias | Meses da contagem: pílula dourada que desliza com mola */
+.contagem-canto-esquerdo {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.7rem;
+  z-index: 2;
+}
+
+.contagem-canto {
+  position: absolute;
+  top: 50%;
+  right: 0.6rem;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.contagem-canto .contagem-acoes {
+  position: static;
+  transform: none;
+}
+
+.contagem-casamento.contagem-compacta {
+  padding-right: 13rem;
+}
+
+.seletor-modo {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--superficie) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dourado) 35%, transparent);
+}
+
+.seletor-pilula {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: var(--dourado);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--dourado) 45%, transparent);
+  transition: transform 0.42s var(--curva-mola), width 0.42s var(--curva-mola);
+}
+
+.seletor-modo[data-modo="meses"] .seletor-pilula {
+  transform: translateX(100%);
+}
+
+.seletor-modo button {
+  position: relative;
+  z-index: 1;
+  min-height: 30px;
+  min-width: 0;
+  padding: 0.2rem 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--texto-suave);
+  transition: color 0.3s;
+}
+
+.seletor-modo button:hover {
+  background: transparent;
+  color: var(--texto);
+}
+
+.seletor-modo button[aria-pressed="true"],
+.seletor-modo button[aria-pressed="true"]:hover {
+  color: #1f1a12;
+}
+
+/* Troca de modo: os números aparecem subindo, saindo do desfoque */
+@keyframes trocar-contagem {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+    filter: blur(5px);
+  }
+}
+
+.contagem-troca {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  width: 100%;
+}
+
+.contagem-troca-linha {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.7rem;
+  width: auto;
+}
+
+.contagem-troca.animar {
+  animation: trocar-contagem 0.45s var(--curva-saida) both;
+}
+
+@media (max-width: 480px) {
+  .contagem-casamento:not(.contagem-compacta) {
+    padding-top: 3.2rem;
+  }
+
+  .contagem-casamento.contagem-compacta {
+    padding-right: 1.1rem;
+    padding-top: 3.1rem;
+  }
+
+  .contagem-canto {
+    top: 0.55rem;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seletor-pilula {
+    transition: none;
+  }
+
+  .contagem-troca.animar {
+    animation: none;
+  }
+}

@@ -15,6 +15,7 @@ import { ROTULO_FAIXA } from "@/modulos/casal-calculo";
 import { montarInicio, type ResumoInicio } from "@/modulos/inicio";
 import {
   BLOCOS_INICIO,
+  COOKIE_MODO_CONTAGEM,
   COOKIE_ORDEM_INICIO,
   COOKIE_TAMANHO_CONTAGEM,
   GRUPO_BLOCO,
@@ -121,6 +122,7 @@ export default async function PaginaInicio() {
   const biscoitos = await cookies();
   const ordem = ordenarBlocos(biscoitos.get(COOKIE_ORDEM_INICIO)?.value);
   const tamanhoContagem = biscoitos.get(COOKIE_TAMANHO_CONTAGEM)?.value === "compacta" ? "compacta" : "grande";
+  const modoContagem = biscoitos.get(COOKIE_MODO_CONTAGEM)?.value === "dias" ? "dias" : "meses";
   const visiveis = ordem.filter((b) => visibilidade[b]);
   const escondidos = BLOCOS_INICIO.filter((b) => !visibilidade[b]);
   const agenda = visibilidade.agenda_semana ? await carregarAgendaSemana(hoje) : null;
@@ -130,7 +132,7 @@ export default async function PaginaInicio() {
       {/* A contagem fica sempre em primeiro: não entra no arraste. */}
       {visibilidade.contagem && (
         <div className="painel-fixo">
-          <ContagemCasamento agoraServidor={Date.now()} tamanhoInicial={tamanhoContagem} />
+          <ContagemCasamento agoraServidor={Date.now()} tamanhoInicial={tamanhoContagem} modoInicial={modoContagem} />
         </div>
       )}
       <OrdenarWidgets

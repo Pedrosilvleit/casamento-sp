@@ -114,3 +114,7 @@ export function ordenarBlocos(salvo: string | undefined): BlocoInicio[] {
 /** Tamanho da contagem regressiva (também por aparelho). */
 export const COOKIE_TAMANHO_CONTAGEM = "tamanho_contagem";
 export type TamanhoContagem = "grande" | "compacta";
+
+/** Contagem em "dias" (255 dias) ou em "meses" (8 meses, 13 dias, horas…), também por aparelho. */
+export const COOKIE_MODO_CONTAGEM = "modo_contagem";
+export type ModoContagem = "dias" | "meses";
