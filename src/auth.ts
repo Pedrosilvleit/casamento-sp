@@ -10,7 +10,9 @@ const autorizados = () => lerEmailsAutorizados(process.env.EMAILS_AUTORIZADOS);
 export const loginDevAtivo =
   process.env.NODE_ENV !== "production" && process.env.LOGIN_DEV === "sim";
 
-const provedores: Provider[] = [Google];
+// "select_account": o Google sempre pergunta qual conta usar, em vez de entrar direto com a
+// conta que já está logada no navegador (que pode não ser a autorizada).
+const provedores: Provider[] = [Google({ authorization: { params: { prompt: "select_account" } } })];
 
 if (loginDevAtivo) {
   provedores.push(
