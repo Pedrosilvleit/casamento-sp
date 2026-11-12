@@ -2,7 +2,7 @@
 
 **What to build:** Pedido do Pedro em 12/11/2026. Um calendário dos dois, ligado ao calendário do celular, para ver o que já está marcado e não marcar duas coisas no mesmo dia. Quando um marca um evento, o outro recebe notificação ("Sophia marcou um evento: …, dia e hora"). Avisos antes do evento, com opções prontas e "Personalizado" (quantos avisos e quanto antes). Marcador de quem marcou cada coisa. Lugar para controlar a medicação da Sophia, que ela toma a cada 2 semanas.
 
-**Status:** ready-for-human (código pronto na `desenv`; falta configurar o Google Agenda e o cron-job.org, ver abaixo)
+**Status:** done (publicado na produção em 12/11/2026, commit a297cf9; despertador da produção respondendo 200)
 
 ## Decisões (perguntadas ao Pedro)
 
