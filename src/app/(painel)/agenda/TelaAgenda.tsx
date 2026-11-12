@@ -36,19 +36,10 @@ import {
   salvarMarcadorAcao,
   salvarMedicacaoAcao,
 } from "./acoes";
+import { COR_PESSOA, corDoEvento } from "./cores";
 
 const DIAS_SEMANA = ["D", "S", "T", "Q", "Q", "S", "S"];
 
-/** Cores fixas (não dá para escolher num marcador). */
-const COR_PESSOA = { pedro: "var(--salvia)", sophia: "var(--rose)", outro: "var(--texto-suave)" } as const;
-const COR_MEDICACAO = "var(--dourado)";
-
-/** Cor do evento: a do marcador escolhido; sem marcador, a de quem marcou. */
-function corDoEvento(e: EventoAgenda, marcadores: Marcador[]): string {
-  if (e.tipo === "medicacao") return COR_MEDICACAO;
-  const m = marcadores.find((x) => x.id === e.marcador);
-  return m ? corDoMarcador(m.cor)!.hex : COR_PESSOA[pessoaDoEmail(e.autor)];
-}
 
 type FormAberto = { tipo: "novo"; data: string } | { tipo: "editar"; evento: EventoAgenda } | null;
 

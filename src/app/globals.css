@@ -5101,3 +5101,134 @@ button.paleta-cor[aria-checked="true"] {
   align-items: center;
   gap: 0.5rem;
 }
+
+/* Widget "Agenda da semana" no Início */
+.agenda-semana-widget {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.agenda-semana-widget > .fichas {
+  flex-wrap: wrap;
+}
+
+.semana-faixa {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.semana-dia {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.45rem 0 0.4rem;
+  border-radius: var(--raio-pequeno);
+  border: 1px solid var(--borda);
+  color: var(--texto);
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.semana-dia:hover {
+  background: var(--neutro-fundo);
+}
+
+.semana-dia.passado {
+  opacity: 0.5;
+}
+
+.semana-dia.hoje {
+  border-color: var(--salvia);
+  background: var(--salvia-suave);
+}
+
+.semana-nome {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.semana-numero {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.semana-lista,
+.semana-lista ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.semana-lista {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.semana-lista > li {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.semana-lista ul {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.semana-lista-dia {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--texto-suave);
+  text-transform: capitalize;
+}
+
+.semana-lista-dia.hoje {
+  color: var(--salvia);
+}
+
+.semana-evento {
+  display: grid;
+  grid-template-columns: 4.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--raio-pequeno);
+  border: 1px solid var(--borda);
+  border-left: 4px solid var(--texto-suave);
+  background: var(--superficie);
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.semana-evento:hover {
+  background: var(--neutro-fundo);
+}
+
+.semana-hora {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.semana-titulo {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.semana-quem {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--texto-suave);
+  background: var(--neutro-fundo);
+}

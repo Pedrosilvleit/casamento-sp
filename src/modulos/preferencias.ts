@@ -8,6 +8,7 @@ export const ABA_PREFERENCIAS: DefinicaoAba = {
 /** Widgets do Início, na ordem em que aparecem. Cada pessoa liga e desliga os seus. */
 export const BLOCOS_INICIO = [
   "contagem",
+  "agenda_semana",
   "convidados_numeros",
   "convidados_vagas",
   "convidados_respostas",
@@ -24,6 +25,7 @@ export type BlocoInicio = (typeof BLOCOS_INICIO)[number];
 
 export const ROTULO_BLOCO: Record<BlocoInicio, string> = {
   contagem: "Contagem para o casamento",
+  agenda_semana: "Agenda da semana",
   convidados_numeros: "Convidados em números",
   convidados_vagas: "Vagas do buffet",
   convidados_respostas: "Respostas dos convidados",
@@ -38,8 +40,9 @@ export const ROTULO_BLOCO: Record<BlocoInicio, string> = {
 };
 
 /** Grupo de cada widget (para organizar a lista de personalização). */
-export const GRUPO_BLOCO: Record<BlocoInicio, "Casamento" | "Convidados" | "Financeiro do casamento" | "Lançamentos Casal"> = {
+export const GRUPO_BLOCO: Record<BlocoInicio, "Casamento" | "Agenda" | "Convidados" | "Financeiro do casamento" | "Lançamentos Casal"> = {
   contagem: "Casamento",
+  agenda_semana: "Agenda",
   avisos: "Casamento",
   convidados_numeros: "Convidados",
   convidados_vagas: "Convidados",

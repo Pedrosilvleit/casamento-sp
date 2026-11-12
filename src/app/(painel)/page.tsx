@@ -4,13 +4,17 @@ import { BarraSegmentada, BarrasRanking, Colunas, LinhaSaldo, Medidor, TabelaDad
 import { formatar } from "@/lib/formato-grafico";
 import { Icone } from "@/componentes/Icone";
 import { formatarReais, hojeIso } from "@/lib/formato";
+import { obterAgenda, type EventoAgenda } from "@/lib/agenda";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
+import { inicioDaSemana, listarMarcadores, type Marcador } from "@/modulos/agenda";
 import { nomeDaPessoa } from "@/modulos/atividades";
+import { somarDias } from "@/modulos/casal-calculo";
 import { ROTULO_FAIXA } from "@/modulos/casal-calculo";
 import { DATA_CASAMENTO, diasAte, montarInicio, type ResumoInicio } from "@/modulos/inicio";
 import { BLOCOS_INICIO, GRUPO_BLOCO, ROTULO_BLOCO, type BlocoInicio } from "@/modulos/preferencias";
 import { alternarBlocoAcao } from "./acoes-inicio";
+import { AgendaSemana } from "./agenda/AgendaSemana";
 import { mesCurto, nomeDoMes, Saldo } from "./casal/componentes";
 import { LinhaVagas } from "./convidados/ResumoConvidados";
 
@@ -87,12 +91,13 @@ export default async function PaginaInicio() {
   const { visibilidade } = dados;
   const visiveis = BLOCOS_INICIO.filter((b) => visibilidade[b]);
   const escondidos = BLOCOS_INICIO.filter((b) => !visibilidade[b]);
+  const agenda = visibilidade.agenda_semana ? await carregarAgendaSemana(hoje) : null;
 
   return (
     <div className="inicio">
       <div className="painel-widgets">
         {visiveis.map((id) => (
-          <WidgetPorId key={id} id={id} dados={dados} hoje={hoje} email={email} />
+          <WidgetPorId key={id} id={id} dados={dados} hoje={hoje} email={email} agenda={agenda} />
         ))}
       </div>
 
@@ -106,7 +111,7 @@ export default async function PaginaInicio() {
           {escondidos.length > 0 && <span className="etiqueta">{escondidos.length} escondido{escondidos.length === 1 ? "" : "s"}</span>}
         </summary>
         <p className="texto-suave">Ligue e desligue cada widget. Vale só para a sua conta, no celular e no computador.</p>
-        {(["Casamento", "Convidados", "Financeiro do casamento", "Lançamentos Casal"] as const).map((grupo) => (
+        {(["Casamento", "Agenda", "Convidados", "Financeiro do casamento", "Lançamentos Casal"] as const).map((grupo) => (
           <div key={grupo} className="personalizar-grupo">
             <h3>{grupo}</h3>
             <ul>
@@ -136,9 +141,52 @@ export default async function PaginaInicio() {
   );
 }
 
-function WidgetPorId({ id, dados, hoje, email }: { id: BlocoInicio; dados: ResumoInicio; hoje: string; email: string }) {
+interface DadosAgendaSemana {
+  eventos: EventoAgenda[];
+  marcadores: Marcador[];
+  erro: string;
+}
+
+/** Esta semana e a próxima (domingo a sábado), para o widget alternar sem recarregar. */
+async function carregarAgendaSemana(hoje: string): Promise<DadosAgendaSemana> {
+  const inicio = inicioDaSemana(hoje);
+  try {
+    const [eventos, marcadores] = await Promise.all([
+      obterAgenda().listar(inicio, somarDias(inicio, 13)),
+      listarMarcadores(obterPlanilha()),
+    ]);
+    return { eventos, marcadores, erro: "" };
+  } catch (erro) {
+    return { eventos: [], marcadores: [], erro: erro instanceof Error ? erro.message : "Não deu para ler a agenda." };
+  }
+}
+
+function WidgetPorId({
+  id,
+  dados,
+  hoje,
+  email,
+  agenda,
+}: {
+  id: BlocoInicio;
+  dados: ResumoInicio;
+  hoje: string;
+  email: string;
+  agenda: DadosAgendaSemana | null;
+}) {
   const { convidados: t, casal } = dados;
   switch (id) {
+    case "agenda_semana":
+      return (
+        <Widget id={id} titulo="Agenda da semana" subtitulo="Os compromissos dos dois" href="/agenda" rotuloLink="Agenda" tamanho="inteiro">
+          {!agenda || agenda.erro ? (
+            <p className="texto-suave">{agenda?.erro || "Não deu para ler a agenda."}</p>
+          ) : (
+            <AgendaSemana eventos={agenda.eventos} marcadores={agenda.marcadores} hoje={hoje} />
+          )}
+        </Widget>
+      );
+
     case "contagem": {
       const dias = diasAte(DATA_CASAMENTO, hoje);
       const [ano, mes, dia] = DATA_CASAMENTO.split("-");

@@ -5,6 +5,7 @@ import { PlanilhaEmMemoria } from "@/lib/planilha/memoria";
 import { salvarInscricao, type ConteudoNotificacao, type Enviador, type Inscricao } from "./atividades";
 import {
   CORES_MARCADOR,
+  inicioDaSemana,
   conflitos,
   descreverAvisos,
   descreverQuando,
@@ -246,5 +247,13 @@ describe("marcadores de cor", () => {
     expect(corpo.colorId).toBe("3");
     expect(deGoogle({ id: "x", ...corpo, start: { dateTime: "2026-11-25T13:00:00Z" } } as never).marcador).toBe(saude.id);
     expect((paraGoogle(validarEvento(base, PEDRO)) as Record<string, any>).colorId).toBeNull(); // tira a cor ao editar
+  });
+});
+
+describe("semana", () => {
+  it("começa no domingo, como o calendário", () => {
+    expect(inicioDaSemana("2026-11-12")).toBe("2026-11-08"); // quinta → domingo
+    expect(inicioDaSemana("2026-11-08")).toBe("2026-11-08");
+    expect(inicioDaSemana("2027-01-02")).toBe("2026-12-27"); // virada de ano
   });
 });

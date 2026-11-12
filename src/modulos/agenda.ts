@@ -175,6 +175,11 @@ export function descreverQuando(e: Pick<EventoAgenda, "data" | "dataFim" | "inic
   return `${diaCurto(e.data)} às ${e.inicio}${e.fim ? `–${e.fim}` : ""}`;
 }
 
+/** Domingo da semana do dia (a mesma semana do calendário da Agenda). */
+export function inicioDaSemana(dia: string): string {
+  return somarDias(dia, -new Date(`${dia}T12:00:00Z`).getUTCDay());
+}
+
 /** Eventos que ocupam o dia (inclui os de vários dias que passam por ele). */
 export function eventosDoDia<T extends Pick<EventoAgenda, "data" | "dataFim">>(eventos: T[], dia: string): T[] {
   return eventos.filter((e) => e.data <= dia && (e.dataFim || e.data) >= dia);
