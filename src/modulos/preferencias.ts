@@ -5,13 +5,52 @@ export const ABA_PREFERENCIAS: DefinicaoAba = {
   colunas: ["id", "email", "bloco", "visivel"],
 };
 
-export const BLOCOS_INICIO = ["convidados", "buffet", "financeiro_casados"] as const;
+/** Widgets do Início, na ordem em que aparecem. Cada pessoa liga e desliga os seus. */
+export const BLOCOS_INICIO = [
+  "contagem",
+  "convidados_numeros",
+  "convidados_vagas",
+  "convidados_respostas",
+  "convidados_familias",
+  "financeiro_contratos",
+  "financeiro_pagamentos",
+  "casal_hoje",
+  "casal_projecao",
+  "casal_categorias",
+  "casal_investimentos",
+  "avisos",
+] as const;
 export type BlocoInicio = (typeof BLOCOS_INICIO)[number];
 
 export const ROTULO_BLOCO: Record<BlocoInicio, string> = {
-  convidados: "Convidados",
-  buffet: "Buffet",
-  financeiro_casados: "Lançamentos Casal",
+  contagem: "Contagem para o casamento",
+  convidados_numeros: "Convidados em números",
+  convidados_vagas: "Vagas do buffet",
+  convidados_respostas: "Respostas dos convidados",
+  convidados_familias: "Convidados por família",
+  financeiro_contratos: "Contratos: pago e falta",
+  financeiro_pagamentos: "Pagamentos por mês",
+  casal_hoje: "Casal hoje",
+  casal_projecao: "Saldo projetado",
+  casal_categorias: "Gastos do mês por categoria",
+  casal_investimentos: "Investimentos",
+  avisos: "Últimos avisos",
+};
+
+/** Grupo de cada widget (para organizar a lista de personalização). */
+export const GRUPO_BLOCO: Record<BlocoInicio, "Casamento" | "Convidados" | "Financeiro do casamento" | "Lançamentos Casal"> = {
+  contagem: "Casamento",
+  avisos: "Casamento",
+  convidados_numeros: "Convidados",
+  convidados_vagas: "Convidados",
+  convidados_respostas: "Convidados",
+  convidados_familias: "Convidados",
+  financeiro_contratos: "Financeiro do casamento",
+  financeiro_pagamentos: "Financeiro do casamento",
+  casal_hoje: "Lançamentos Casal",
+  casal_projecao: "Lançamentos Casal",
+  casal_categorias: "Lançamentos Casal",
+  casal_investimentos: "Lançamentos Casal",
 };
 
 export type Visibilidade = Record<BlocoInicio, boolean>;

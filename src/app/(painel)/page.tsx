@@ -1,235 +1,426 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { BarraSegmentada, BarrasRanking, Colunas, LinhaSaldo, Medidor, TabelaDados } from "@/componentes/Graficos";
+import { formatar } from "@/lib/formato-grafico";
 import { Icone } from "@/componentes/Icone";
-import { formatarData, formatarReais, hojeIso } from "@/lib/formato";
-import { exigirUsuario } from "@/lib/sessao";
+import { formatarReais, hojeIso } from "@/lib/formato";
 import { obterPlanilha } from "@/lib/planilha";
-import type { Totais } from "@/modulos/convidados";
-import type { ResumoContrato } from "@/modulos/financeiro-casamento";
-import { DATA_CASAMENTO, diasAte, montarInicio, type ResumoCasalInicio } from "@/modulos/inicio";
-import { BLOCOS_INICIO, ROTULO_BLOCO } from "@/modulos/preferencias";
+import { exigirUsuario } from "@/lib/sessao";
+import { nomeDaPessoa } from "@/modulos/atividades";
+import { ROTULO_FAIXA } from "@/modulos/casal-calculo";
+import { DATA_CASAMENTO, diasAte, montarInicio, type ResumoInicio } from "@/modulos/inicio";
+import { BLOCOS_INICIO, GRUPO_BLOCO, ROTULO_BLOCO, type BlocoInicio } from "@/modulos/preferencias";
 import { alternarBlocoAcao } from "./acoes-inicio";
+import { mesCurto, nomeDoMes, Saldo } from "./casal/componentes";
 import { LinhaVagas } from "./convidados/ResumoConvidados";
 
 export const metadata = { title: "Início · Casamento S&P" };
 
-const pct = (parte: number, todo: number) => (todo > 0 ? Math.min(100, (parte / todo) * 100) : 0);
+type Tamanho = "inteiro" | "metade" | "terco";
+
+/** Moldura de um widget: título, link, botão de esconder e o conteúdo. */
+function Widget({
+  id,
+  titulo,
+  subtitulo,
+  href,
+  rotuloLink = "Ver",
+  tamanho = "metade",
+  children,
+}: {
+  id: BlocoInicio;
+  titulo: string;
+  subtitulo?: string;
+  href?: string;
+  rotuloLink?: string;
+  tamanho?: Tamanho;
+  children: ReactNode;
+}) {
+  return (
+    <section className={`cartao widget widget-${tamanho}`} aria-labelledby={`w-${id}`}>
+      <header className="widget-cabeca">
+        <div>
+          <h2 id={`w-${id}`}>{titulo}</h2>
+          {subtitulo && <p className="widget-sub">{subtitulo}</p>}
+        </div>
+        <div className="widget-acoes">
+          {href && (
+            <Link href={href} className="painel-link">
+              {rotuloLink} <Icone nome="seta" tamanho={16} />
+            </Link>
+          )}
+          <form action={alternarBlocoAcao}>
+            <input type="hidden" name="bloco" value={id} />
+            <input type="hidden" name="visivel" value="nao" />
+            <button type="submit" className="botao-icone widget-fechar" aria-label={`Esconder ${titulo}`} title="Esconder do início">
+              <Icone nome="fechar" tamanho={16} />
+            </button>
+          </form>
+        </div>
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function Indicador({ rotulo, valor, nota, classe }: { rotulo: string; valor: string; nota?: string; classe?: string }) {
+  return (
+    <div className={`indicador ${classe ?? ""}`}>
+      <span className="indicador-rotulo">{rotulo}</span>
+      <strong className="indicador-valor">{valor}</strong>
+      {nota && <span className="indicador-nota">{nota}</span>}
+    </div>
+  );
+}
 
 export default async function PaginaInicio() {
   const email = await exigirUsuario();
   const hoje = hojeIso();
-  const { visibilidade, convidados, buffet, casal } = await montarInicio(
-    obterPlanilha(),
-    email,
-    hoje,
-  );
-  const nenhumVisivel = BLOCOS_INICIO.every((b) => !visibilidade[b]);
+  const dados = await montarInicio(obterPlanilha(), email, hoje);
+  const { visibilidade } = dados;
+  const visiveis = BLOCOS_INICIO.filter((b) => visibilidade[b]);
+  const escondidos = BLOCOS_INICIO.filter((b) => !visibilidade[b]);
 
   return (
     <div className="inicio">
-      <Contagem dias={diasAte(DATA_CASAMENTO, hoje)} />
+      <div className="painel-widgets">
+        {visiveis.map((id) => (
+          <WidgetPorId key={id} id={id} dados={dados} hoje={hoje} email={email} />
+        ))}
+      </div>
 
-      {visibilidade.convidados && <PainelConvidados totais={convidados} />}
-
-      {(visibilidade.buffet || visibilidade.financeiro_casados) && (
-        <div className="inicio-dupla">
-          {visibilidade.buffet && <PainelBuffet buffet={buffet} />}
-          {visibilidade.financeiro_casados && <PainelCasal casal={casal} />}
-        </div>
+      {visiveis.length === 0 && (
+        <p className="vazio">Todos os widgets estão escondidos. Escolha o que mostrar logo abaixo.</p>
       )}
 
-      {nenhumVisivel && (
-        <p className="vazio">Todos os painéis estão escondidos. Escolha o que mostrar em “Personalizar”.</p>
-      )}
-
-      <details className="personalizar">
+      <details className="personalizar" open={escondidos.length > 0 && visiveis.length === 0}>
         <summary>
-          <Icone nome="ajustes" tamanho={16} /> Personalizar o início
+          <Icone nome="ajustes" tamanho={16} /> Personalizar o painel
+          {escondidos.length > 0 && <span className="etiqueta">{escondidos.length} escondido{escondidos.length === 1 ? "" : "s"}</span>}
         </summary>
-        <p className="texto-suave">Escolha o que aparece para você. Vale só para a sua conta.</p>
-        <ul>
-          {BLOCOS_INICIO.map((bloco) => (
-            <li key={bloco}>
-              <span>{ROTULO_BLOCO[bloco]}</span>
-              <form action={alternarBlocoAcao}>
-                <input type="hidden" name="bloco" value={bloco} />
-                <input type="hidden" name="visivel" value={visibilidade[bloco] ? "nao" : "sim"} />
-                <button
-                  type="submit"
-                  className="interruptor"
-                  role="switch"
-                  aria-checked={visibilidade[bloco]}
-                  aria-label={`Mostrar ${ROTULO_BLOCO[bloco]}`}
-                >
-                  <i />
-                </button>
-              </form>
-            </li>
-          ))}
-        </ul>
+        <p className="texto-suave">Ligue e desligue cada widget. Vale só para a sua conta, no celular e no computador.</p>
+        {(["Casamento", "Convidados", "Financeiro do casamento", "Lançamentos Casal"] as const).map((grupo) => (
+          <div key={grupo} className="personalizar-grupo">
+            <h3>{grupo}</h3>
+            <ul>
+              {BLOCOS_INICIO.filter((b) => GRUPO_BLOCO[b] === grupo).map((bloco) => (
+                <li key={bloco}>
+                  <span>{ROTULO_BLOCO[bloco]}</span>
+                  <form action={alternarBlocoAcao}>
+                    <input type="hidden" name="bloco" value={bloco} />
+                    <input type="hidden" name="visivel" value={visibilidade[bloco] ? "nao" : "sim"} />
+                    <button
+                      type="submit"
+                      className="interruptor"
+                      role="switch"
+                      aria-checked={visibilidade[bloco]}
+                      aria-label={`Mostrar ${ROTULO_BLOCO[bloco]}`}
+                    >
+                      <i />
+                    </button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </details>
     </div>
   );
 }
 
-function Contagem({ dias }: { dias: number }) {
-  const [ano, mes, dia] = DATA_CASAMENTO.split("-");
-  return (
-    <section className="contagem-casamento" aria-label="Contagem para o casamento">
-      <p className="sobretitulo">Sophia &amp; Pedro</p>
-      {dias > 0 ? (
-        <>
-          <p className="contagem-numero">
-            {dias}
-            <small>{dias === 1 ? " dia" : " dias"}</small>
+function WidgetPorId({ id, dados, hoje, email }: { id: BlocoInicio; dados: ResumoInicio; hoje: string; email: string }) {
+  const { convidados: t, casal } = dados;
+  switch (id) {
+    case "contagem": {
+      const dias = diasAte(DATA_CASAMENTO, hoje);
+      const [ano, mes, dia] = DATA_CASAMENTO.split("-");
+      return (
+        <section className="contagem-casamento widget widget-inteiro" aria-label="Contagem para o casamento">
+          <form action={alternarBlocoAcao} className="contagem-fechar">
+            <input type="hidden" name="bloco" value="contagem" />
+            <input type="hidden" name="visivel" value="nao" />
+            <button type="submit" className="botao-icone widget-fechar" aria-label="Esconder a contagem" title="Esconder do início">
+              <Icone nome="fechar" tamanho={16} />
+            </button>
+          </form>
+          <p className="sobretitulo">Sophia &amp; Pedro</p>
+          {dias > 0 ? (
+            <>
+              <p className="contagem-numero">
+                {dias}
+                <small>{dias === 1 ? " dia" : " dias"}</small>
+              </p>
+              <p className="contagem-texto">para o grande dia</p>
+            </>
+          ) : (
+            <p className="contagem-numero contagem-hoje">{dias === 0 ? "É hoje!" : "Casados!"}</p>
+          )}
+          <p className="contagem-data">
+            {dia} · {mes} · {ano}
           </p>
-          <p className="contagem-texto">para o grande dia</p>
-        </>
-      ) : (
-        <p className="contagem-numero contagem-hoje">{dias === 0 ? "É hoje!" : "Casados!"}</p>
-      )}
-      <p className="contagem-data">
-        {dia} · {mes} · {ano}
-      </p>
-    </section>
-  );
-}
+        </section>
+      );
+    }
 
-function CabecalhoPainel({ titulo, href, rotulo }: { titulo: string; href: string; rotulo: string }) {
-  return (
-    <div className="painel-cabeca">
-      <h2>{titulo}</h2>
-      <Link href={href} className="painel-link">
-        {rotulo} <Icone nome="seta" tamanho={16} />
-      </Link>
-    </div>
-  );
-}
+    case "convidados_numeros":
+      return (
+        <Widget id={id} titulo="Convidados" href="/convidados" rotuloLink="Lista" tamanho="inteiro">
+          <div className="indicadores">
+            <Indicador rotulo="Pagantes" valor={formatar(t.pagantes, "numero")} nota="adultos, mais de 10 anos" />
+            <Indicador rotulo="Não pagantes" valor={formatar(t.naoPagantes, "numero")} nota="crianças até 10 anos" />
+            <Indicador rotulo="Confirmados" valor={formatar(t.confirmados, "numero")} nota={`de ${t.total} convidados`} />
+            <Indicador
+              rotulo={t.vagasRestantes >= 0 ? "Vagas livres" : "Acima do contrato"}
+              valor={formatar(Math.abs(t.vagasRestantes), "numero")}
+              nota={`+${t.extrasDisponiveis} extras de ${t.extrasPermitidos}`}
+              classe={t.vagasRestantes < 0 ? "indicador-alerta" : ""}
+            />
+          </div>
+        </Widget>
+      );
 
-function PainelConvidados({ totais }: { totais: Totais }) {
-  const respondidos = totais.confirmados + totais.naoVao;
-  return (
-    <section className="cartao painel-inicio">
-      <CabecalhoPainel titulo="Convidados" href="/convidados" rotulo="Ver lista" />
+    case "convidados_vagas":
+      return (
+        <Widget id={id} titulo="Vagas do buffet" subtitulo="Pagantes contra os 200 do contrato (+15% de margem)" href="/convidados">
+          <LinhaVagas totais={t} semCartao comNota={false} compacta />
+        </Widget>
+      );
 
-      <div className="pagantes">
-        <div className="pagante pagante-sim">
-          <strong>{totais.pagantes}</strong>
-          <span>Pagantes</span>
-          <small>adultos · mais de 10 anos</small>
-        </div>
-        <div className="pagante pagante-nao">
-          <strong>{totais.naoPagantes}</strong>
-          <span>Não pagantes</span>
-          <small>crianças · até 10 anos</small>
-        </div>
-      </div>
+    case "convidados_respostas": {
+      const r = dados.respostas;
+      return (
+        <Widget id={id} titulo="Respostas" subtitulo={`${r.confirmados + r.naoVao} de ${t.total} responderam`} href="/convidados">
+          <BarraSegmentada
+            unidade="convidados"
+            partes={[
+              { rotulo: "Confirmados", valor: r.confirmados, classe: "serie-1" },
+              { rotulo: "Sem resposta", valor: r.pendentes, classe: "serie-neutra" },
+              { rotulo: "Não vão", valor: r.naoVao, classe: "serie-2" },
+            ]}
+          />
+          <TabelaDados
+            cabecalho={["Resposta", "Convidados"]}
+            linhas={[["Confirmados", r.confirmados], ["Sem resposta", r.pendentes], ["Não vão", r.naoVao]]}
+          />
+        </Widget>
+      );
+    }
 
-      <LinhaVagas totais={totais} semCartao comNota={false} compacta />
+    case "convidados_familias":
+      return (
+        <Widget id={id} titulo="Convidados por família" subtitulo="As maiores famílias da lista" href="/familias">
+          {dados.familias.length === 0 ? (
+            <p className="texto-suave">Ligue convidados a famílias para ver aqui.</p>
+          ) : (
+            <>
+              <BarrasRanking itens={dados.familias} formato="pessoas" />
+              <TabelaDados
+                cabecalho={["Família", "Convidados", "Confirmados"]}
+                linhas={dados.familias.map((f) => [f.rotulo, f.valor, f.detalhe ?? ""])}
+              />
+            </>
+          )}
+        </Widget>
+      );
 
-      <div className="respostas">
-        <div className="respostas-topo">
-          <span className="rotulo">Respostas</span>
-          <span className="texto-suave">
-            {respondidos} de {totais.total} responderam
-          </span>
-        </div>
-        <div className="barra barra-respostas" role="img" aria-label={`${totais.confirmados} confirmados, ${totais.pendentes} sem resposta, ${totais.naoVao} não vão`}>
-          <span className="resp-confirmado" style={{ width: `${pct(totais.confirmados, totais.total)}%` }} />
-          <span className="resp-nao" style={{ width: `${pct(totais.naoVao, totais.total)}%` }} />
-        </div>
-        <ul className="legenda">
-          <li>
-            <i className="ponto resp-confirmado" />
-            <strong>{totais.confirmados}</strong> confirmados
-          </li>
-          <li>
-            <i className="ponto ponto-livre" />
-            <strong>{totais.pendentes}</strong> sem resposta
-          </li>
-          <li>
-            <i className="ponto resp-nao" />
-            <strong>{totais.naoVao}</strong> não vão
-          </li>
-        </ul>
-      </div>
-    </section>
-  );
-}
+    case "financeiro_contratos": {
+      const tf = dados.totaisFinanceiro;
+      return (
+        <Widget id={id} titulo="Contratos do casamento" subtitulo="Quanto já foi pago de cada contrato" href="/financeiro-casamento">
+          {dados.contratos.length === 0 ? (
+            <p className="texto-suave">Nenhum contrato cadastrado.</p>
+          ) : (
+            <>
+              <div className="indicadores indicadores-dois">
+                <Indicador rotulo="Pago" valor={formatarReais(tf.pago)} classe="indicador-pago" />
+                <Indicador rotulo="Falta pagar" valor={formatarReais(tf.restante)} classe="indicador-falta" />
+              </div>
+              <Medidor
+                valor={tf.pago}
+                total={tf.valorTotal}
+                formato="reais"
+                titulo="Todos os contratos"
+                classe="medidor-pago"
+                rodape={<span>{Math.round(tf.valorTotal > 0 ? (tf.pago / tf.valorTotal) * 100 : 0)}% pago de {formatarReais(tf.valorTotal)}</span>}
+              />
+              <ul className="lista-medidores">
+                {dados.contratos.map((r) => (
+                  <li key={r.contrato.id}>
+                    <Link href={`/financeiro-casamento/${r.contrato.id}`} className="medidor-nome">
+                      {r.contrato.nome}
+                    </Link>
+                    <Medidor
+                      valor={r.quitado ? r.contrato.valorTotal : r.pago}
+                      total={r.contrato.valorTotal}
+                      formato="reais"
+                      titulo={r.contrato.nome}
+                      classe="medidor-pago"
+                    />
+                    <span className="medidor-numero">{r.quitado ? "Quitado" : `faltam ${formatarReais(r.saldo)}`}</span>
+                  </li>
+                ))}
+              </ul>
+              <TabelaDados
+                cabecalho={["Contrato", "Pago", "Falta", "Total"]}
+                linhas={dados.contratos.map((r) => [r.contrato.nome, formatarReais(r.pago), r.quitado ? "Quitado" : formatarReais(r.saldo), formatarReais(r.contrato.valorTotal)])}
+              />
+            </>
+          )}
+        </Widget>
+      );
+    }
 
-function PainelBuffet({ buffet }: { buffet?: ResumoContrato }) {
-  if (!buffet) {
-    return (
-      <section className="cartao painel-inicio">
-        <CabecalhoPainel titulo="Buffet" href="/financeiro-casamento" rotulo="Financeiro" />
-        <p className="texto-suave">Cadastre um contrato chamado “Buffet” para acompanhar aqui.</p>
-      </section>
-    );
+    case "financeiro_pagamentos": {
+      const meses = dados.pagamentosPorMes.slice(-12);
+      return (
+        <Widget id={id} titulo="Pagamentos por mês" subtitulo="Quanto foi pago dos contratos em cada mês" href="/financeiro-casamento">
+          {meses.length === 0 ? (
+            <p className="texto-suave">Nenhum pagamento registrado ainda.</p>
+          ) : (
+            <>
+              <Colunas
+                formato="reais"
+                rotuloValor="pagos"
+                dados={meses.map((m) => ({ rotulo: mesCurto(m.mes), titulo: nomeDoMes(m.mes), valor: m.valor, destaque: m.mes === hoje.slice(0, 7) }))}
+              />
+              <TabelaDados cabecalho={["Mês", "Pago"]} linhas={meses.map((m) => [nomeDoMes(m.mes), formatarReais(m.valor)])} />
+            </>
+          )}
+        </Widget>
+      );
+    }
+
+    case "casal_hoje":
+      return (
+        <Widget id={id} titulo="Casal hoje" href="/casal" rotuloLink={casal.configurado ? "Dia a dia" : "Começar"}>
+          {!casal.configurado ? (
+            <p className="texto-suave">Informe o saldo de hoje nos Lançamentos Casal para ver aqui.</p>
+          ) : (
+            <>
+              <div className="saldos-casal">
+                <div className={`saldo-chip faixa-${casal.faixaHoje}`}>
+                  <span>Saldo hoje</span>
+                  <strong>{formatarReais(casal.saldoHoje)}</strong>
+                </div>
+                <div className={`saldo-chip faixa-${casal.faixaFimDoMes}`}>
+                  <span>Fim do mês</span>
+                  <strong>{formatarReais(casal.saldoFimDoMes)}</strong>
+                </div>
+              </div>
+              <Medidor
+                valor={casal.diario.gastoAteOntem + casal.diario.gastoHoje}
+                total={casal.diario.orcamento}
+                formato="reais"
+                titulo="Diário usado no mês"
+                classe="serie-2"
+                rodape={
+                  <span>
+                    Diário do mês: {formatarReais(casal.diario.gastoAteOntem + casal.diario.gastoHoje)} de {formatarReais(casal.diario.orcamento)} · hoje dá
+                    para gastar <strong>{formatarReais(casal.diario.restaHoje)}</strong>
+                  </span>
+                }
+              />
+              {casal.pendentes > 0 && (
+                <Link href="/casal" className="aviso-pendente">
+                  {casal.pendentes} {casal.pendentes === 1 ? "conta fixa pendente" : "contas fixas pendentes"} de confirmar
+                </Link>
+              )}
+            </>
+          )}
+        </Widget>
+      );
+
+    case "casal_projecao":
+      return (
+        <Widget id={id} titulo="Saldo projetado" subtitulo="Saldo do casal no fim de cada mês, com as cores da planilha" href="/casal/simulacao" rotuloLink="Simular" tamanho="inteiro">
+          {!casal.configurado || casal.projecao.length === 0 ? (
+            <p className="texto-suave">Informe o saldo de hoje nos Lançamentos Casal para ver a projeção.</p>
+          ) : (
+            <>
+              <LinhaSaldo
+                pontos={casal.projecao.map((m) => ({
+                  rotulo: mesCurto(m.mes),
+                  titulo: nomeDoMes(m.mes),
+                  valor: m.saldoFinal,
+                  faixa: m.faixa,
+                  rotuloFaixa: ROTULO_FAIXA[m.faixa],
+                }))}
+              />
+              <TabelaDados
+                cabecalho={["Mês", "Saldo no fim", "Performance"]}
+                linhas={casal.projecao.map((m) => [nomeDoMes(m.mes), formatarReais(m.saldoFinal), formatarReais(m.performance)])}
+              />
+            </>
+          )}
+        </Widget>
+      );
+
+    case "casal_categorias":
+      return (
+        <Widget id={id} titulo="Gastos do mês" subtitulo={`Por categoria, em ${nomeDoMes(hoje.slice(0, 7), false)}`} href="/casal/categorias">
+          {casal.gastosDoMes.length === 0 ? (
+            <p className="texto-suave">Nenhum gasto lançado neste mês.</p>
+          ) : (
+            <>
+              <BarrasRanking itens={casal.gastosDoMes} formato="reais" serie="serie-2" rotuloValor="no mês" />
+              <TabelaDados cabecalho={["Categoria", "Gasto"]} linhas={casal.gastosDoMes.map((g) => [g.rotulo, formatarReais(g.valor)])} />
+            </>
+          )}
+        </Widget>
+      );
+
+    case "casal_investimentos":
+      return (
+        <Widget id={id} titulo="Investimentos" subtitulo="Total guardado e quanto entrou por mês" href="/casal/investimentos">
+          <div className="indicadores indicadores-dois">
+            <Indicador rotulo="Total investido" valor={formatarReais(casal.totalInvestido)} classe="indicador-pago" />
+            <Indicador
+              rotulo="Guardado este mês"
+              valor={formatarReais(casal.guardadoPorMes.at(-1)?.valor ?? 0)}
+            />
+          </div>
+          {casal.guardadoPorMes.some((m) => m.valor !== 0) ? (
+            <>
+              <Colunas
+                formato="reais"
+                serie="serie-3"
+                rotuloValor="guardados"
+                dados={casal.guardadoPorMes.map((m) => ({ rotulo: mesCurto(m.mes), titulo: nomeDoMes(m.mes), valor: m.valor }))}
+              />
+              <TabelaDados cabecalho={["Mês", "Guardado"]} linhas={casal.guardadoPorMes.map((m) => [nomeDoMes(m.mes), formatarReais(m.valor)])} />
+            </>
+          ) : (
+            <p className="texto-suave">Os aportes aparecem aqui mês a mês.</p>
+          )}
+        </Widget>
+      );
+
+    case "avisos":
+      return (
+        <Widget id={id} titulo="Últimos avisos" href="/avisos" rotuloLink="Todos">
+          {dados.avisos.length === 0 ? (
+            <p className="texto-suave">Nada por aqui ainda.</p>
+          ) : (
+            <ul className="avisos-mini">
+              {dados.avisos.map((a) => {
+                const voce = a.autor.toLowerCase() === email.toLowerCase();
+                return (
+                  <li key={a.id}>
+                    <Link href={a.link}>
+                      <span className={`avatar ${voce ? "avatar-voce" : ""}`} aria-hidden="true">
+                        {nomeDaPessoa(a.autor).charAt(0)}
+                      </span>
+                      <span>
+                        <strong>{voce ? "Você" : nomeDaPessoa(a.autor)}</strong> {a.mensagem}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Widget>
+      );
   }
-  const total = buffet.contrato.valorTotal;
-  const feito = pct(buffet.pago, total);
-  return (
-    <section className="cartao painel-inicio">
-      <CabecalhoPainel titulo="Buffet" href={`/financeiro-casamento/${buffet.contrato.id}`} rotulo="Pagamentos" />
-      {buffet.prazoVencido && (
-        <p className="alerta">
-          <Icone nome="alerta" tamanho={16} /> O prazo do buffet ({formatarData(buffet.contrato.prazo)}) já passou.
-        </p>
-      )}
-      <p className={`valor-destaque ${buffet.quitado ? "texto-pago" : "texto-falta"}`}>
-        {buffet.quitado ? "Quitado" : formatarReais(buffet.saldo)}
-        {!buffet.quitado && <small> faltam</small>}
-      </p>
-      <div className="barra barra-pago" role="img" aria-label={`${Math.round(feito)}% pago`}>
-        <span style={{ width: `${feito}%` }} />
-      </div>
-      <p className="dinheiro-legenda">
-        <span>
-          <strong className="texto-pago">{formatarReais(buffet.pago)}</strong> pagos
-        </span>
-        <span>
-          {Math.round(feito)}% de {formatarReais(total)}
-        </span>
-      </p>
-      {!buffet.quitado && !buffet.prazoVencido && (
-        <p className="dica">
-          <strong>{formatarReais(buffet.valorMensal)}</strong> por mês até {formatarData(buffet.contrato.prazo)}
-        </p>
-      )}
-    </section>
-  );
-}
-
-function PainelCasal({ casal }: { casal: ResumoCasalInicio }) {
-  if (!casal.configurado) {
-    return (
-      <section className="cartao painel-inicio">
-        <CabecalhoPainel titulo="Lançamentos Casal" href="/casal" rotulo="Começar" />
-        <p className="texto-suave">Informe o saldo de hoje para acompanhar o dia a dia e as projeções do casal.</p>
-      </section>
-    );
-  }
-  return (
-    <section className="cartao painel-inicio">
-      <CabecalhoPainel titulo="Lançamentos Casal" href="/casal" rotulo="Dia a dia" />
-      <div className="saldos-casal">
-        <div className={`saldo-chip faixa-${casal.faixaHoje}`}>
-          <span>Saldo hoje</span>
-          <strong>{formatarReais(casal.saldoHoje)}</strong>
-        </div>
-        <div className={`saldo-chip faixa-${casal.faixaFimDoMes}`}>
-          <span>Fim do mês</span>
-          <strong>{formatarReais(casal.saldoFimDoMes)}</strong>
-        </div>
-      </div>
-      <p className="dica">
-        Dá para gastar <strong>{formatarReais(casal.diario.disponivelPorDia)}</strong> por dia até o fim do mês
-        {casal.diario.diasRestantes > 0 && ` (${casal.diario.diasRestantes} dias)`}.
-      </p>
-      {casal.pendentes > 0 && (
-        <Link href="/casal" className="aviso-pendente">
-          {casal.pendentes} {casal.pendentes === 1 ? "conta fixa pendente" : "contas fixas pendentes"} de confirmar
-        </Link>
-      )}
-    </section>
-  );
 }
