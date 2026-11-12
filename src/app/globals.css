@@ -5660,3 +5660,112 @@ button.paleta-cor[aria-checked="true"] {
     animation: none;
   }
 }
+
+/* ---------- Números com efeito split-flap (placa que vira) ---------- */
+
+.flap {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+  perspective: 1.6em;
+}
+
+/* Dá a largura e a altura certas; o número que aparece são as metades por cima. */
+.flap-medida {
+  display: block;
+  visibility: hidden;
+}
+
+.flap-metade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+}
+
+.flap-metade > span {
+  display: block;
+  height: 200%;
+  text-align: center;
+}
+
+.flap-cima {
+  top: 0;
+}
+
+.flap-baixo {
+  bottom: 0;
+}
+
+.flap-baixo > span {
+  transform: translateY(-50%);
+}
+
+.flap-caindo,
+.flap-assentando {
+  z-index: 2;
+  /* opaca, na cor da caixa do número (tapa o número de trás, como a placa do relógio) */
+  background: var(--superficie);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* 1º tempo: a metade de cima do número antigo cai, dobrando na linha do meio */
+.flap-caindo {
+  transform-origin: 50% 100%;
+  animation: flap-cai 0.26s cubic-bezier(0.5, 0, 0.75, 0.6) both;
+}
+
+/* 2º tempo: a metade de baixo do número novo desce e assenta com um quiquezinho */
+.flap-assentando {
+  transform-origin: 50% 0;
+  animation: flap-assenta 0.26s cubic-bezier(0.2, 0.7, 0.3, 1.25) 0.26s both;
+}
+
+/* A sombra da dobra escurece só o número (o fundo da placa fica na cor de sempre) */
+.flap-caindo > span {
+  animation: flap-escurece 0.26s ease-in both;
+}
+
+.flap-assentando > span {
+  animation: flap-clareia 0.26s ease-out 0.26s both;
+}
+
+@keyframes flap-cai {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes flap-assenta {
+  from {
+    transform: rotateX(90deg);
+  }
+  to {
+    transform: rotateX(0deg);
+  }
+}
+
+@keyframes flap-escurece {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes flap-clareia {
+  from {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flap-caindo,
+  .flap-assentando {
+    animation: none;
+    display: none;
+  }
+}

@@ -11,6 +11,7 @@ import {
   type TamanhoContagem,
 } from "@/modulos/preferencias";
 import { alternarBlocoAcao } from "./acoes-inicio";
+import { Flap } from "./Flap";
 
 const dois = (n: number) => String(n).padStart(2, "0");
 
@@ -182,7 +183,7 @@ export function ContagemCasamento({
         ) : (
           <>
             <p className="contagem-numero">
-              {dias}
+              <Flap valor={String(dias)} />
               <small>{dias === 1 ? " dia" : " dias"}</small>
             </p>
             <p className="contagem-texto">para o grande dia</p>
@@ -196,7 +197,7 @@ export function ContagemCasamento({
             {unidades.map((u, i) => (
               <div key={u.curto} className="contagem-unidade">
                 <span className="contagem-valor" aria-hidden="true">
-                  {i < 2 ? u.valor : dois(u.valor)}
+                  <Flap valor={i < 2 ? String(u.valor) : dois(u.valor)} />
                 </span>
                 <span className="contagem-rotulo" aria-hidden="true">
                   {u.rotulo}
