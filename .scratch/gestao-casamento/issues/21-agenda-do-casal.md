@@ -51,3 +51,13 @@
 - `src/app/api/lembretes/route.ts`: o despertador (exige `CRON_SEGREDO`).
 - `src/app/(painel)/agenda/`: página, `TelaAgenda.tsx`, `acoes.ts`.
 - `notificarTodos` em `src/modulos/atividades.ts`.
+
+## Desenv e produção separadas (12/11/2026)
+
+Usar a mesma agenda nos dois ambientes misturava tudo, porque cada um tem a sua planilha. Os eventos de teste apareciam no celular de verdade, a medicação ficava em dobro (a série é criada a partir da planilha) e os avisos se repetiam (a lista de avisos enviados fica na planilha).
+
+- **"Casal S&P (testes)"**: desenv (Preview na Vercel) e `.env.local`. Compartilhada só com a conta de serviço.
+- **"Casal S&P"**: só a produção (`GOOGLE_AGENDA_ID` em Production na Vercel). Compartilhada com a Sophia e com a conta de serviço. O ID está comentado no `.env.local`.
+- A série da medicação que a desenv tinha criado na agenda real foi apagada de lá e recriada na de testes. Na real ficaram só "Nosso aniversário" e "Aniversário Sophia" (14/11).
+- Falta na publicação: `CRON_SEGREDO` em Production e o cron-job.org apontando para a produção. A medicação precisa ser configurada de novo na produção, porque a planilha real ainda não tem.
+
