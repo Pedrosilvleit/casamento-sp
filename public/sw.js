@@ -14,8 +14,8 @@ self.addEventListener("push", (evento) => {
   evento.waitUntil(
     self.registration.showNotification(titulo, {
       body: dados.texto || "Tem novidade no app.",
-      icon: "/icone/192",
-      badge: "/icone/192",
+      icon: "/icone/192?v=2",
+      badge: "/icone/192?v=2",
       tag: dados.etiqueta || undefined,
       data: { link: dados.link || "/" },
     }),

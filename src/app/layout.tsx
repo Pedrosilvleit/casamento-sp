@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { cookies } from "next/headers";
 import { AvisoOffline } from "@/componentes/AvisoOffline";
+import { enderecoIcone } from "@/lib/icone";
 import { COOKIE_TEMA, COR_TEMA, lerTema } from "@/modulos/tema";
 import "./globals.css";
 
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
   title: "Casamento S&P",
   description: "Painel de gestão do casamento da Sophia e do Pedro",
   appleWebApp: { capable: true, title: "Casamento S&P", statusBarStyle: "default" },
-  icons: { icon: "/icone/192", apple: "/icone/180" },
+  icons: { icon: enderecoIcone(192), apple: enderecoIcone(180) },
 };
 
 async function temaDoCookie() {
