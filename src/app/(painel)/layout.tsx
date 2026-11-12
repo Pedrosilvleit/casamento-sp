@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { signOut } from "@/auth";
 import { Icone } from "@/componentes/Icone";
+import { Monograma } from "@/componentes/Marca";
 import { Menu } from "@/componentes/Menu";
+import { MenuEngrenagem } from "@/componentes/MenuEngrenagem";
+import { SeletorTema } from "@/componentes/SeletorTema";
 import { RegistrarServiceWorker } from "@/componentes/RegistrarServiceWorker";
 import { exigirUsuario } from "@/lib/sessao";
 
 function Marca() {
   return (
     <Link href="/" className="marca">
-      <span className="marca-monograma" aria-hidden="true">
-        S<em>&amp;</em>P
-      </span>
+      <Monograma className="marca-monograma" />
       <span className="marca-texto">
         <strong>Sophia &amp; Pedro</strong>
         <small>25 · 07 · 2027</small>
@@ -54,6 +55,10 @@ export default async function LayoutPainel({ children }: { children: React.React
             <Icone nome="ajustes" />
             <span>Administração</span>
           </Link>
+          <div className="lateral-aparencia">
+            <p className="rotulo-caixa">Aparência</p>
+            <SeletorTema />
+          </div>
           <div className="lateral-usuario">
             <span className="avatar" aria-hidden="true">
               {nome.charAt(0).toUpperCase()}
@@ -73,9 +78,7 @@ export default async function LayoutPainel({ children }: { children: React.React
           <Link href="/avisos" className="botao-icone" aria-label="Avisos" title="Avisos">
             <Icone nome="sino" />
           </Link>
-          <Link href="/admin" className="botao-icone" aria-label="Administração" title="Administração">
-            <Icone nome="ajustes" />
-          </Link>
+          <MenuEngrenagem />
           <BotaoSair />
         </div>
       </header>

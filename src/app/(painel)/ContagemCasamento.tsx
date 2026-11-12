@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Icone } from "@/componentes/Icone";
+import { Buganvilia } from "@/componentes/Marca";
 import { hojeIso } from "@/lib/formato";
 import { contagemRegressiva, DATA_CASAMENTO, diasAte, HORA_CASAMENTO } from "@/modulos/inicio";
 import {
@@ -123,7 +124,7 @@ export function ContagemCasamento({
 
   if (tamanho === "compacta") {
     return (
-      <section className="contagem-casamento contagem-compacta widget widget-inteiro" aria-label="Contagem para o casamento">
+      <section className="contagem-casamento contagem-compacta contagem-hero widget widget-inteiro" aria-label="Contagem para o casamento">
         <p className="contagem-linha">
           <span key={modo} className={`${classeTroca} contagem-troca-linha`}>
           {modo === "dias" ? (
@@ -172,7 +173,8 @@ export function ContagemCasamento({
   }
 
   return (
-    <section className="contagem-casamento widget widget-inteiro" aria-label="Contagem para o casamento">
+    <section className="contagem-casamento contagem-hero widget widget-inteiro" aria-label="Contagem para o casamento">
+      <Buganvilia variante="par" className="contagem-flores" />
       <div className="contagem-canto-esquerdo">{seletor}</div>
       {acoes}
       <p className="sobretitulo">Sophia &amp; Pedro</p>
@@ -182,8 +184,15 @@ export function ContagemCasamento({
           <p className="contagem-numero contagem-hoje">{textoDias}</p>
         ) : (
           <>
-            <p className="contagem-numero">
-              <Flap valor={String(dias)} />
+            <p className="contagem-numero contagem-digitos">
+              <span className="sr-only">{dias}</span>
+              {String(dias)
+                .split("")
+                .map((d, i) => (
+                  <span key={i} className="contagem-digito" aria-hidden="true">
+                    <Flap valor={d} />
+                  </span>
+                ))}
               <small>{dias === 1 ? " dia" : " dias"}</small>
             </p>
             <p className="contagem-texto">para o grande dia</p>

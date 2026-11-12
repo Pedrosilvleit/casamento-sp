@@ -1,4 +1,5 @@
 import { signIn, signOut } from "@/auth";
+import { Monograma } from "@/componentes/Marca";
 
 export const metadata = { title: "Acesso negado · Casamento S&P" };
 
@@ -6,9 +7,7 @@ export default function PaginaAcessoNegado() {
   return (
     <main className="tela-central">
       <div className="cartao">
-        <span className="marca-monograma" aria-hidden="true">
-          S<em>&amp;</em>P
-        </span>
+        <Monograma tamanho={64} className="marca-monograma" />
         <h1>Conta sem acesso</h1>
         <p className="texto-suave">
           Este painel é só para a Sophia e o Pedro. A conta do Google que entrou não tem permissão.

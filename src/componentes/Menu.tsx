@@ -33,21 +33,33 @@ function estaAtiva(secao: Secao, caminho: string): boolean {
   return [secao.href, ...(secao.inclui ?? [])].some((h) => caminho.startsWith(h));
 }
 
-/** Menu de navegação. `variante="lateral"` no computador, `"inferior"` no celular. */
+/**
+ * Menu de navegação. `variante="lateral"` no computador, `"inferior"` no celular.
+ * A seção ativa ganha a pílula em degradê, que desliza até a seção tocada (já no toque, sem esperar a página).
+ */
 export function Menu({ variante }: { variante: "lateral" | "inferior" }) {
   const caminho = usePathname();
+  const ref = usePilulaDeslizante<HTMLElement>();
+  const [indo, setIndo] = useState<{ de: string; para: string } | null>(null);
+  const destino = indo && indo.de === caminho ? indo.para : null;
   return (
-    <nav className={`menu menu-${variante}`} aria-label="Seções">
-      {SECOES.map((secao) => (
-        <Link
-          key={secao.href}
-          href={secao.href}
-          aria-current={estaAtiva(secao, caminho) ? "page" : undefined}
-        >
-          <Icone nome={secao.icone} tamanho={variante === "inferior" ? 22 : 20} />
-          <span>{variante === "lateral" ? (secao.rotuloLongo ?? secao.rotulo) : secao.rotulo}</span>
-        </Link>
-      ))}
+    <nav ref={ref} className={`menu menu-${variante}`} aria-label="Seções">
+      <span className="pilula-deslizante" aria-hidden="true" />
+      {SECOES.map((secao) => {
+        const ativa = destino ? destino === secao.href : estaAtiva(secao, caminho);
+        return (
+          <Link
+            key={secao.href}
+            href={secao.href}
+            aria-current={ativa ? "page" : undefined}
+            aria-label={variante === "inferior" ? secao.rotulo : undefined}
+            onClick={() => setIndo({ de: caminho, para: secao.href })}
+          >
+            <Icone nome={secao.icone} tamanho={21} />
+            <span>{variante === "lateral" ? (secao.rotuloLongo ?? secao.rotulo) : secao.rotulo}</span>
+          </Link>
+        );
+      })}
     </nav>
   );
 }

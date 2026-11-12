@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BarraSegmentada, BarrasRanking, Colunas, LinhaSaldo, Medidor, TabelaDados } from "@/componentes/Graficos";
 import { formatar } from "@/lib/formato-grafico";
+import { Contador } from "@/componentes/Contador";
 import { Icone } from "@/componentes/Icone";
 import { formatarReais, hojeIso } from "@/lib/formato";
 import { obterAgenda, type EventoAgenda } from "@/lib/agenda";
@@ -101,7 +102,9 @@ function Indicador({ rotulo, valor, nota, classe, href }: { rotulo: string; valo
   const conteudo = (
     <>
       <span className="indicador-rotulo">{rotulo}</span>
-      <strong className="indicador-valor">{valor}</strong>
+      <strong className="indicador-valor">
+        <Contador texto={valor} />
+      </strong>
       {nota && <span className="indicador-nota">{nota}</span>}
     </>
   );
@@ -232,14 +235,14 @@ function WidgetPorId({
       return (
         <Widget id={id} titulo="Convidados" href="/convidados" rotuloLink="Lista" tamanho="inteiro">
           <div className="indicadores">
-            <Indicador rotulo="Pagantes" valor={formatar(t.pagantes, "numero")} nota="adultos, mais de 10 anos" href="/convidados?tipo=adulto" />
-            <Indicador rotulo="Não pagantes" valor={formatar(t.naoPagantes, "numero")} nota="crianças até 10 anos" href="/convidados?tipo=crianca" />
+            <Indicador rotulo="Pagantes" valor={formatar(t.pagantes, "numero")} nota="adultos, mais de 10 anos" classe="indicador-ok" href="/convidados?tipo=adulto" />
+            <Indicador rotulo="Não pagantes" valor={formatar(t.naoPagantes, "numero")} nota="crianças até 10 anos" classe="indicador-pk" href="/convidados?tipo=crianca" />
             <Indicador rotulo="Confirmados" valor={formatar(t.confirmados, "numero")} nota={`de ${t.total} convidados`} href="/convidados?presenca=confirmado" />
             <Indicador
               rotulo={t.vagasRestantes >= 0 ? "Vagas livres" : "Acima do contrato"}
               valor={formatar(Math.abs(t.vagasRestantes), "numero")}
               nota={`+${t.extrasDisponiveis} extras de ${t.extrasPermitidos}`}
-              classe={t.vagasRestantes < 0 ? "indicador-alerta" : ""}
+              classe={t.vagasRestantes < 0 ? "indicador-alerta" : "indicador-ouro"}
               href="/convidados"
             />
           </div>
