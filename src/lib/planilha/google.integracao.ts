@@ -49,6 +49,14 @@ describe("Google Planilhas (integração)", () => {
     expect(bruto?.[0]).toEqual(["id", "nome", "valor"]);
     expect(await planilha.lerAbaBruta("aba que não existe")).toBeNull();
 
+    // Leitura em lote (batchGet), inclusive com nome de aba com espaço e acento.
+    const [lote, convidadosAntigos] = await Promise.all([
+      planilha.listar(aba),
+      planilha.lerAbaBruta("lista de convidados"),
+    ]);
+    expect(lote).toHaveLength(3);
+    expect(convidadosAntigos?.length).toBeGreaterThan(1);
+
     // Versão nova do sistema com uma coluna a mais no fim: o cabeçalho é completado sozinho.
     const abaNova: DefinicaoAba = { ...aba, colunas: [...aba.colunas, "extra"] };
     expect((await planilha.listar(abaNova))[0]).toEqual({ id: a.id, nome: "Ana Paula", valor: "10.00", extra: "" });
