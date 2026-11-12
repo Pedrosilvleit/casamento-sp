@@ -37,6 +37,7 @@ import {
   salvarMedicacaoAcao,
 } from "./acoes";
 import { COR_PESSOA, corDoEvento } from "./cores";
+import { Fichas } from "@/componentes/PilulaDeslizante";
 
 const DIAS_SEMANA = ["D", "S", "T", "Q", "Q", "S", "S"];
 
@@ -472,7 +473,7 @@ function FormularioEvento({
 
       <fieldset className="agenda-marcadores">
         <legend>Marcador de cor</legend>
-        <div className="fichas" role="group" aria-label="Marcador de cor">
+        <Fichas rotulo="Marcador de cor">
           <button type="button" className="ficha" aria-pressed={!marcador} onClick={() => setMarcador("")}>
             <i className="ponto" style={{ background: COR_PESSOA[pessoaDoEmail(evento?.autor ?? "")] }} /> Cor de quem marcou
           </button>
@@ -486,7 +487,7 @@ function FormularioEvento({
               <Icone nome="mais" tamanho={14} /> Novo marcador
             </button>
           )}
-        </div>
+        </Fichas>
         {criandoMarcador && (
           <NovoMarcador
             aoCancelar={() => setCriandoMarcador(false)}
@@ -506,7 +507,7 @@ function FormularioEvento({
 
       <fieldset className="agenda-avisos">
         <legend>Avisar os dois</legend>
-        <div className="fichas" role="group" aria-label="Quando avisar">
+        <Fichas rotulo="Quando avisar">
           {PRESETS_AVISO.map((p) => (
             <button key={p.id} type="button" className="ficha" aria-pressed={preset === p.id} onClick={() => setPreset(p.id)}>
               {p.rotulo}
@@ -515,7 +516,7 @@ function FormularioEvento({
           <button type="button" className="ficha" aria-pressed={preset === "personalizado"} onClick={() => setPreset("personalizado")}>
             Personalizado
           </button>
-        </div>
+        </Fichas>
         {preset === "personalizado" && (
           <div className="agenda-personalizado">
             {personalizados.map((p, i) => (

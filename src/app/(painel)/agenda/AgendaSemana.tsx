@@ -8,6 +8,7 @@ import { nomeDaPessoa } from "@/modulos/atividades";
 import { corDoMarcador, diaCurto, eventosDoDia, inicioDaSemana, LINK_AGENDA, type Marcador } from "@/modulos/agenda";
 import { somarDias } from "@/modulos/casal-calculo";
 import { corDoEvento } from "./cores";
+import { Fichas } from "@/componentes/PilulaDeslizante";
 
 const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
@@ -21,14 +22,14 @@ export function AgendaSemana({ eventos, marcadores, hoje }: { eventos: EventoAge
 
   return (
     <div className="agenda-semana-widget">
-      <div className="fichas" role="group" aria-label="Qual semana">
+      <Fichas rotulo="Qual semana">
         <button type="button" className="ficha" aria-pressed={semana === 0} onClick={() => setSemana(0)}>
           Esta semana
         </button>
         <button type="button" className="ficha" aria-pressed={semana === 1} onClick={() => setSemana(1)}>
           Próxima semana
         </button>
-      </div>
+      </Fichas>
 
       <div className="semana-faixa">
         {dias.map((d, i) => {

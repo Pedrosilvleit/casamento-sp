@@ -13,6 +13,7 @@ import {
 } from "@/modulos/convidados";
 import { ROTULO_LADO, type Lado } from "@/modulos/familias";
 import { LinhaConvidado } from "./ListaConvidados";
+import { Fichas as GrupoFichas } from "@/componentes/PilulaDeslizante";
 
 export interface FamiliaResumida {
   id: string;
@@ -45,7 +46,7 @@ function Fichas<T extends string>({
   aoMudar: (v: T) => void;
 }) {
   return (
-    <div className="fichas" role="group" aria-label={rotulo}>
+    <GrupoFichas rotulo={rotulo}>
       {opcoes.map((o) => (
         <button
           key={o.valor || "todos"}
@@ -57,7 +58,7 @@ function Fichas<T extends string>({
           {o.rotulo}
         </button>
       ))}
-    </div>
+    </GrupoFichas>
   );
 }
 

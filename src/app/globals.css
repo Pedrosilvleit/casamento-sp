@@ -5847,3 +5847,49 @@ button.paleta-cor[aria-checked="true"] {
     transition: none;
   }
 }
+
+/* ---------- Fichas e abas: pílula dourada que desliza com mola (igual ao Dias | Meses) ---------- */
+
+.fichas,
+.abas {
+  position: relative;
+}
+
+.pilula-deslizante {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  border-radius: 999px;
+  background: var(--dourado);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--dourado) 45%, transparent);
+  pointer-events: none;
+  transition:
+    transform 0.42s var(--curva-mola),
+    width 0.42s var(--curva-mola),
+    height 0.42s var(--curva-mola),
+    opacity 0.2s;
+}
+
+/* Com a pílula medida, a opção ativa fica sem fundo próprio: quem pinta é a pílula. */
+[data-pilula="pronta"] > .ficha,
+[data-pilula="pronta"] > a {
+  position: relative;
+  z-index: 1;
+}
+
+[data-pilula="pronta"] > .ficha[aria-pressed="true"],
+[data-pilula="pronta"] > a[aria-current="page"] {
+  background: transparent;
+  box-shadow: none;
+  color: #1f1a12;
+  transition: color 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pilula-deslizante {
+    transition: none;
+  }
+}

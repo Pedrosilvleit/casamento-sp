@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { Icone, type NomeIcone } from "./Icone";
+import { usePilulaDeslizante } from "./PilulaDeslizante";
 
 interface Secao {
   href: string;
@@ -50,15 +52,25 @@ export function Menu({ variante }: { variante: "lateral" | "inferior" }) {
   );
 }
 
-/** Abas de navegação dentro de uma seção (ex.: Lançamentos Casal). */
+/** Abas de navegação dentro de uma seção (ex.: Lançamentos Casal), com a pílula dourada deslizante. */
 export function Abas({ abas, rotulo }: { abas: { href: string; rotulo: string; exato?: boolean }[]; rotulo: string }) {
   const caminho = usePathname();
+  const ref = usePilulaDeslizante<HTMLElement>();
+  // A pílula já desliza ao tocar, sem esperar a página nova chegar.
+  const [indo, setIndo] = useState<{ de: string; para: string } | null>(null);
+  const destino = indo && indo.de === caminho ? indo.para : null;
   return (
-    <nav className="abas abas-rolagem" aria-label={rotulo}>
+    <nav ref={ref} className="abas abas-rolagem" aria-label={rotulo}>
+      <span className="pilula-deslizante" aria-hidden="true" />
       {abas.map((aba) => {
-        const ativa = aba.exato ? caminho === aba.href : caminho.startsWith(aba.href);
+        const ativa = destino ? destino === aba.href : aba.exato ? caminho === aba.href : caminho.startsWith(aba.href);
         return (
-          <Link key={aba.href} href={aba.href} aria-current={ativa ? "page" : undefined}>
+          <Link
+            key={aba.href}
+            href={aba.href}
+            aria-current={ativa ? "page" : undefined}
+            onClick={() => setIndo({ de: caminho, para: aba.href })}
+          >
             {aba.rotulo}
           </Link>
         );

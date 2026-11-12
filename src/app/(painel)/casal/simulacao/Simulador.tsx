@@ -16,6 +16,7 @@ import {
 import type { DadosCiclo } from "@/modulos/casal-ciclo";
 import { CartaoCiclo, type OpcaoMarco } from "../CartaoCiclo";
 import { mesCurto, nomeDoMes, Saldo } from "../componentes";
+import { Fichas } from "@/componentes/PilulaDeslizante";
 
 const HORIZONTES = [6, 12, 24];
 
@@ -237,13 +238,13 @@ export function Simulador({
           O quê
           <input value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="ex.: Lua de mel, Geladeira nova" />
         </label>
-        <div className="fichas" role="group" aria-label="Forma">
+        <Fichas rotulo="Forma">
           {FORMAS.map((f) => (
             <button key={f.valor} type="button" className="ficha" aria-pressed={forma === f.valor} onClick={() => setForma(f.valor)}>
               {f.rotulo}
             </button>
           ))}
-        </div>
+        </Fichas>
         <div className="campos-lado">
           <label>
             {forma === "parcelado" ? "Valor total (R$)" : forma === "mensal" ? "Valor por mês (R$)" : "Valor (R$)"}
@@ -331,13 +332,13 @@ export function Simulador({
       <section className="cartao simulador-meses">
         <div className="titulo-grupo-linha">
           <h2 className="titulo-grupo">Saldo no fim de cada mês</h2>
-          <div className="fichas" role="group" aria-label="Período">
+          <Fichas rotulo="Período">
             {HORIZONTES.map((h) => (
               <button key={h} type="button" className="ficha" aria-pressed={horizonte === h} onClick={() => setHorizonte(h)}>
                 {h} meses
               </button>
             ))}
-          </div>
+          </Fichas>
         </div>
         <div className="rolagem">
           <table className="tabela tabela-simulacao">

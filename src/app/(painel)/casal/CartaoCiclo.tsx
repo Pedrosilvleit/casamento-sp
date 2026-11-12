@@ -16,6 +16,7 @@ import {
   type ResultadoCiclo,
 } from "@/modulos/casal-ciclo";
 import { salvarAjustesCicloAcao } from "./acoes";
+import { Fichas } from "@/componentes/PilulaDeslizante";
 
 export interface OpcaoMarco {
   id: string;
@@ -210,7 +211,7 @@ export function CartaoCiclo({
         Quando guardar
         <input type="date" value={quando} min={hoje} onChange={(e) => setQuando(e.target.value || hoje)} />
       </label>
-      <div className="fichas" role="group" aria-label="Atalhos de data">
+      <Fichas rotulo="Atalhos de data">
         <button type="button" className="ficha" aria-pressed={ehHoje} onClick={() => setQuando(hoje)}>
           Hoje
         </button>
@@ -224,7 +225,7 @@ export function CartaoCiclo({
             Quando {deHoje.proximaEntrada!.descricao} cair ({formatarData(diaDoSalario).slice(0, 5)})
           </button>
         )}
-      </div>
+      </Fichas>
       <button type="button" className="ciclo-dica" onClick={() => setDicaAberta(true)}>
         <Icone nome="dica" tamanho={18} />
         <span>
