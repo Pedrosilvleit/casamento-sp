@@ -17,7 +17,7 @@ import {
 } from "./atividades";
 import { somarDias } from "./casal-calculo";
 
-export const LINK_AGENDA = "/casal/agenda";
+export const LINK_AGENDA = "/agenda";
 
 // ---------- quem marcou ----------
 
@@ -291,7 +291,7 @@ async function sincronizarEventoMedicacao(
     avisos: [], // os lembretes da medicação são do próprio app (com o aviso de atraso)
     tipo: "medicacao",
     repetirACadaDias: m.intervaloDias,
-    observacao: "Controle da medicação no app do casamento. Depois de tomar, registre em Casal → Agenda.",
+    observacao: "Controle da medicação no app do casamento. Depois de tomar, registre na Agenda do app.",
   };
   if (m.eventoId) {
     try {

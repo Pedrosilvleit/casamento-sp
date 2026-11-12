@@ -98,6 +98,26 @@ contratoAcessoPlanilha("Google (falso)", (abas) => criar(googleFalso(abas)));
 
 const aba = (nome: string): DefinicaoAba => ({ nome, colunas: ["id", "nome"] });
 
+describe("Google: aba nova criada por dois acessos ao mesmo tempo", () => {
+  it("duas leituras simultâneas de uma aba que não existe criam uma vez só, sem erro", async () => {
+    const g = googleFalso({});
+    const p = criar(g);
+    const [a, b] = await Promise.all([p.listar(aba("Medicação")), p.listar(aba("Medicação"))]);
+    expect(a).toEqual([]);
+    expect(b).toEqual([]);
+    expect(g.chamadas.filter((c) => c === "POST :batchUpdate")).toHaveLength(1);
+  });
+
+  it("aba criada por outro acesso (ex.: o Preview) depois da lista lida: lê o que já tem nela", async () => {
+    const g = googleFalso({ Outra: [["id", "nome"]] });
+    const p = criar(g);
+    await p.listar(aba("Outra")); // lista de abas fica na memória, sem "Medicação"
+    g.abas.set("Medicação", { id: 99, linhas: [["id", "nome"], ["m1", "Remédio"]] });
+    expect((await p.listar(aba("Medicação"))).map((r) => r.nome)).toEqual(["Remédio"]);
+    expect(await p.adicionar(aba("Medicação"), { nome: "Outro" })).toMatchObject({ nome: "Outro" });
+  });
+});
+
 describe("Google: gastar pouco da cota de leituras", () => {
   it("várias abas pedidas juntas viram uma leitura só (batchGet)", async () => {
     const g = googleFalso({ A: [["id", "nome"], ["1", "Ana"]], B: [["id", "nome"]], C: [["id", "nome"], ["2", "Bia"]] });

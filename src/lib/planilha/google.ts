@@ -177,8 +177,9 @@ export class PlanilhaGoogle implements AcessoPlanilha {
   /** `fresco` = ignora a memória (para gravar/excluir pela posição da linha). */
   private async lerAbaNova(aba: DefinicaoAba, fresco = false): Promise<string[][]> {
     if (!(await this.abaExiste(aba.nome))) {
-      await this.criarAba(aba);
-      return [[...aba.colunas]];
+      // Se outro acesso criou a aba nesse meio-tempo, segue lendo o que já está nela.
+      if (await this.criarAba(aba)) return [[...aba.colunas]];
+      fresco = true;
     }
     const linhas = await this.lerValores(aba.nome, fresco);
     if (linhas.length === 0 || linhaVazia(linhas[0])) {
@@ -259,12 +260,34 @@ export class PlanilhaGoogle implements AcessoPlanilha {
     this.memoria.delete(nomeAba);
   }
 
-  private async criarAba(aba: DefinicaoAba): Promise<void> {
-    await this.requisitar(":batchUpdate", "POST", {
-      requests: [{ addSheet: { properties: { title: aba.nome } } }],
-    });
-    this.idsDasAbas = null;
-    await this.escreverCabecalho(aba);
+  private criandoAbas = new Map<string, Promise<boolean>>();
+
+  /**
+   * Cria a aba com o cabeçalho. Devolve `false` se ela já existia: criada por outro acesso
+   * ao mesmo tempo (outra requisição, o Preview e o computador na mesma planilha) ou
+   * depois da última vez que a lista de abas foi lida.
+   */
+  private criarAba(aba: DefinicaoAba): Promise<boolean> {
+    const andando = this.criandoAbas.get(aba.nome);
+    if (andando) return andando.then(() => false);
+    const promessa = (async () => {
+      try {
+        await this.requisitar(":batchUpdate", "POST", {
+          requests: [{ addSheet: { properties: { title: aba.nome } } }],
+        });
+      } catch (erro) {
+        if (!/already exists/i.test(erro instanceof Error ? erro.message : String(erro))) throw erro;
+        // Só vale se a aba com esse nome exato existe (e não outra que muda só nas maiúsculas).
+        this.idsDasAbas = null;
+        if (!(await this.carregarIdsDasAbas()).has(aba.nome)) throw erro;
+        return false;
+      }
+      this.idsDasAbas = null;
+      await this.escreverCabecalho(aba);
+      return true;
+    })();
+    this.criandoAbas.set(aba.nome, promessa);
+    return promessa.finally(() => this.criandoAbas.delete(aba.nome));
   }
 
   private async escreverCabecalho(aba: DefinicaoAba): Promise<void> {

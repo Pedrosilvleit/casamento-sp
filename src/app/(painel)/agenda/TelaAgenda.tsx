@@ -23,7 +23,7 @@ import {
   type Medicacao,
 } from "@/modulos/agenda";
 import { somarDias, somarMeses } from "@/modulos/casal-calculo";
-import { nomeDoMes } from "../componentes";
+import { nomeDoMes } from "../casal/componentes";
 import { excluirDoseAcao, excluirEventoAcao, registrarDoseAcao, salvarEventoAcao, salvarMedicacaoAcao } from "./acoes";
 
 const DIAS_SEMANA = ["D", "S", "T", "Q", "Q", "S", "S"];

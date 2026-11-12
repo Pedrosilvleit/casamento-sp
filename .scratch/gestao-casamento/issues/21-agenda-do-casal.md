@@ -12,7 +12,7 @@
 
 ## Regras
 
-- **Onde fica:** Casal → aba **Agenda** (`/casal/agenda`). Calendário do mês com pontos coloridos, a lista do dia tocado, "Próximos 60 dias" e o cartão da medicação.
+- **Onde fica:** menu próprio **Agenda** (`/agenda`; era uma aba de Lançamentos Casal, o endereço antigo redireciona). Calendário do mês com pontos coloridos, a lista do dia tocado, "Próximos 60 dias" e o cartão da medicação.
 - **Quem marcou:** Pedro em sálvia (P), Sophia em rosé (S), medicação em dourado. O app grava o e-mail de quem marcou no evento (`extendedProperties.private.casal_autor`). Num evento marcado no celular, o autor é a conta Google que criou o evento. Editar não muda quem marcou.
 - **Data ocupada:** no formulário, ao escolher o dia, aparece "Nessa data já tem: …" na hora. Ao salvar, se houver conflito, abre a janela "Data já ocupada… Marcar mesmo assim?". Só alerta, não bloqueia. A medicação não conta como conflito.
 - **Avisos:** Sem aviso, 1 hora antes, 1 dia antes, **1 dia e 1 hora antes (padrão)**, 1 semana e 1 dia antes, ou **Personalizado** (até 6 avisos, cada um com quantidade + minutos/horas/dias/semanas). Os dois recebem. Em evento de dia inteiro, a conta parte das 9h ("1 dia antes" = véspera às 9h). Evento marcado no celular, sem escolha, usa o padrão. Fica gravado no evento (`casal_avisos`, em minutos).
@@ -39,7 +39,7 @@
 
 ## Onde aparece
 
-- [x] Casal → **Agenda**: calendário do mês, lista do dia, "Marcar neste dia", editar, desmarcar (num evento que se repete, só aquela vez), próximos 60 dias, legenda.
+- [x] **Agenda**: calendário do mês, lista do dia, "Marcar neste dia", editar, desmarcar (num evento que se repete, só aquela vez), próximos 60 dias, legenda.
 - [x] Formulário: nome, dia, horário/término, dia inteiro, mais de um dia, local, observação, avisos (opções + personalizado), alerta de data ocupada.
 - [x] Cartão **Medicação** (`#medicacao`): situação (em N dias / amanhã / hoje / atrasada), "Tomei" com data, histórico com quem registrou, "Ajustar medicação".
 - [x] Notificações: evento marcado/alterado/desmarcado (para o outro), evento novo no celular (para o outro), avisos antes do evento (para os dois), medicação no dia e atrasada (para os dois), dose registrada (para o outro).
@@ -49,5 +49,5 @@
 - `src/lib/agenda/`: `AcessoAgenda` (interface), `AgendaGoogle` (Calendar API, mesma conta de serviço, escopo `calendar.events`), `AgendaEmMemoria`, `obterAgenda()` / `agendaConectada()`.
 - `src/modulos/agenda.ts`: avisos (presets, descrição), datas, conflitos, validação, medicação (`proximaDose`, `estadoMedicacao`, `registrarDose`, `salvarMedicacao`), `processarLembretes` (o despertador). Testes em `agenda.test.ts`.
 - `src/app/api/lembretes/route.ts`: o despertador (exige `CRON_SEGREDO`).
-- `src/app/(painel)/casal/agenda/`: página, `TelaAgenda.tsx`, `acoes.ts`.
+- `src/app/(painel)/agenda/`: página, `TelaAgenda.tsx`, `acoes.ts`.
 - `notificarTodos` em `src/modulos/atividades.ts`.

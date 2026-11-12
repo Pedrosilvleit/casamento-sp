@@ -361,7 +361,9 @@ textarea:focus {
   bottom: 0;
   z-index: 20;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  /* uma coluna por seção, quantas forem */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
   background: color-mix(in srgb, var(--superficie) 94%, transparent);
   backdrop-filter: blur(12px);
@@ -377,9 +379,16 @@ textarea:focus {
   padding: 4px 0;
   color: var(--texto-suave);
   text-decoration: none;
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 600;
   border-radius: 12px;
+}
+
+.menu-inferior a span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (max-width: 360px) {
@@ -390,9 +399,9 @@ textarea:focus {
 }
 
 .menu-inferior a svg {
-  width: 44px;
+  width: 40px;
   height: 28px;
-  padding: 3px 11px;
+  padding: 3px 9px;
   border-radius: 999px;
   transition: background 0.15s;
 }

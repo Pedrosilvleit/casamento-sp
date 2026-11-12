@@ -22,6 +22,7 @@ export const SECOES: Secao[] = [
   { href: "/familias", rotulo: "Famílias", icone: "familias" },
   { href: "/financeiro-casamento", rotulo: "Financeiro", icone: "financeiro" },
   { href: "/casal", rotulo: "Casal", rotuloLongo: "Lançamentos Casal", icone: "casal" },
+  { href: "/agenda", rotulo: "Agenda", rotuloLongo: "Agenda do casal", icone: "agenda" },
   { href: "/cortejo", rotulo: "Cortejo", icone: "cortejo" },
 ];
 
