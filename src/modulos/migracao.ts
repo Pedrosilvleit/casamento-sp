@@ -3,7 +3,6 @@ import type { AcessoPlanilha, DadosRegistro, DefinicaoAba } from "@/lib/planilha
 import { ABA_CONVIDADOS } from "./convidados";
 import { ABA_CORTEJO } from "./cortejo";
 import { ABA_CONTRATOS, ABA_PAGAMENTOS } from "./financeiro-casamento";
-import { ABA_CASADOS } from "./financeiro-casados";
 import { ABA_FAMILIAS } from "./familias";
 import { ABA_PREFERENCIAS } from "./preferencias";
 
@@ -24,7 +23,6 @@ const ABAS_DE_DADOS: DefinicaoAba[] = [
   ABA_FAMILIAS,
   ABA_CONTRATOS,
   ABA_PAGAMENTOS,
-  ABA_CASADOS,
   ABA_CORTEJO,
 ];
 

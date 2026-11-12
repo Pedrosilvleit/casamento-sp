@@ -6,7 +6,10 @@ import { Icone, type NomeIcone } from "./Icone";
 
 interface Secao {
   href: string;
+  /** Nome curto (barra de baixo do celular). */
   rotulo: string;
+  /** Nome completo (barra lateral do computador). Padrão: o curto. */
+  rotuloLongo?: string;
   icone: NomeIcone;
   /** Outros caminhos que também acendem esta seção. */
   inclui?: string[];
@@ -17,12 +20,8 @@ export const SECOES: Secao[] = [
   { href: "/", rotulo: "Início", icone: "inicio" },
   { href: "/convidados", rotulo: "Convidados", icone: "convidados" },
   { href: "/familias", rotulo: "Famílias", icone: "familias" },
-  {
-    href: "/financeiro-casamento",
-    rotulo: "Financeiro",
-    icone: "financeiro",
-    inclui: ["/financeiro-casados"],
-  },
+  { href: "/financeiro-casamento", rotulo: "Financeiro", icone: "financeiro" },
+  { href: "/casal", rotulo: "Casal", rotuloLongo: "Lançamentos Casal", icone: "casal" },
   { href: "/cortejo", rotulo: "Cortejo", icone: "cortejo" },
 ];
 
@@ -43,31 +42,26 @@ export function Menu({ variante }: { variante: "lateral" | "inferior" }) {
           aria-current={estaAtiva(secao, caminho) ? "page" : undefined}
         >
           <Icone nome={secao.icone} tamanho={variante === "inferior" ? 22 : 20} />
-          <span>{secao.rotulo}</span>
+          <span>{variante === "lateral" ? (secao.rotuloLongo ?? secao.rotulo) : secao.rotulo}</span>
         </Link>
       ))}
     </nav>
   );
 }
 
-/** Abas para alternar entre os dois financeiros (aparecem no topo das duas telas). */
-export function AbasFinanceiro() {
+/** Abas de navegação dentro de uma seção (ex.: Lançamentos Casal). */
+export function Abas({ abas, rotulo }: { abas: { href: string; rotulo: string; exato?: boolean }[]; rotulo: string }) {
   const caminho = usePathname();
-  const abas = [
-    { href: "/financeiro-casamento", rotulo: "Casamento" },
-    { href: "/financeiro-casados", rotulo: "Casados" },
-  ];
   return (
-    <nav className="abas" aria-label="Financeiro">
-      {abas.map((aba) => (
-        <Link
-          key={aba.href}
-          href={aba.href}
-          aria-current={caminho.startsWith(aba.href) ? "page" : undefined}
-        >
-          {aba.rotulo}
-        </Link>
-      ))}
+    <nav className="abas abas-rolagem" aria-label={rotulo}>
+      {abas.map((aba) => {
+        const ativa = aba.exato ? caminho === aba.href : caminho.startsWith(aba.href);
+        return (
+          <Link key={aba.href} href={aba.href} aria-current={ativa ? "page" : undefined}>
+            {aba.rotulo}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

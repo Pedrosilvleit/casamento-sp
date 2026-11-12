@@ -4,7 +4,7 @@ import { CORTEJO, COPIA_DE_FINANCEIRO, LISTA_DE_CONVIDADOS } from "./__fixtures_
 import { ABA_CONVIDADOS, calcularTotais, listarConvidados } from "./convidados";
 import { ABA_CORTEJO, listarBlocos } from "./cortejo";
 import { ABA_CONTRATOS, ABA_PAGAMENTOS, acharBuffet, resumirFinanceiro } from "./financeiro-casamento";
-import { ABA_CASADOS, listarLancamentos } from "./financeiro-casados";
+import { ABAS_CASAL } from "./casal";
 import { ABA_FAMILIAS, listarFamilias } from "./familias";
 import { ABAS_ANTIGAS as ABAS_ANTIGAS_NOMES, lerPagamentosBuffet, migrar, MigracaoJaFeita } from "./migracao";
 import { ABA_PREFERENCIAS } from "./preferencias";
@@ -113,11 +113,10 @@ describe("migração das abas antigas", () => {
     );
   });
 
-  it("cria Famílias, Financeiro Casados e Preferências vazias e não mexe nas abas antigas", async () => {
+  it("cria Famílias e Preferências vazias e não mexe nas abas antigas", async () => {
     const planilha = planilhaAntiga();
     await migrar(planilha);
     expect(await listarFamilias(planilha)).toEqual([]);
-    expect(await listarLancamentos(planilha)).toEqual([]);
     expect(await planilha.lerAbaBruta("Preferências")).toEqual([["id", "email", "bloco", "visivel"]]);
 
     const depois = planilha.instantaneo();
@@ -165,8 +164,8 @@ describe("migração das abas antigas", () => {
 
   it("os nomes das abas novas não colidem com os das antigas, nem mudando maiúsculas", () => {
     const novas = [
-      ABA_CONVIDADOS, ABA_FAMILIAS, ABA_CONTRATOS, ABA_PAGAMENTOS, ABA_CASADOS, ABA_CORTEJO, ABA_PREFERENCIAS,
-      ABA_ATIVIDADES, ABA_INSCRICOES,
+      ABA_CONVIDADOS, ABA_FAMILIAS, ABA_CONTRATOS, ABA_PAGAMENTOS, ABA_CORTEJO, ABA_PREFERENCIAS,
+      ABA_ATIVIDADES, ABA_INSCRICOES, ...ABAS_CASAL,
     ];
     const antigas = [...Object.values(ABAS_ANTIGAS_NOMES), "FINANCEIRO", "Planilha Gastos 2026"].map((n) => n.toLowerCase());
     for (const aba of novas) expect(antigas).not.toContain(aba.nome.toLowerCase());

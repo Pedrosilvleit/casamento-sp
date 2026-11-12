@@ -5,8 +5,7 @@ import { exigirUsuario } from "@/lib/sessao";
 import { obterPlanilha } from "@/lib/planilha";
 import type { Totais } from "@/modulos/convidados";
 import type { ResumoContrato } from "@/modulos/financeiro-casamento";
-import { nomeDoMes, type ResumoMes } from "@/modulos/financeiro-casados";
-import { DATA_CASAMENTO, diasAte, montarInicio } from "@/modulos/inicio";
+import { DATA_CASAMENTO, diasAte, montarInicio, type ResumoCasalInicio } from "@/modulos/inicio";
 import { BLOCOS_INICIO, ROTULO_BLOCO } from "@/modulos/preferencias";
 import { alternarBlocoAcao } from "./acoes-inicio";
 import { LinhaVagas } from "./convidados/ResumoConvidados";
@@ -18,7 +17,7 @@ const pct = (parte: number, todo: number) => (todo > 0 ? Math.min(100, (parte / 
 export default async function PaginaInicio() {
   const email = await exigirUsuario();
   const hoje = hojeIso();
-  const { visibilidade, convidados, buffet, casadosMesAtual } = await montarInicio(
+  const { visibilidade, convidados, buffet, casal } = await montarInicio(
     obterPlanilha(),
     email,
     hoje,
@@ -34,7 +33,7 @@ export default async function PaginaInicio() {
       {(visibilidade.buffet || visibilidade.financeiro_casados) && (
         <div className="inicio-dupla">
           {visibilidade.buffet && <PainelBuffet buffet={buffet} />}
-          {visibilidade.financeiro_casados && <PainelCasados mes={casadosMesAtual} />}
+          {visibilidade.financeiro_casados && <PainelCasal casal={casal} />}
         </div>
       )}
 
@@ -200,21 +199,37 @@ function PainelBuffet({ buffet }: { buffet?: ResumoContrato }) {
   );
 }
 
-function PainelCasados({ mes }: { mes: ResumoMes }) {
-  const nome = nomeDoMes(mes.mes);
+function PainelCasal({ casal }: { casal: ResumoCasalInicio }) {
+  if (!casal.configurado) {
+    return (
+      <section className="cartao painel-inicio">
+        <CabecalhoPainel titulo="Lançamentos Casal" href="/casal" rotulo="Começar" />
+        <p className="texto-suave">Informe o saldo de hoje para acompanhar o dia a dia e as projeções do casal.</p>
+      </section>
+    );
+  }
   return (
     <section className="cartao painel-inicio">
-      <CabecalhoPainel titulo="Finanças do casal" href="/financeiro-casados" rotulo="Lançamentos" />
-      <span className="rotulo">Saldo de {nome}</span>
-      <p className={`valor-destaque ${mes.saldo < 0 ? "negativo" : ""}`}>{formatarReais(mes.saldo)}</p>
-      <div className="entradas-saidas">
-        <span>
-          <i className="seta-entrada">↑</i> {formatarReais(mes.entradas)} entraram
-        </span>
-        <span>
-          <i className="seta-saida">↓</i> {formatarReais(mes.saidas)} saíram
-        </span>
+      <CabecalhoPainel titulo="Lançamentos Casal" href="/casal" rotulo="Dia a dia" />
+      <div className="saldos-casal">
+        <div className={`saldo-chip faixa-${casal.faixaHoje}`}>
+          <span>Saldo hoje</span>
+          <strong>{formatarReais(casal.saldoHoje)}</strong>
+        </div>
+        <div className={`saldo-chip faixa-${casal.faixaFimDoMes}`}>
+          <span>Fim do mês</span>
+          <strong>{formatarReais(casal.saldoFimDoMes)}</strong>
+        </div>
       </div>
+      <p className="dica">
+        Dá para gastar <strong>{formatarReais(casal.diario.disponivelPorDia)}</strong> por dia até o fim do mês
+        {casal.diario.diasRestantes > 0 && ` (${casal.diario.diasRestantes} dias)`}.
+      </p>
+      {casal.pendentes > 0 && (
+        <Link href="/casal" className="aviso-pendente">
+          {casal.pendentes} {casal.pendentes === 1 ? "conta fixa pendente" : "contas fixas pendentes"} de confirmar
+        </Link>
+      )}
     </section>
   );
 }

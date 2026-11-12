@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Icone } from "@/componentes/Icone";
-import { AbasFinanceiro } from "@/componentes/Menu";
 import { hojeIso } from "@/lib/formato";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
@@ -17,7 +16,6 @@ export default async function PaginaFinanceiroCasamento() {
 
   return (
     <>
-      <AbasFinanceiro />
       <header className="titulo-pagina">
         <div>
           <p className="sobretitulo">Financeiro</p>

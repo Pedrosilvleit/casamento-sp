@@ -11,7 +11,7 @@ export type BlocoInicio = (typeof BLOCOS_INICIO)[number];
 export const ROTULO_BLOCO: Record<BlocoInicio, string> = {
   convidados: "Convidados",
   buffet: "Buffet",
-  financeiro_casados: "Financeiro Casados",
+  financeiro_casados: "Lançamentos Casal",
 };
 
 export type Visibilidade = Record<BlocoInicio, boolean>;
