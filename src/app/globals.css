@@ -228,6 +228,9 @@ input,
 select,
 textarea {
   font: inherit;
+  /* 16px no mínimo: abaixo disso o Safari do iPhone dá zoom ao tocar no campo */
+  font-size: max(16px, 1em);
+  font-weight: 400;
   color: inherit;
   background: var(--superficie);
   border: 1px solid var(--borda-forte);
@@ -235,7 +238,31 @@ textarea {
   padding: 0.65rem 0.8rem;
   min-height: 46px;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+/* Datas e meses: o Safari do iPhone desenha esses campos com largura própria (e centraliza o
+   texto), estourando o cartão. Sem a aparência nativa, eles respeitam a largura do formulário. */
+input[type="date"],
+input[type="month"],
+input[type="time"],
+input[type="datetime-local"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  text-align: left;
+  line-height: 1.4;
+}
+
+input::-webkit-date-and-time-value {
+  text-align: left;
+  margin: 0;
+}
+
+input::-webkit-datetime-edit {
+  padding: 0;
 }
 
 input:focus,
@@ -353,6 +380,13 @@ textarea:focus {
   font-size: 0.66rem;
   font-weight: 600;
   border-radius: 12px;
+}
+
+@media (max-width: 360px) {
+  .menu-inferior a {
+    font-size: 0.58rem;
+    letter-spacing: -0.01em;
+  }
 }
 
 .menu-inferior a svg {
@@ -727,6 +761,7 @@ textarea:focus {
 .formulario label {
   display: grid;
   gap: 0.35rem;
+  min-width: 0;
   font-weight: 600;
   font-size: 0.9rem;
 }
@@ -3058,8 +3093,14 @@ button.botao-pequeno {
 /* Formulários do casal */
 .campos-lado {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0.75rem;
+  /* campos alinhados por baixo, mesmo quando um rótulo tem "opcional" e o outro não */
+  align-items: end;
+}
+
+.campos-lado > label {
+  min-width: 0;
 }
 
 .formulario .escolha-tipo label span {
@@ -3363,6 +3404,8 @@ button.botao-pequeno {
 
 .widget {
   display: grid;
+  /* a coluna nunca passa da largura do cartão (sem isso, um conteúdo largo estica o widget) */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.9rem;
   align-content: start;
   min-width: 0;
