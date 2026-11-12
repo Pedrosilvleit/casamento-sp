@@ -2,7 +2,7 @@
 
 **What to build:** Pedido do Pedro em 11/11/2026: um dashboard com todas as informações, gráficos coloridos e fáceis de ler, e cada widget podendo ser colocado e tirado do Início. No computador, passar o mouse mostra os valores (como no Power BI).
 
-**Status:** done (na `desenv`; falta publicar)
+**Status:** done (publicado na produção em 11/11/2026, commit d01b778)
 
 ## Widgets (cada pessoa liga e desliga os seus; salvo na aba Preferências)
 

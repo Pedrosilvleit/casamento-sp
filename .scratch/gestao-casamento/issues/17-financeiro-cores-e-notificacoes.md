@@ -5,7 +5,7 @@
 2. Lançar pagamento tem que ser fácil de achar.
 3. Notificações: quando um dos dois mexe no app, o outro recebe uma notificação com o ícone do app, o título "Casamento S&P" e "Pedro fez tal coisa, toque para ver", que abre a tela da mudança. Só para o Pedro e a Sophia.
 
-**Status:** done (falta testar a notificação no celular, depois de publicar)
+**Status:** done (publicado em 11/11/2026, commit d01b778; falta testar a notificação nos celulares)
 
 ## Financeiro Casamento
 

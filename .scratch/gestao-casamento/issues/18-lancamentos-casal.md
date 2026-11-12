@@ -2,7 +2,7 @@
 
 **What to build:** Pedido do Pedro em 11/11/2026. Um menu próprio, **"Lançamentos Casal"**, inspirado na "Planilha Financeira - Pedro Gabriel" (só como modelo, sem importar dados). Tudo fica na mesma planilha do casamento, em abas novas. O "Casados" sai das abas do Financeiro.
 
-**Status:** done (na `desenv`; falta publicar)
+**Status:** done (publicado na produção em 11/11/2026, commit d01b778)
 
 ## Como a planilha do Pedro funciona (lida em 11/11/2026)
 
