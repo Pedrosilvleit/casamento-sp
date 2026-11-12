@@ -6,6 +6,8 @@ export interface EstadoAcao {
    * No "Sim", reenvia o formulário com o campo `confirmar_extra = sim`.
    */
   confirmar?: string;
+  /** Título da janela de confirmação (padrão: "Vagas extras"). */
+  tituloConfirmar?: string;
 }
 
 /** Executa uma alteração e transforma erros em mensagem para o formulário. */

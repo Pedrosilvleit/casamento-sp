@@ -1,0 +1,14 @@
+# Glossário
+
+Termos do painel do casamento, como o Pedro e a Sophia usam.
+
+## Lançamentos Casal
+
+- **Ciclo**: de hoje até a véspera da próxima entrada de dinheiro que marca o ciclo (normalmente o salário). É a janela em que se decide quanto dá para investir.
+- **Marco do ciclo**: a conta fixa de entrada que fecha o ciclo. Sem escolha, vale qualquer entrada fixa.
+- **Reserva mínima**: quanto deixar na conta, no mínimo, até a próxima entrada. Padrão R$ 0.
+- **Menor saldo do ciclo**: o saldo projetado mais baixo de um dia dentro do ciclo.
+- **Folga**: menor saldo do ciclo − reserva mínima. Positiva = dá para investir até esse valor (arredondado para baixo); zero ou negativa = "sem folga neste ciclo".
+- **Aporte**: dinheiro tirado da conta e guardado num investimento (caixinha, CDB…). Na projeção, é uma saída da conta.
+- **Diário**: orçamento por dia dos gastos do dia a dia (soma das médias mensais das categorias do diário ÷ dias do mês).
+- **Faixas do saldo**: as cores da planilha do Pedro: muito negativo (< −R$ 500), negativo, atenção (até R$ 1.000), bom (até R$ 2.000) e ótimo.

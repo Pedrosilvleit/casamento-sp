@@ -37,7 +37,13 @@ export default async function PaginaSimulacao() {
           </p>
         </div>
       </header>
-      <Simulador dados={calculo} diarioAtual={diarioAtual} />
+      <Simulador
+        dados={calculo}
+        diarioAtual={diarioAtual}
+        reserva={dados.ajustesCiclo.reservaMinima}
+        marcoId={dados.ajustesCiclo.marcoId}
+        opcoesMarco={dados.fixos.filter((f) => f.tipo === "entrada").map((f) => ({ id: f.id, descricao: f.descricao, dia: f.dia }))}
+      />
     </>
   );
 }

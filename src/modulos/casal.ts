@@ -1,6 +1,8 @@
 import { lerValor, normalizarTexto, valorParaPlanilha } from "@/lib/formato";
 import type { AcessoPlanilha, DefinicaoAba, Registro } from "@/lib/planilha/tipos";
+import { analisarCiclo, type ResultadoCiclo } from "./casal-ciclo";
 import {
+  calcularDias,
   somarDias,
   somarMeses,
   type CategoriaCalculo,
@@ -399,6 +401,43 @@ export async function salvarConfigCasal(planilha: AcessoPlanilha, c: ConfigCasal
   await gravar("data_inicial", c.dataInicial);
 }
 
+// ---------- ciclo de investimento (reserva mínima e marco) ----------
+
+export interface AjustesCiclo {
+  /** Quanto deixar na conta, no mínimo, até a próxima entrada (padrão 0). */
+  reservaMinima: number;
+  /** Conta fixa de entrada que marca o ciclo (ex.: salário). Vazio = qualquer entrada fixa. */
+  marcoId: string;
+}
+
+export async function lerAjustesCiclo(planilha: AcessoPlanilha): Promise<AjustesCiclo> {
+  const linhas = await planilha.listar(ABA_CONFIG_CASAL);
+  const valor = (chave: string) => linhas.find((l) => l.chave === chave)?.valor ?? "";
+  let reserva = 0;
+  try {
+    reserva = Math.max(0, numero(valor("reserva_minima")));
+  } catch {
+    reserva = 0; // valor estranho digitado na planilha: começa do zero
+  }
+  return { reservaMinima: reserva, marcoId: valor("marco_ciclo") };
+}
+
+export async function salvarAjustesCiclo(planilha: AcessoPlanilha, a: AjustesCiclo): Promise<void> {
+  if (!Number.isFinite(a.reservaMinima) || a.reservaMinima < 0) throw new Error("Informe uma reserva de zero para cima.");
+  if (a.marcoId) {
+    const fixo = (await listarContasFixas(planilha)).find((f) => f.id === a.marcoId);
+    if (!fixo || fixo.tipo !== "entrada") throw new Error("Escolha uma conta fixa de entrada.");
+  }
+  const linhas = await planilha.listar(ABA_CONFIG_CASAL);
+  const gravar = async (chave: string, valor: string) => {
+    const existente = linhas.find((l) => l.chave === chave);
+    if (existente) await planilha.atualizar(ABA_CONFIG_CASAL, existente.id, { valor });
+    else await planilha.adicionar(ABA_CONFIG_CASAL, { chave, valor });
+  };
+  await gravar("reserva_minima", valorParaPlanilha(Math.round(a.reservaMinima * 100) / 100));
+  await gravar("marco_ciclo", a.marcoId);
+}
+
 // ---------- tudo junto, para o cálculo ----------
 
 export interface DadosCasal {
@@ -408,18 +447,20 @@ export interface DadosCasal {
   fixos: ContaFixa[];
   investimentos: Investimento[];
   movimentos: MovimentoInvestimento[];
+  ajustesCiclo: AjustesCiclo;
 }
 
 export async function carregarCasal(planilha: AcessoPlanilha): Promise<DadosCasal> {
-  const [config, categorias, lancamentos, fixos, investimentos, movimentos] = await Promise.all([
+  const [config, categorias, lancamentos, fixos, investimentos, movimentos, ajustesCiclo] = await Promise.all([
     lerConfigCasal(planilha),
     listarCategorias(planilha),
     listarLancamentosCasal(planilha),
     listarContasFixas(planilha),
     listarInvestimentos(planilha),
     listarMovimentos(planilha),
+    lerAjustesCiclo(planilha),
   ]);
-  return { config, categorias, lancamentos, fixos, investimentos, movimentos };
+  return { config, categorias, lancamentos, fixos, investimentos, movimentos, ajustesCiclo };
 }
 
 /** Dados prontos para o cálculo, de `dataInicial` até `meses` meses depois do mês de hoje. */
@@ -436,4 +477,19 @@ export function paraCalculo(dados: DadosCasal, hoje: string, mesesAFrente = 12):
     hoje,
     ate,
   };
+}
+
+/** O ciclo de investimento de hoje, com a reserva e o marco salvos (sem nenhum plano simulado). */
+export function cicloDeHoje(dados: DadosCasal, hoje: string): ResultadoCiclo {
+  const calculo = paraCalculo(dados, hoje, 13);
+  const dias = dados.config.dataInicial ? calcularDias(calculo).dias : [];
+  return analisarCiclo({
+    dias,
+    fixos: dados.fixos,
+    lancamentos: dados.lancamentos,
+    movimentos: dados.movimentos,
+    hoje,
+    reserva: dados.ajustesCiclo.reservaMinima,
+    marcoId: dados.ajustesCiclo.marcoId,
+  });
 }

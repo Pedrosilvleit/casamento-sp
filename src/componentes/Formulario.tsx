@@ -58,15 +58,17 @@ export function Formulario({
       <button type="submit" disabled={salvando}>
         {salvando ? "Salvando…" : rotuloBotao}
       </button>
-      {pergunta && <Confirmacao mensagem={pergunta} aoResponder={responder} />}
+      {pergunta && <Confirmacao titulo={estado?.tituloConfirmar ?? "Vagas extras"} mensagem={pergunta} aoResponder={responder} />}
     </form>
   );
 }
 
 function Confirmacao({
+  titulo,
   mensagem,
   aoResponder,
 }: {
+  titulo: string;
   mensagem: string;
   aoResponder: (sim: boolean) => void;
 }) {
@@ -90,7 +92,7 @@ function Confirmacao({
         <span className="janela-icone" aria-hidden="true">
           <Icone nome="alerta" tamanho={26} />
         </span>
-        <h2 id="janela-titulo">Vagas extras</h2>
+        <h2 id="janela-titulo">{titulo}</h2>
         <p id="janela-texto">{mensagem}</p>
         <div className="janela-acoes">
           <button type="button" className="secundario" ref={botaoNao} onClick={() => aoResponder(false)}>

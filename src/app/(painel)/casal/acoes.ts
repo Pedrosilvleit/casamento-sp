@@ -4,12 +4,15 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { tentar, texto, type EstadoAcao } from "@/lib/acao";
 import { avisar } from "@/lib/avisos";
-import { formatarReais, lerValor } from "@/lib/formato";
+import { formatarData, formatarReais, hojeIso, lerValor } from "@/lib/formato";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
+import { avaliarAporte } from "@/modulos/casal-ciclo";
 import {
   adicionarLancamentoCasal,
   adicionarMovimento,
+  carregarCasal,
+  cicloDeHoje,
   confirmarContaFixa,
   criarCategoriasSugeridas,
   editarLancamentoCasal,
@@ -22,6 +25,7 @@ import {
   listarContasFixas,
   listarInvestimentos,
   listarLancamentosCasal,
+  salvarAjustesCiclo,
   salvarCategoria,
   salvarConfigCasal,
   salvarContaFixa,
@@ -207,6 +211,26 @@ export async function adicionarMovimentoAcao(_e: EstadoAcao | null, dados: FormD
   const tipoMov = texto(dados, "tipo_movimento");
   const t = tipoMov === "resgate" ? "resgate" : tipoMov === "saldo" ? "saldo" : "aporte";
   const salvo: { nome?: string; v?: number } = {};
+
+  // Aporte que deixa a conta negativa antes da próxima entrada: pergunta antes de gravar.
+  if (t === "aporte" && texto(dados, "confirmar_extra") !== "sim") {
+    let v = 0;
+    try {
+      v = valor(dados, "valor");
+    } catch {
+      v = 0; // valor inválido: o erro aparece logo abaixo, ao tentar gravar
+    }
+    const hoje = hojeIso();
+    const data = texto(dados, "data") || hoje;
+    const a = avaliarAporte(cicloDeHoje(await carregarCasal(obterPlanilha()), hoje), v, data < hoje ? hoje : data);
+    if (a.noCiclo && a.primeiroNegativo && a.menorDepois && a.menorDepois.saldo < 0) {
+      return {
+        tituloConfirmar: "O saldo vai ficar negativo",
+        confirmar: `Guardando ${formatarReais(v)}, a conta fica negativa a partir de ${formatarData(a.primeiroNegativo)} e chega a ${formatarReais(a.menorDepois.saldo)} em ${formatarData(a.menorDepois.data)}, antes da próxima entrada. Guardar mesmo assim?`,
+      };
+    }
+  }
+
   const erro = await tentar(async () => {
     const investimentoId = texto(dados, "investimento_id");
     salvo.v = valor(dados, "valor");
@@ -232,4 +256,19 @@ export async function excluirMovimentoAcao(dados: FormData): Promise<void> {
   await excluirMovimento(obterPlanilha(), texto(dados, "id"));
   atualizar();
   redirect("/casal/investimentos");
+}
+
+// ---------- ciclo de investimento ----------
+
+export async function salvarAjustesCicloAcao(_e: EstadoAcao | null, dados: FormData): Promise<EstadoAcao | null> {
+  const email = await exigirUsuario();
+  const reserva = { v: 0 };
+  const erro = await tentar(async () => {
+    reserva.v = valor(dados, "reserva_minima");
+    await salvarAjustesCiclo(obterPlanilha(), { reservaMinima: reserva.v, marcoId: texto(dados, "marco_ciclo") });
+  });
+  if (erro) return erro;
+  avisar(email, `ajustou a reserva mínima da conta para ${formatarReais(reserva.v)}`, "/casal/investimentos");
+  atualizar();
+  return null;
 }

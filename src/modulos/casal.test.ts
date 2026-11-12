@@ -8,11 +8,13 @@ import {
   confirmarContaFixa,
   criarCategoriasSugeridas,
   excluirCategoria,
+  lerAjustesCiclo,
   lerConfigCasal,
   listarCategorias,
   mediaRealPorCategoria,
   paraCalculo,
   salvarCategoria,
+  salvarAjustesCiclo,
   salvarConfigCasal,
   salvarContaFixa,
   salvarInvestimento,
@@ -92,6 +94,20 @@ describe("saldo inicial e investimentos", () => {
     await salvarConfigCasal(planilha, { saldoInicial: -200, dataInicial: "2026-11-02" });
     expect(await lerConfigCasal(planilha)).toEqual({ saldoInicial: -200, dataInicial: "2026-11-02" });
     expect((await planilha.lerAbaBruta("Config Casal"))!.length).toBe(3);
+  });
+
+  it("reserva mínima e marco do ciclo: padrão zero, guarda sem mexer no saldo inicial", async () => {
+    const { planilha, id } = await comCategorias();
+    expect(await lerAjustesCiclo(planilha)).toEqual({ reservaMinima: 0, marcoId: "" });
+    await salvarConfigCasal(planilha, { saldoInicial: 1000, dataInicial: "2026-11-01" });
+    const salario = await salvarContaFixa(planilha, { descricao: "Salário", tipo: "entrada", valor: 2300, dia: 5, categoriaId: id("Salário"), inicio: "2026-11", fim: "" });
+    const aluguel = await salvarContaFixa(planilha, { descricao: "Aluguel", tipo: "saida", valor: 900, dia: 10, categoriaId: id("Contas da casa"), inicio: "2026-11", fim: "" });
+    await salvarAjustesCiclo(planilha, { reservaMinima: 500.5, marcoId: salario.id });
+    await salvarAjustesCiclo(planilha, { reservaMinima: 800, marcoId: salario.id });
+    expect(await lerAjustesCiclo(planilha)).toEqual({ reservaMinima: 800, marcoId: salario.id });
+    expect(await lerConfigCasal(planilha)).toEqual({ saldoInicial: 1000, dataInicial: "2026-11-01" });
+    await expect(salvarAjustesCiclo(planilha, { reservaMinima: -1, marcoId: "" })).rejects.toThrow("zero para cima");
+    await expect(salvarAjustesCiclo(planilha, { reservaMinima: 0, marcoId: aluguel.id })).rejects.toThrow("entrada");
   });
 
   it("aporte só em investimento existente e a taxa é ao mês", async () => {

@@ -239,7 +239,8 @@ export function calcularDias(d: DadosCalculo): ResultadoCalculo {
   }
 
   for (const p of d.previstos ?? []) {
-    if (p.data <= d.hoje || p.data < d.dataInicial) continue;
+    // Plano de hoje em diante (um item para hoje também conta: ex.: "guardar hoje").
+    if (p.data < d.hoje || p.data < d.dataInicial) continue;
     const x = doDia(p.data);
     const v = centavos(p.valor);
     if (p.tipo === "entrada") x.entradas += v;
@@ -453,6 +454,8 @@ export interface ResultadoSimulacao {
   diferencaFinal: number;
   /** Viabilidade pela cor do ponto mais baixo. */
   faixa: Faixa;
+  /** Saldo dia a dia com o plano (para o ciclo de investimento da simulação). */
+  diasComPlano: Dia[];
 }
 
 /**
@@ -485,6 +488,7 @@ export function simular(
     primeiroNegativo: com.dias.find((x) => x.data >= dados.hoje && x.saldo < 0)?.data ?? null,
     diferencaFinal: reais(centavos(ultimo(mesesCom)) - centavos(ultimo(mesesBase))),
     faixa: faixaDoSaldo(menorCom.valor),
+    diasComPlano: com.dias,
   };
 }
 

@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { Formulario } from "@/componentes/Formulario";
+import { lerValor } from "@/lib/formato";
+import type { ResultadoCiclo } from "@/modulos/casal-ciclo";
+import { AvisoAporte } from "./CartaoCiclo";
 import type { Categoria, ContaFixa, Investimento, LancamentoCasal } from "@/modulos/casal";
 import {
   adicionarMovimentoAcao,
@@ -216,13 +219,31 @@ export function FormularioInvestimento({ investimento }: { investimento?: Invest
   );
 }
 
-export function FormularioMovimento({ investimentoId, hoje }: { investimentoId: string; hoje: string }) {
+export function FormularioMovimento({
+  investimentoId,
+  hoje,
+  ciclo,
+}: {
+  investimentoId: string;
+  hoje: string;
+  /** Ciclo de hoje: mostra, enquanto digita, se o aporte deixa a conta abaixo da reserva ou negativa. */
+  ciclo?: ResultadoCiclo;
+}) {
+  const [tipo, setTipo] = useState("aporte");
+  const [valor, setValor] = useState("");
+  const [data, setData] = useState(hoje);
+  let numero = 0;
+  try {
+    numero = valor.trim() ? lerValor(valor) : 0;
+  } catch {
+    numero = 0;
+  }
   return (
     <Formulario acao={adicionarMovimentoAcao} rotuloBotao="Registrar" className="formulario formulario-compacto">
       <input type="hidden" name="investimento_id" value={investimentoId} />
       <label>
         O que foi
-        <select name="tipo_movimento" defaultValue="aporte">
+        <select name="tipo_movimento" value={tipo} onChange={(e) => setTipo(e.target.value)}>
           <option value="aporte">Guardei (aporte) — sai do saldo</option>
           <option value="resgate">Resgatei — volta para o saldo</option>
           <option value="saldo">Atualizar saldo atual (rendimento)</option>
@@ -231,13 +252,14 @@ export function FormularioMovimento({ investimentoId, hoje }: { investimentoId: 
       <div className="campos-lado">
         <label>
           Valor (R$)
-          <input name="valor" inputMode="decimal" required />
+          <input name="valor" inputMode="decimal" required value={valor} onChange={(e) => setValor(e.target.value)} />
         </label>
         <label>
           Data
-          <input name="data" type="date" required defaultValue={hoje} />
+          <input name="data" type="date" required value={data} onChange={(e) => setData(e.target.value)} />
         </label>
       </div>
+      {ciclo && tipo === "aporte" && <AvisoAporte ciclo={ciclo} valor={numero} data={data} />}
       <input type="hidden" name="observacao" value="" />
     </Formulario>
   );

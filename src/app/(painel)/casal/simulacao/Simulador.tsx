@@ -12,6 +12,8 @@ import {
   type ItemPlano,
   type TipoMovimento,
 } from "@/modulos/casal-calculo";
+import { analisarCiclo } from "@/modulos/casal-ciclo";
+import { CartaoCiclo, type OpcaoMarco } from "../CartaoCiclo";
 import { mesCurto, nomeDoMes, Saldo } from "../componentes";
 
 const HORIZONTES = [6, 12, 24];
@@ -38,14 +40,27 @@ function descreverItem(i: ItemPlano): string {
 }
 
 /** Simulação: parte do estado atual e mostra, mês a mês, o saldo sem e com o plano. */
-export function Simulador({ dados, diarioAtual }: { dados: DadosCalculo; diarioAtual: number }) {
+export function Simulador({
+  dados,
+  diarioAtual,
+  reserva,
+  marcoId,
+  opcoesMarco,
+}: {
+  dados: DadosCalculo;
+  diarioAtual: number;
+  /** Reserva mínima e marco salvos: o ciclo da simulação usa os mesmos da tela de Investimentos. */
+  reserva: number;
+  marcoId: string;
+  opcoesMarco: OpcaoMarco[];
+}) {
   const [horizonte, setHorizonte] = useState(12);
   const [plano, setPlano] = useState<ItemPlano[]>([]);
   const [diarioTexto, setDiarioTexto] = useState("");
 
   // Rascunho do item que está sendo montado.
   const [descricao, setDescricao] = useState("");
-  const [tipo, setTipo] = useState<TipoMovimento>("saida");
+  const [tipo, setTipo] = useState<TipoMovimento | "guardar">("saida");
   const [forma, setForma] = useState<FormaPlano>("unico");
   const [valorTexto, setValorTexto] = useState("");
   const [inicio, setInicio] = useState(dados.hoje > dados.dataInicial ? dados.hoje : dados.dataInicial);
@@ -62,6 +77,21 @@ export function Simulador({ dados, diarioAtual }: { dados: DadosCalculo; diarioA
     return simular({ ...dados, ate: ate < dados.ate ? ate : dados.ate }, plano, { diarioPorDia });
   }, [dados, plano, diarioPorDia, fimDoHorizonte]);
 
+  // Mesmo cálculo da tela de Investimentos, mas sobre o saldo com o plano (recalcula a cada mudança).
+  const ciclo = useMemo(
+    () =>
+      analisarCiclo({
+        dias: resultado.diasComPlano,
+        fixos: dados.fixos,
+        lancamentos: dados.lancamentos,
+        movimentos: dados.movimentos,
+        hoje: dados.hoje,
+        reserva,
+        marcoId,
+      }),
+    [resultado, dados, reserva, marcoId],
+  );
+
   const temMudanca = plano.length > 0 || diarioPorDia !== undefined;
   const valorRascunho = lerNumero(valorTexto);
 
@@ -70,8 +100,8 @@ export function Simulador({ dados, diarioAtual }: { dados: DadosCalculo; diarioA
     setPlano((p) => [
       ...p,
       {
-        descricao: descricao.trim() || (tipo === "saida" ? "Gasto planejado" : "Entrada extra"),
-        tipo,
+        descricao: descricao.trim() || (tipo === "guardar" ? "Guardar na caixinha" : tipo === "saida" ? "Gasto planejado" : "Entrada extra"),
+        tipo: tipo === "guardar" ? "saida" : tipo,
         valor: valorRascunho,
         inicio,
         forma,
@@ -105,6 +135,10 @@ export function Simulador({ dados, diarioAtual }: { dados: DadosCalculo; diarioA
           <label>
             <input type="radio" checked={tipo === "entrada"} onChange={() => setTipo("entrada")} />
             <span><strong>Entrada</strong><small>bônus, 13º, renda extra</small></span>
+          </label>
+          <label>
+            <input type="radio" checked={tipo === "guardar"} onChange={() => setTipo("guardar")} />
+            <span><strong>Guardar</strong><small>caixinha, CDB (sai da conta)</small></span>
           </label>
         </fieldset>
         <label>
@@ -197,6 +231,8 @@ export function Simulador({ dados, diarioAtual }: { dados: DadosCalculo; diarioA
           </p>
         )}
       </section>
+
+      <CartaoCiclo ciclo={ciclo} opcoesMarco={opcoesMarco} marcoId={marcoId} simulado={temMudanca} />
 
       <section className="cartao simulador-meses">
         <div className="titulo-grupo-linha">

@@ -4399,3 +4399,139 @@ a.saldo-chip-link:focus-visible {
 .dica-linha strong {
   white-space: nowrap;
 }
+
+/* ===== Ciclo de investimento (quanto dá para investir até a próxima entrada) ===== */
+.ciclo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.ciclo.faixa-fundo-otimo,
+.ciclo[class*="faixa-fundo-"] {
+  background: color-mix(in srgb, var(--fx-fundo) 55%, var(--superficie));
+  border-color: color-mix(in srgb, var(--fx-texto) 25%, transparent);
+}
+
+.ciclo h2 {
+  margin: 0.1rem 0 0.2rem;
+}
+
+.ciclo .rotulo {
+  color: var(--fx-texto, var(--texto-suave));
+}
+
+.ciclo-janela,
+.ciclo-nota {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.ciclo-recomendado {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.ciclo-recomendado span {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--texto-suave);
+}
+
+.ciclo-recomendado strong {
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--fx-texto, var(--texto));
+  font-variant-numeric: tabular-nums;
+}
+
+.ciclo-sem-folga {
+  margin: 0;
+  font-weight: 600;
+  color: var(--fx-texto, var(--texto));
+}
+
+.ciclo-numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.ciclo-numeros > div {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  min-width: 0;
+}
+
+.ciclo-numeros dt {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+}
+
+.ciclo-numeros dd {
+  margin: 0.15rem 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ciclo-numeros small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+}
+
+.ciclo-teste {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  max-width: 320px;
+}
+
+.alerta-aporte {
+  background: var(--fx-negativo-fundo);
+  color: var(--fx-negativo-texto);
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin: 0;
+}
+
+.alerta-aporte svg {
+  flex: 0 0 auto;
+  margin-top: 0.15rem;
+}
+
+.aviso-aporte {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--raio-pequeno);
+  font-size: 0.88rem;
+  background: var(--fx-atencao-fundo);
+  color: var(--fx-atencao-texto);
+}
+
+.aviso-aporte-ok {
+  background: var(--fx-otimo-fundo);
+  color: var(--fx-otimo-texto);
+}
+
+/* Simulação: Gasto / Entrada / Guardar lado a lado; o ciclo fica embaixo do resultado */
+.simulador .escolha-tipo {
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+}
+
+@media (min-width: 960px) {
+  .simulador-plano {
+    grid-row: span 2;
+  }
+
+  .simulador > .ciclo {
+    grid-column: 2;
+  }
+}
