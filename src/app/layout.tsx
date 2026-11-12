@@ -26,7 +26,15 @@ export const metadata: Metadata = {
   title: "Casamento S&P",
   description: "Painel de gestão do casamento da Sophia e do Pedro",
   appleWebApp: { capable: true, title: "Casamento S&P", statusBarStyle: "default" },
-  icons: { icon: enderecoIcone(192), apple: enderecoIcone(180) },
+  icons: {
+    // Ícone do navegador acompanha o sistema: claro no modo claro, escuro no modo escuro.
+    icon: [
+      { url: enderecoIcone(192), media: "(prefers-color-scheme: light)" },
+      { url: enderecoIcone(192, "noite"), media: "(prefers-color-scheme: dark)" },
+    ],
+    // Tela de início do iPhone: um ícone só (o iOS não troca o ícone de web apps pelo tema).
+    apple: enderecoIcone(180),
+  },
 };
 
 async function temaDoCookie() {

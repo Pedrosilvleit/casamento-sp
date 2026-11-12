@@ -4,4 +4,5 @@
  */
 const VERSAO_ICONE = "2";
 
-export const enderecoIcone = (tamanho: 180 | 192 | 512) => `/icone/${tamanho}?v=${VERSAO_ICONE}`;
+export const enderecoIcone = (tamanho: 180 | 192 | 512, tema: "dia" | "noite" = "dia") =>
+  `/icone/${tamanho}?v=${VERSAO_ICONE}${tema === "noite" ? "&tema=noite" : ""}`;
