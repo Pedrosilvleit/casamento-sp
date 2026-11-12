@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
+import { soltarPetalas } from "@/componentes/Celebracao";
 import { useFormStatus } from "react-dom";
 import { ROTULO_PRESENCA, type Presenca } from "@/modulos/convidados";
 import { alternarPresencaAcao } from "./acoes";
@@ -10,8 +11,14 @@ function Botao({ presenca }: { presenca: Presenca }) {
   // O "pop" só toca quando a presença muda (não ao abrir a lista).
   const inicial = useRef(presenca);
   const mudou = presenca !== inicial.current;
+  const botao = useRef<HTMLButtonElement>(null);
+  // Confirmou presença: pétalas saem do botão.
+  useEffect(() => {
+    if (mudou && presenca === "confirmado" && botao.current) soltarPetalas(botao.current);
+  }, [mudou, presenca]);
   return (
     <button
+      ref={botao}
       type="submit"
       key={mudou ? presenca : "inicial"}
       className={`presenca presenca-${presenca}${mudou ? " presenca-mudou" : ""}${pending ? " presenca-salvando" : ""}`}

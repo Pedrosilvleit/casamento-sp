@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { COOKIE_AVISO } from "@/lib/aviso-rapido";
 import { tentar, texto, type EstadoAcao } from "@/lib/acao";
 import { avisar } from "@/lib/avisos";
 import { formatarReais, lerValor } from "@/lib/formato";
@@ -112,6 +114,8 @@ export async function salvarPagamento(
     `/financeiro-casamento/${p.contratoId}`,
   );
   atualizarTelas();
+  // Recado para a tela do contrato mostrar o aviso que desce e some.
+  if (!id) (await cookies()).set(COOKIE_AVISO, "Pagamento registrado", { path: "/", maxAge: 30 });
   redirect(`/financeiro-casamento/${p.contratoId}`);
 }
 

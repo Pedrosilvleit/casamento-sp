@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { Icone } from "@/componentes/Icone";
+import { ListaFlip } from "@/componentes/ListaFlip";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
 import { listarBlocos } from "@/modulos/cortejo";
 import { moverParAcao } from "./acoes";
+import { Flap } from "../Flap";
 import { FormularioPar } from "./FormularioPar";
 
 export const metadata = { title: "Cortejo · Casamento S&P" };
@@ -18,7 +21,7 @@ function Seta({ id, direcao, desabilitada }: { id: string; direcao: "cima" | "ba
         disabled={desabilitada}
         aria-label={direcao === "cima" ? "Mover para cima" : "Mover para baixo"}
       >
-        {direcao === "cima" ? "↑" : "↓"}
+        <Icone nome={direcao === "cima" ? "setaCima" : "setaBaixo"} tamanho={17} />
       </button>
     </form>
   );
@@ -37,13 +40,13 @@ export default async function PaginaCortejo() {
       {blocos.map((bloco) => (
         <section key={bloco.nome}>
           <h2>{bloco.nome}</h2>
-          <ol className="lista">
+          <ListaFlip className="lista lista-cortejo">
             {bloco.pares.map((par, i) => {
               posicao += 1;
               return (
-                <li key={par.id} className="item">
-                  <span className="texto-suave" style={{ minWidth: "1.5rem" }}>
-                    {posicao}
+                <li key={par.id} className="item" data-flip={par.id}>
+                  <span className="cortejo-posicao">
+                    <Flap valor={String(posicao)} />
                   </span>
                   <div className="item-principal">
                     <Link href={`/cortejo/${par.id}`}>
@@ -57,7 +60,7 @@ export default async function PaginaCortejo() {
                 </li>
               );
             })}
-          </ol>
+          </ListaFlip>
         </section>
       ))}
 

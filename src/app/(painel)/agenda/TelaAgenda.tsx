@@ -171,6 +171,13 @@ function Calendario({
     return lista;
   }, [mes]);
 
+  // Trocou de mês: a grade desliza na direção da seta tocada.
+  const mesAnterior = useRef(mes);
+  const direcao = mes > mesAnterior.current ? "proximo" : mes < mesAnterior.current ? "anterior" : "";
+  useEffect(() => {
+    mesAnterior.current = mes;
+  }, [mes]);
+
   return (
     <>
       <div className="agenda-mes-topo">
@@ -182,7 +189,7 @@ function Calendario({
           <Icone nome="seta" tamanho={18} />
         </Link>
       </div>
-      <div className="agenda-grade" role="grid" aria-label={`Calendário de ${nomeDoMes(mes)}`}>
+      <div key={mes} className={`agenda-grade${direcao ? ` grade-${direcao}` : ""}`} role="grid" aria-label={`Calendário de ${nomeDoMes(mes)}`}>
         {DIAS_SEMANA.map((d, i) => (
           <span key={i} className="agenda-semana" aria-hidden="true">
             {d}

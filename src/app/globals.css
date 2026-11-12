@@ -230,7 +230,6 @@ button,
   border: 1px solid transparent;
   background: var(--grad-botao);
   color: var(--primaria-txt);
-  box-shadow: var(--sombra-primaria);
   border-radius: 999px;
   padding: 0.6rem 1.2rem;
   min-height: 44px;
@@ -240,6 +239,13 @@ button,
   justify-content: center;
   gap: 0.4rem;
   transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+/* A sombra magenta só no botão principal (botões com classe própria trocam o fundo) */
+button:not([class]),
+button.entrar-google,
+.botao:not(.secundario) {
+  box-shadow: var(--sombra-primaria);
 }
 
 button:hover,
@@ -1381,32 +1387,34 @@ textarea:focus {
 .bloco {
   display: grid;
   gap: 0.1rem;
-  padding: 0.95rem 1.1rem;
-  border-radius: var(--raio);
-  border: 1px solid var(--borda);
-  background: var(--superficie);
-  box-shadow: var(--sombra);
-  border-left: 4px solid var(--salvia);
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--raio-tile);
+  border: 0;
+  background: var(--verde-fundo);
+  border-left: 4px solid var(--verde);
+  --cor-bloco: var(--verde);
 }
 
 .bloco-crianca {
-  border-left-color: var(--rose);
+  background: var(--pink-suave);
+  border-left-color: var(--pink);
+  --cor-bloco: var(--primaria-texto);
 }
 
 .bloco strong {
-  font-family: var(--fonte-titulo-pilha);
-  font-size: 2.2rem;
-  font-weight: 600;
-  line-height: 1.05;
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--cor-bloco);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 .bloco-rotulo {
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: 0.66rem;
+  font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--texto-suave);
+  color: var(--cor-bloco);
 }
 
 .bloco-nota {
@@ -3532,40 +3540,16 @@ button.botao-pequeno {
 
 /* ---------- Painel do Início (widgets e gráficos) ---------- */
 
-/* Séries dos gráficos: paleta validada para daltonismo (azul, laranja, água), claro e escuro. */
+/* Séries dos gráficos: azul, laranja e verde da paleta (distintos também para daltonismo); a moldura usa os neutros. */
 :root {
-  --serie-1: #2a78d6;
-  --serie-2: #eb6834;
-  --serie-3: #1baf7a;
-  --serie-neutra: #ddd6cc;
-  --grafico-grade: #ece6dd;
-  --grafico-eixo: #cfc6ba;
-  --grafico-texto: #8a827a;
+  --serie-1: var(--azul);
+  --serie-2: var(--laranja);
+  --serie-3: var(--verde);
+  --serie-neutra: var(--borda2);
+  --grafico-grade: var(--borda);
+  --grafico-eixo: var(--borda2);
+  --grafico-texto: var(--suave);
 }
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-tema="dia"]) {
-    --serie-1: #3987e5;
-    --serie-2: #d95926;
-    --serie-3: #199e70;
-    --serie-neutra: #48433e;
-    --grafico-grade: #2e2b28;
-    --grafico-eixo: #46413c;
-    --grafico-texto: #8f877f;
-  }
-
-}
-
-:root[data-tema="noite"] {
-  --serie-1: #3987e5;
-  --serie-2: #d95926;
-  --serie-3: #199e70;
-  --serie-neutra: #48433e;
-  --grafico-grade: #2e2b28;
-  --grafico-eixo: #46413c;
-  --grafico-texto: #8f877f;
-}
-
 
 .serie-1 { --cor-serie: var(--serie-1); }
 .serie-2 { --cor-serie: var(--serie-2); }
@@ -4323,7 +4307,7 @@ button:active:not(:disabled),
   }
 
   .widget:hover {
-    box-shadow: 0 2px 4px rgb(60 45 30 / 0.05), 0 10px 28px rgb(60 45 30 / 0.08);
+    box-shadow: var(--sombra-alta);
   }
 }
 
@@ -4925,7 +4909,7 @@ a.saldo-chip-link:focus-visible {
   background: var(--texto-suave);
 }
 
-.ponto-pedro { background: var(--salvia); }
+.ponto-pedro { background: var(--azul); }
 .ponto-sophia { background: var(--rose); }
 .ponto-medicacao { background: var(--dourado); }
 
@@ -6668,3 +6652,233 @@ button.paleta-cor[aria-checked="true"] {
 .barra-zona-extra {
   animation: aparecer-suave 0.5s 1.1s both;
 }
+
+/* ---------- Agenda: hoje é o quadrado em degradê e pulsa duas vezes ao abrir ---------- */
+.agenda-celula.hoje {
+  background: var(--grad-ativo);
+  color: #fff;
+  box-shadow: 0 6px 14px rgb(210 0 127 / 0.35);
+  animation: pulso-hoje 0.7s 0.9s 2 ease-out;
+}
+
+.agenda-celula.hoje .agenda-numero {
+  background: transparent;
+  color: #fff;
+  font-weight: 700;
+}
+
+.agenda-celula.hoje .ponto {
+  outline: 1.5px solid rgb(255 255 255 / 0.8);
+}
+
+.agenda-celula.ocupado {
+  background: var(--surf2);
+  border-color: var(--borda);
+}
+
+.agenda-celula.escolhido:not(.hoje) {
+  border-color: var(--ouro);
+  background: var(--ouro-suave);
+}
+
+.agenda-celula {
+  border-radius: 12px;
+  font-weight: 700;
+  animation: escala-entra 0.35s var(--curva-saida) both;
+}
+
+@keyframes escala-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes pulso-hoje {
+  0% {
+    box-shadow: 0 0 0 0 rgb(210 0 127 / 0.55);
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgb(210 0 127 / 0);
+    transform: scale(1);
+  }
+}
+
+.semana-dia.hoje {
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--primaria), var(--pink));
+  color: #fff;
+}
+
+.semana-dia.hoje .semana-nome,
+.semana-dia.hoje .semana-numero {
+  color: #fff;
+}
+
+/* ---------- Celebrações: pétalas e aviso rápido ---------- */
+.petala {
+  position: fixed;
+  z-index: 60;
+  width: 9px;
+  height: 12px;
+  margin: -6px 0 0 -4px;
+  border-radius: 70% 30% 70% 30%;
+  pointer-events: none;
+}
+
+@keyframes pop-forte {
+  0% { transform: scale(0.9); }
+  45% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+.presenca-confirmado.presenca-mudou {
+  animation: pop-forte 0.6s var(--curva-mola);
+}
+
+.aviso-rapido {
+  position: fixed;
+  z-index: 60;
+  left: 16px;
+  right: 16px;
+  top: calc(12px + env(safe-area-inset-top));
+  max-width: 420px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surf);
+  border: 1px solid var(--borda);
+  box-shadow: var(--sombra-alta);
+  font-weight: 800;
+  font-size: 0.85rem;
+  animation: aviso-desce 2.4s var(--curva-saida) both;
+}
+
+.aviso-rapido span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--verde);
+  color: #fff;
+}
+
+@keyframes aviso-desce {
+  0% { transform: translateY(-90px); opacity: 0; }
+  12%, 88% { transform: none; opacity: 1; }
+  100% { transform: translateY(-90px); opacity: 0; }
+}
+
+/* ---------- Cortejo ---------- */
+.lista-cortejo .item {
+  position: relative;
+  padding: 0.7rem 0.9rem;
+}
+
+.cortejo-posicao {
+  width: 34px;
+  flex: none;
+  text-align: center;
+  font-family: var(--fonte-titulo-pilha);
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--ouro);
+  font-variant-numeric: lining-nums;
+}
+
+.cortejo-posicao .flap-caindo,
+.cortejo-posicao .flap-assentando {
+  background: var(--surf);
+}
+
+.lista-cortejo .seta {
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.lista-cortejo .seta:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* ---------- Agenda: troca de mês ---------- */
+@keyframes grade-vem-direita {
+  from { opacity: 0; transform: translateX(34px); }
+}
+
+@keyframes grade-vem-esquerda {
+  from { opacity: 0; transform: translateX(-34px); }
+}
+
+.grade-proximo {
+  animation: grade-vem-direita 0.32s var(--curva-saida) both;
+}
+
+.grade-anterior {
+  animation: grade-vem-esquerda 0.32s var(--curva-saida) both;
+}
+
+.grade-proximo .agenda-celula:not(.hoje),
+.grade-anterior .agenda-celula:not(.hoje) {
+  animation: none;
+}
+
+.agenda-mes-topo .botao-icone {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--borda2);
+  background: var(--surf);
+  color: var(--texto);
+}
+
+.agenda-mes-topo h2 {
+  font-size: 1.5rem;
+}
+
+/* Placa que vira, na cor de cada caixa sobre o degradê (para não aparecer um retângulo escuro no giro) */
+.contagem-hero .contagem-unidade:nth-child(1) { --flap-fundo: #83024f; }
+.contagem-hero .contagem-unidade:nth-child(2) { --flap-fundo: #910258; }
+.contagem-hero .contagem-unidade:nth-child(3) { --flap-fundo: #9a124a; }
+.contagem-hero .contagem-unidade:nth-child(4) { --flap-fundo: #a93323; }
+.contagem-hero .contagem-unidade:nth-child(5) { --flap-fundo: #b0530c; }
+.contagem-digito:nth-of-type(2) { --flap-fundo: #910258; }
+.contagem-digito:nth-of-type(3) { --flap-fundo: #9a124a; }
+.contagem-digito:nth-of-type(4) { --flap-fundo: #a93323; }
+.contagem-digito:nth-of-type(5) { --flap-fundo: #b0530c; }
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--primaria);
+}
+
+/* Convidados: as linhas entram da esquerda, em cascata (70 ms) */
+@keyframes vem-esquerda {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+
+.lista-convidados > .convidado {
+  animation: vem-esquerda 0.4s var(--curva-saida) both;
+}
+
+.lista-convidados > .convidado:nth-child(2) { animation-delay: 0.07s; }
+.lista-convidados > .convidado:nth-child(3) { animation-delay: 0.14s; }
+.lista-convidados > .convidado:nth-child(4) { animation-delay: 0.21s; }
+.lista-convidados > .convidado:nth-child(5) { animation-delay: 0.28s; }
+.lista-convidados > .convidado:nth-child(6) { animation-delay: 0.35s; }
+.lista-convidados > .convidado:nth-child(7) { animation-delay: 0.42s; }
+.lista-convidados > .convidado:nth-child(n + 8) { animation-delay: 0.49s; }

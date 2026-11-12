@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icone, type NomeIcone } from "./Icone";
 import { usePilulaDeslizante } from "./PilulaDeslizante";
 
@@ -71,6 +71,14 @@ export function Abas({ abas, rotulo }: { abas: { href: string; rotulo: string; e
   // A pílula já desliza ao tocar, sem esperar a página nova chegar.
   const [indo, setIndo] = useState<{ de: string; para: string } | null>(null);
   const destino = indo && indo.de === caminho ? indo.para : null;
+
+  // Abas que rolam de lado: a ativa fica sempre à vista.
+  useEffect(() => {
+    const nav = ref.current;
+    const ativa = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && ativa) nav.scrollTo({ left: ativa.offsetLeft - (nav.clientWidth - ativa.offsetWidth) / 2, behavior: "smooth" });
+  }, [caminho, ref]);
+
   return (
     <nav ref={ref} className="abas abas-rolagem" aria-label={rotulo}>
       <span className="pilula-deslizante" aria-hidden="true" />

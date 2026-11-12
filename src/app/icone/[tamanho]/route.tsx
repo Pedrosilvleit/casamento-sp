@@ -8,6 +8,7 @@ export async function GET(_requisicao: Request, contexto: { params: Promise<{ ta
   const tamanho = Number(texto);
   if (!TAMANHOS.has(tamanho)) return new Response("Tamanho inválido", { status: 404 });
 
+  // Quadrado com o degradê pôr do sol tropical e "S&P" em branco (sem margem: serve também como "maskable").
   return new ImageResponse(
     (
       <div
@@ -17,27 +18,15 @@ export async function GET(_requisicao: Request, contexto: { params: Promise<{ ta
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#5c705e",
-          color: "#f8f4ee",
-          fontSize: tamanho * 0.32,
+          background: "linear-gradient(135deg, #8F0054 0%, #D2007F 36%, #FF7A00 76%, #FFB703 100%)",
+          color: "#FFFFFF",
+          fontSize: tamanho * 0.34,
           fontWeight: 600,
           fontFamily: "Georgia, serif",
-          letterSpacing: tamanho * 0.005,
+          letterSpacing: -tamanho * 0.004,
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: "74%",
-            height: "74%",
-            borderRadius: "50%",
-            border: `${Math.max(2, tamanho * 0.012)}px solid #d8bd8a`,
-          }}
-        >
-          S&amp;P
-        </div>
+        S&amp;P
       </div>
     ),
     { width: tamanho, height: tamanho },

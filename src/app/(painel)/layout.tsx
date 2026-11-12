@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { signOut } from "@/auth";
+import { AvisoRapido } from "@/componentes/Celebracao";
 import { Icone } from "@/componentes/Icone";
 import { Monograma } from "@/componentes/Marca";
 import { Menu } from "@/componentes/Menu";
@@ -85,6 +86,7 @@ export default async function LayoutPainel({ children }: { children: React.React
 
       <main className="conteudo">{children}</main>
       <RegistrarServiceWorker />
+      <AvisoRapido />
 
       <Menu variante="inferior" />
     </div>
