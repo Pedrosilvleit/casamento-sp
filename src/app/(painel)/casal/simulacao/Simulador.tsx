@@ -67,7 +67,9 @@ export function Simulador({
   const [vezes, setVezes] = useState(10);
 
   const fimDoHorizonte = useMemo(() => {
-    const mes = somarMeses(dados.hoje.slice(0, 7), horizonte - 1);
+    // O mês atual entra como ponto de partida; o período termina "horizonte" meses depois dele
+    // (ex.: em nov/2026, 12 meses vão até nov/2027).
+    const mes = somarMeses(dados.hoje.slice(0, 7), horizonte);
     return `${somarMeses(mes, 1)}-01`;
   }, [dados.hoje, horizonte]);
 
@@ -224,7 +226,7 @@ export function Simulador({
         )}
         {temMudanca && (
           <p className="veredito-diferenca">
-            No fim de {nomeDoMes(r.comPlano.at(-1)?.mes ?? dados.hoje.slice(0, 7))}:{" "}
+            No fim de {nomeDoMes(r.comPlano.at(-1)?.mes ?? dados.hoje.slice(0, 7))} (último mês do período escolhido na tabela abaixo):{" "}
             <strong>{r.diferencaFinal >= 0 ? "+" : ""}{formatarReais(r.diferencaFinal)}</strong> em relação a não fazer o plano.
           </p>
         )}

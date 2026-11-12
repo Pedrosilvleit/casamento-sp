@@ -22,7 +22,7 @@ export default async function PaginaSimulacao() {
   }
 
   // 24 meses à frente: o simulador recorta conforme o período escolhido.
-  const calculo = paraCalculo(dados, hoje, 23);
+  const calculo = paraCalculo(dados, hoje, 24);
   const diarioAtual = calcularDias({ ...calculo, ate: hoje < calculo.dataInicial ? calculo.dataInicial : hoje }).diario.porDia;
 
   return (

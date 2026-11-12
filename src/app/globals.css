@@ -3231,7 +3231,18 @@ button.botao-pequeno {
 /* Simulação */
 .simulador {
   display: grid;
+  /* coluna única que não cresce além da tela: sem isso, o conteúdo mais largo
+     (tabela, data) alargava todos os cartões e a página rolava para o lado */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
+}
+
+.simulador > * {
+  min-width: 0;
+}
+
+.veredito p {
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 960px) {
