@@ -14,7 +14,11 @@ import {
   conflitos,
   descreverQuando,
   excluirDose,
+  excluirMarcador,
   lerAvisos,
+  listarMarcadores,
+  salvarMarcador,
+  type Marcador,
   marcarEventoComoAvisado,
   registrarDose,
   salvarMedicacao,
@@ -44,8 +48,10 @@ export async function salvarEventoAcao(_e: EstadoAcao | null, dados: FormData): 
         local: texto(dados, "local"),
         observacao: texto(dados, "observacao"),
         avisos: lerAvisos(texto(dados, "avisos")),
+        marcador: texto(dados, "marcador"),
       },
       autor,
+      await listarMarcadores(obterPlanilha()),
     );
     const agenda = obterAgenda();
 
@@ -98,6 +104,31 @@ export async function excluirEventoAcao(dados: FormData): Promise<void> {
   const titulo = texto(dados, "titulo");
   const data = texto(dados, "data");
   avisar(email, `desmarcou o evento: ${titulo}${data ? ` (${formatarData(data)})` : ""}`, LINK_AGENDA);
+  atualizar();
+}
+
+// ---------- marcadores de cor ----------
+
+/** Chamada direto do formulário do evento (cria o marcador sem sair dele). */
+export async function salvarMarcadorAcao(dados: {
+  id?: string;
+  nome: string;
+  cor: string;
+}): Promise<{ marcador?: Marcador; erro?: string }> {
+  await exigirUsuario();
+  try {
+    const marcador = await salvarMarcador(obterPlanilha(), dados);
+    atualizar();
+    return { marcador };
+  } catch (erro) {
+    return { erro: erro instanceof Error ? erro.message : "Não deu para salvar o marcador." };
+  }
+}
+
+export async function excluirMarcadorAcao(dados: FormData): Promise<void> {
+  await exigirUsuario();
+  const id = texto(dados, "id");
+  if (id) await excluirMarcador(obterPlanilha(), id);
   atualizar();
 }
 

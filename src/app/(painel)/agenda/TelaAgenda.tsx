@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Formulario } from "@/componentes/Formulario";
 import { Icone } from "@/componentes/Icone";
 import type { EventoAgenda } from "@/lib/agenda/tipos";
 import { formatarData } from "@/lib/formato";
 import { nomeDaPessoa } from "@/modulos/atividades";
 import {
+  CORES_MARCADOR,
   MAXIMO_AVISOS,
   PRESETS_AVISO,
   UNIDADES_AVISO,
   conflitos,
+  corDoMarcador,
   descreverAvisos,
   descreverQuando,
   diaCurto,
@@ -20,13 +22,33 @@ import {
   pessoaDoEmail,
   type Dose,
   type EstadoMedicacao,
+  type Marcador,
   type Medicacao,
 } from "@/modulos/agenda";
 import { somarDias, somarMeses } from "@/modulos/casal-calculo";
 import { nomeDoMes } from "../casal/componentes";
-import { excluirDoseAcao, excluirEventoAcao, registrarDoseAcao, salvarEventoAcao, salvarMedicacaoAcao } from "./acoes";
+import {
+  excluirDoseAcao,
+  excluirEventoAcao,
+  excluirMarcadorAcao,
+  registrarDoseAcao,
+  salvarEventoAcao,
+  salvarMarcadorAcao,
+  salvarMedicacaoAcao,
+} from "./acoes";
 
 const DIAS_SEMANA = ["D", "S", "T", "Q", "Q", "S", "S"];
+
+/** Cores fixas (não dá para escolher num marcador). */
+const COR_PESSOA = { pedro: "var(--salvia)", sophia: "var(--rose)", outro: "var(--texto-suave)" } as const;
+const COR_MEDICACAO = "var(--dourado)";
+
+/** Cor do evento: a do marcador escolhido; sem marcador, a de quem marcou. */
+function corDoEvento(e: EventoAgenda, marcadores: Marcador[]): string {
+  if (e.tipo === "medicacao") return COR_MEDICACAO;
+  const m = marcadores.find((x) => x.id === e.marcador);
+  return m ? corDoMarcador(m.cor)!.hex : COR_PESSOA[pessoaDoEmail(e.autor)];
+}
 
 type FormAberto = { tipo: "novo"; data: string } | { tipo: "editar"; evento: EventoAgenda } | null;
 
@@ -39,6 +61,7 @@ export function TelaAgenda({
   medicacao,
   estado,
   doses,
+  marcadores: marcadoresIniciais,
 }: {
   eventos: EventoAgenda[];
   hoje: string;
@@ -48,8 +71,14 @@ export function TelaAgenda({
   medicacao: Medicacao | null;
   estado: EstadoMedicacao | null;
   doses: Dose[];
+  marcadores: Marcador[];
 }) {
   const [dia, setDia] = useState(diaInicial);
+  // Marcador criado no formulário entra na lista na hora, sem esperar a página recarregar.
+  const [marcadores, setMarcadores] = useState(marcadoresIniciais);
+  useEffect(() => setMarcadores(marcadoresIniciais), [marcadoresIniciais]);
+  const aoCriarMarcador = (m: Marcador) =>
+    setMarcadores((lista) => [...lista.filter((x) => x.id !== m.id), m].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")));
   const [formulario, setFormulario] = useState<FormAberto>(null);
   const areaFormulario = useRef<HTMLDivElement>(null);
 
@@ -63,8 +92,8 @@ export function TelaAgenda({
   return (
     <div className="agenda">
       <section className="cartao agenda-mes">
-        <Calendario eventos={eventos} mes={mes} hoje={hoje} dia={dia} aoEscolher={setDia} />
-        <Legenda />
+        <Calendario eventos={eventos} marcadores={marcadores} mes={mes} hoje={hoje} dia={dia} aoEscolher={setDia} />
+        <Legenda marcadores={marcadores} />
       </section>
 
       <section className="cartao agenda-dia" aria-live="polite">
@@ -77,7 +106,7 @@ export function TelaAgenda({
         {doDia.length === 0 ? (
           <p className="texto-suave">Nada marcado em {formatarData(dia)}. Dia livre!</p>
         ) : (
-          <ListaEventos eventos={doDia} aoEditar={(e) => setFormulario({ tipo: "editar", evento: e })} />
+          <ListaEventos eventos={doDia} marcadores={marcadores} aoEditar={(e) => setFormulario({ tipo: "editar", evento: e })} />
         )}
       </section>
 
@@ -93,6 +122,8 @@ export function TelaAgenda({
             <FormularioEvento
               key={formulario.tipo === "novo" ? `novo-${formulario.data}` : formulario.evento.id}
               eventos={eventos}
+              marcadores={marcadores}
+              aoCriarMarcador={aoCriarMarcador}
               hoje={hoje}
               dataInicial={formulario.tipo === "novo" ? formulario.data : formulario.evento.data}
               evento={formulario.tipo === "editar" ? formulario.evento : undefined}
@@ -107,12 +138,14 @@ export function TelaAgenda({
 
       <CartaoMedicacao medicacao={medicacao} estado={estado} doses={doses} hoje={hoje} email={email} />
 
+      <CartaoMarcadores marcadores={marcadores} aoCriar={aoCriarMarcador} />
+
       <section className="cartao agenda-proximos">
         <h2 className="titulo-grupo">Próximos 60 dias</h2>
         {proximos.length === 0 ? (
           <p className="texto-suave">Nenhum compromisso marcado.</p>
         ) : (
-          <ListaEventos eventos={proximos} comData aoEditar={(e) => setFormulario({ tipo: "editar", evento: e })} />
+          <ListaEventos eventos={proximos} marcadores={marcadores} comData aoEditar={(e) => setFormulario({ tipo: "editar", evento: e })} />
         )}
       </section>
     </div>
@@ -123,12 +156,14 @@ export function TelaAgenda({
 
 function Calendario({
   eventos,
+  marcadores,
   mes,
   hoje,
   dia,
   aoEscolher,
 }: {
   eventos: EventoAgenda[];
+  marcadores: Marcador[];
   mes: string;
   hoje: string;
   dia: string;
@@ -163,7 +198,7 @@ function Calendario({
         ))}
         {dias.map((d) => {
           const doDia = eventosDoDia(eventos, d);
-          const quem = [...new Set(doDia.map((e) => (e.tipo === "medicacao" ? "medicacao" : pessoaDoEmail(e.autor))))];
+          const cores = [...new Set(doDia.map((e) => corDoEvento(e, marcadores)))];
           const classes = [
             "agenda-celula",
             d.slice(0, 7) !== mes && "fora-do-mes",
@@ -184,8 +219,8 @@ function Calendario({
             >
               <span className="agenda-numero">{Number(d.slice(8))}</span>
               <span className="agenda-pontos" aria-hidden="true">
-                {quem.slice(0, 3).map((p) => (
-                  <i key={p} className={`ponto ponto-${p}`} />
+                {cores.slice(0, 4).map((cor) => (
+                  <i key={cor} className="ponto" style={{ background: cor }} />
                 ))}
               </span>
             </button>
@@ -196,7 +231,7 @@ function Calendario({
   );
 }
 
-function Legenda() {
+function Legenda({ marcadores }: { marcadores: Marcador[] }) {
   return (
     <p className="agenda-legenda">
       <span>
@@ -208,13 +243,27 @@ function Legenda() {
       <span>
         <i className="ponto ponto-medicacao" /> Medicação
       </span>
+      {marcadores.map((m) => (
+        <span key={m.id}>
+          <i className="ponto" style={{ background: corDoMarcador(m.cor)!.hex }} /> {m.nome}
+        </span>
+      ))}
     </p>
   );
 }
 
 // ---------- lista ----------
 
-function Marcador({ evento }: { evento: EventoAgenda }) {
+function EtiquetaMarcador({ marcador }: { marcador: Marcador }) {
+  return (
+    <span className="etiqueta-marcador" style={{ "--cor-marcador": corDoMarcador(marcador.cor)!.hex } as React.CSSProperties}>
+      {marcador.nome}
+    </span>
+  );
+}
+
+/** Bolinha com a inicial de quem marcou (cores fixas de Pedro e Sophia). */
+function MarcadorAutor({ evento }: { evento: EventoAgenda }) {
   if (evento.tipo === "medicacao") {
     return (
       <span className="marcador marcador-medicacao" title="Medicação">
@@ -233,10 +282,12 @@ function Marcador({ evento }: { evento: EventoAgenda }) {
 
 function ListaEventos({
   eventos,
+  marcadores,
   comData = false,
   aoEditar,
 }: {
   eventos: EventoAgenda[];
+  marcadores: Marcador[];
   comData?: boolean;
   aoEditar: (e: EventoAgenda) => void;
 }) {
@@ -244,11 +295,15 @@ function ListaEventos({
     <ul className="agenda-lista">
       {eventos.map((e) => {
         const nome = e.autor ? nomeDaPessoa(e.autor) : "";
+        const marcador = marcadores.find((m) => m.id === e.marcador);
         return (
-          <li key={e.id} className={`agenda-evento agenda-evento-${e.tipo === "medicacao" ? "medicacao" : pessoaDoEmail(e.autor)}`}>
-            <Marcador evento={e} />
+          <li key={e.id} className="agenda-evento" style={{ borderLeftColor: corDoEvento(e, marcadores) }}>
+            <MarcadorAutor evento={e} />
             <span className="agenda-evento-texto">
-              <strong>{e.titulo}</strong>
+              <strong>
+                {e.titulo}
+                {marcador && <EtiquetaMarcador marcador={marcador} />}
+              </strong>
               <small>
                 {comData ? descreverQuando(e) : e.inicio ? `${e.inicio}${e.fim ? `–${e.fim}` : ""}` : e.dataFim > e.data ? descreverQuando(e) : "Dia inteiro"}
                 {e.local ? ` · ${e.local}` : ""}
@@ -308,11 +363,15 @@ function separarAviso(minutos: number): AvisoPersonalizado {
 
 function FormularioEvento({
   eventos,
+  marcadores,
+  aoCriarMarcador,
   hoje,
   dataInicial,
   evento,
 }: {
   eventos: EventoAgenda[];
+  marcadores: Marcador[];
+  aoCriarMarcador: (m: Marcador) => void;
   hoje: string;
   dataInicial: string;
   evento?: EventoAgenda;
@@ -325,6 +384,8 @@ function FormularioEvento({
   const [diaInteiro, setDiaInteiro] = useState(evento ? !evento.inicio : false);
   const [variosDias, setVariosDias] = useState(Boolean(evento && evento.dataFim > evento.data));
   const [preset, setPreset] = useState(presetInicial);
+  const [marcador, setMarcador] = useState(evento?.marcador ?? "");
+  const [criandoMarcador, setCriandoMarcador] = useState(false);
   const [personalizados, setPersonalizados] = useState<AvisoPersonalizado[]>(
     presetInicial === "personalizado" && avisosIniciais.length ? avisosIniciais.map(separarAviso) : [{ quantidade: "1", unidade: "dias" }],
   );
@@ -351,6 +412,7 @@ function FormularioEvento({
       {evento && <input type="hidden" name="id" value={evento.id} />}
       {evento && <input type="hidden" name="autor_original" value={evento.autor} />}
       <input type="hidden" name="avisos" value={avisos.join(",")} />
+      <input type="hidden" name="marcador" value={marcadores.some((m) => m.id === marcador) ? marcador : ""} />
       <label>
         O quê
         <input name="titulo" required defaultValue={evento?.titulo} placeholder="ex.: Jantar com os pais, Prova do vestido" />
@@ -416,6 +478,35 @@ function FormularioEvento({
           </span>
         </p>
       )}
+
+      <fieldset className="agenda-marcadores">
+        <legend>Marcador de cor</legend>
+        <div className="fichas" role="group" aria-label="Marcador de cor">
+          <button type="button" className="ficha" aria-pressed={!marcador} onClick={() => setMarcador("")}>
+            <i className="ponto" style={{ background: COR_PESSOA[pessoaDoEmail(evento?.autor ?? "")] }} /> Cor de quem marcou
+          </button>
+          {marcadores.map((m) => (
+            <button key={m.id} type="button" className="ficha" aria-pressed={marcador === m.id} onClick={() => setMarcador(m.id)}>
+              <i className="ponto" style={{ background: corDoMarcador(m.cor)!.hex }} /> {m.nome}
+            </button>
+          ))}
+          {!criandoMarcador && (
+            <button type="button" className="ficha" onClick={() => setCriandoMarcador(true)}>
+              <Icone nome="mais" tamanho={14} /> Novo marcador
+            </button>
+          )}
+        </div>
+        {criandoMarcador && (
+          <NovoMarcador
+            aoCancelar={() => setCriandoMarcador(false)}
+            aoCriar={(m) => {
+              aoCriarMarcador(m);
+              setMarcador(m.id);
+              setCriandoMarcador(false);
+            }}
+          />
+        )}
+      </fieldset>
 
       <label>
         Onde <span className="opcional">opcional</span>
@@ -630,5 +721,119 @@ function FormularioMedicacao({
           : "Se ela tomou hoje, use a data de daqui a 2 semanas (ou registre a dose de hoje em \"Tomei\" depois)."}
       </p>
     </Formulario>
+  );
+}
+
+// ---------- marcadores de cor ----------
+
+/** Nome + cor. As cores de Pedro, Sophia e da medicação não aparecem para escolher. */
+function NovoMarcador({ aoCriar, aoCancelar }: { aoCriar: (m: Marcador) => void; aoCancelar?: () => void }) {
+  const [nome, setNome] = useState("");
+  const [cor, setCor] = useState<string>(CORES_MARCADOR[0].id);
+  const [erro, setErro] = useState("");
+  const [salvando, iniciar] = useTransition();
+
+  const criar = () =>
+    iniciar(async () => {
+      const r = await salvarMarcadorAcao({ nome, cor });
+      if (r.erro || !r.marcador) {
+        setErro(r.erro ?? "Não deu para salvar o marcador.");
+        return;
+      }
+      setErro("");
+      setNome("");
+      aoCriar(r.marcador);
+    });
+
+  return (
+    <div className="novo-marcador">
+      <label>
+        Nome do marcador
+        <input
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
+          placeholder="ex.: Casamento, Saúde, Família"
+          maxLength={40}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              criar();
+            }
+          }}
+        />
+      </label>
+      <div className="paleta" role="radiogroup" aria-label="Cor do marcador">
+        {CORES_MARCADOR.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            role="radio"
+            aria-checked={cor === c.id}
+            aria-label={c.nome}
+            title={c.nome}
+            className="paleta-cor"
+            style={{ background: c.hex }}
+            onClick={() => setCor(c.id)}
+          />
+        ))}
+      </div>
+      <p className="texto-suave">Sálvia, rosé e dourado ficam reservados para Pedro, Sophia e a medicação.</p>
+      {erro && (
+        <p className="erro" role="alert">
+          {erro}
+        </p>
+      )}
+      <div className="novo-marcador-acoes">
+        {aoCancelar && (
+          <button type="button" className="secundario botao-pequeno" onClick={aoCancelar}>
+            Cancelar
+          </button>
+        )}
+        <button type="button" className="botao-pequeno" disabled={salvando || !nome.trim()} onClick={criar}>
+          {salvando ? "Salvando…" : "Criar marcador"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function CartaoMarcadores({ marcadores, aoCriar }: { marcadores: Marcador[]; aoCriar: (m: Marcador) => void }) {
+  return (
+    <section className="cartao agenda-marcadores-cartao">
+      <details className="editar-recolhido">
+        <summary>
+          Marcadores de cor {marcadores.length > 0 && <span className="texto-suave">({marcadores.length})</span>}
+        </summary>
+        <p className="texto-suave">
+          Para separar os tipos de compromisso (ex.: Casamento, Saúde, Família). Sem marcador, o evento fica com a cor de
+          quem marcou. A cor também aparece no Google Agenda.
+        </p>
+        {marcadores.length > 0 && (
+          <ul className="lista-marcadores">
+            {marcadores.map((m) => (
+              <li key={m.id}>
+                <span>
+                  <i className="ponto" style={{ background: corDoMarcador(m.cor)!.hex }} /> {m.nome}
+                </span>
+                <form
+                  action={excluirMarcadorAcao}
+                  onSubmit={(ev) => {
+                    if (!confirm(`Apagar o marcador "${m.nome}"? Os eventos com ele voltam para a cor de quem marcou.`)) {
+                      ev.preventDefault();
+                    }
+                  }}
+                >
+                  <input type="hidden" name="id" value={m.id} />
+                  <button type="submit" className="botao-icone" aria-label={`Apagar o marcador ${m.nome}`}>
+                    <Icone nome="lixeira" tamanho={15} />
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+        <NovoMarcador aoCriar={aoCriar} />
+      </details>
+    </section>
   );
 }

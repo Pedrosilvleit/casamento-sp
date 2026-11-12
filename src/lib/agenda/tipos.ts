@@ -28,6 +28,8 @@ export interface EventoAgenda {
   /** Minutos antes do evento para avisar. `null` = aviso padrão (evento marcado fora do app). */
   avisos: number[] | null;
   tipo: TipoEvento;
+  /** Id do marcador de cor escolhido (vazio = cor de quem marcou). */
+  marcador: string;
   /** O evento se repete (ex.: marcado no celular como "toda semana"). */
   repete: boolean;
 }
@@ -43,6 +45,10 @@ export interface NovoEvento {
   autor: string;
   avisos: number[];
   tipo?: TipoEvento;
+  /** Id do marcador de cor (vazio = cor de quem marcou). */
+  marcador?: string;
+  /** Cor do evento no Google Agenda ("1" a "11"); vazio = cor da agenda. */
+  corGoogle?: string;
   /** Repetir a cada N dias, sem fim (usado na medicação). */
   repetirACadaDias?: number;
 }

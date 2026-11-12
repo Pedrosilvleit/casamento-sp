@@ -28,6 +28,70 @@ export function pessoaDoEmail(email: string): Pessoa {
   return nome === "Pedro" ? "pedro" : nome === "Sophia" ? "sophia" : "outro";
 }
 
+// ---------- marcadores de cor ----------
+
+/**
+ * Cores que dá para escolher num marcador. São cores de evento do próprio Google Agenda
+ * (`google` = colorId), para a cor aparecer também no celular. Ficam de fora as que se
+ * confundem com as reservadas: sálvia (Pedro), rosé/flamingo (Sophia), dourado/banana
+ * (medicação) e o verde manjericão.
+ */
+export const CORES_MARCADOR = [
+  { id: "lavanda", nome: "Lavanda", hex: "#7986cb", google: "1" },
+  { id: "uva", nome: "Uva", hex: "#8e24aa", google: "3" },
+  { id: "tangerina", nome: "Tangerina", hex: "#f4511e", google: "6" },
+  { id: "pavao", nome: "Azul pavão", hex: "#039be5", google: "7" },
+  { id: "grafite", nome: "Grafite", hex: "#616161", google: "8" },
+  { id: "mirtilo", nome: "Mirtilo", hex: "#3f51b5", google: "9" },
+  { id: "tomate", nome: "Vermelho", hex: "#d50000", google: "11" },
+] as const;
+
+export type IdCor = (typeof CORES_MARCADOR)[number]["id"];
+
+export const ABA_MARCADORES: DefinicaoAba = {
+  nome: "Marcadores",
+  colunas: ["id", "nome", "cor"],
+};
+
+export interface Marcador {
+  id: string;
+  nome: string;
+  cor: IdCor;
+}
+
+export function corDoMarcador(cor: string) {
+  return CORES_MARCADOR.find((c) => c.id === cor);
+}
+
+export async function listarMarcadores(planilha: AcessoPlanilha): Promise<Marcador[]> {
+  return (await planilha.listar(ABA_MARCADORES))
+    .filter((r) => r.nome && corDoMarcador(r.cor))
+    .map((r) => ({ id: r.id, nome: r.nome, cor: r.cor as IdCor }))
+    .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+}
+
+export async function salvarMarcador(
+  planilha: AcessoPlanilha,
+  dados: { id?: string; nome: string; cor: string },
+): Promise<Marcador> {
+  const nome = dados.nome.trim().slice(0, 40);
+  if (!nome) throw new Error("Dê um nome ao marcador (ex.: Casamento, Saúde, Família).");
+  if (!corDoMarcador(dados.cor)) {
+    throw new Error("Escolha uma das cores. Sálvia, rosé e dourado ficam reservadas para Pedro, Sophia e a medicação.");
+  }
+  const existentes = await listarMarcadores(planilha);
+  const repetido = existentes.find((m) => m.id !== dados.id && m.nome.toLowerCase() === nome.toLowerCase());
+  if (repetido) throw new Error(`Já existe o marcador "${repetido.nome}".`);
+  const linha = { nome, cor: dados.cor };
+  const r = dados.id ? await planilha.atualizar(ABA_MARCADORES, dados.id, linha) : await planilha.adicionar(ABA_MARCADORES, linha);
+  return { id: r.id, nome: r.nome, cor: r.cor as IdCor };
+}
+
+/** Os eventos que usavam o marcador voltam para a cor de quem marcou. */
+export async function excluirMarcador(planilha: AcessoPlanilha, id: string): Promise<void> {
+  await planilha.excluir(ABA_MARCADORES, id);
+}
+
 // ---------- avisos ----------
 
 /** Evento marcado direto no celular (sem escolha de aviso): 1 dia e 1 hora antes. */
@@ -134,13 +198,15 @@ export interface DadosEvento {
   local: string;
   observacao: string;
   avisos: number[];
+  /** Id do marcador (vazio = cor de quem marcou). */
+  marcador?: string;
 }
 
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 const HORA = /^\d{2}:\d{2}$/;
 
 /** Confere o formulário e devolve o evento pronto para gravar. */
-export function validarEvento(d: DadosEvento, autor: string): NovoEvento {
+export function validarEvento(d: DadosEvento, autor: string, marcadores: Marcador[] = []): NovoEvento {
   const titulo = d.titulo.trim();
   if (!titulo) throw new Error("Dê um nome ao evento.");
   if (!DATA.test(d.data)) throw new Error("Escolha o dia do evento.");
@@ -168,7 +234,14 @@ export function validarEvento(d: DadosEvento, autor: string): NovoEvento {
     autor: autor.trim().toLowerCase(),
     avisos: normalizarAvisos(d.avisos),
     tipo: "evento",
+    ...marcadorDoEvento(d.marcador ?? "", marcadores),
   };
+}
+
+/** Marcador escolhido → o que vai gravado no evento (id e cor no Google). Desconhecido = sem marcador. */
+function marcadorDoEvento(id: string, marcadores: Marcador[]): { marcador: string; corGoogle: string } {
+  const m = marcadores.find((x) => x.id === id);
+  return m ? { marcador: m.id, corGoogle: corDoMarcador(m.cor)!.google } : { marcador: "", corGoogle: "" };
 }
 
 // ---------- lembretes já enviados ----------

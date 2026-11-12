@@ -2,7 +2,7 @@ import { agendaConectada, obterAgenda, type EventoAgenda } from "@/lib/agenda";
 import { hojeIso } from "@/lib/formato";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
-import { estadoMedicacao, lerMedicacao, listarDoses } from "@/modulos/agenda";
+import { estadoMedicacao, lerMedicacao, listarDoses, listarMarcadores } from "@/modulos/agenda";
 import { somarDias, somarMeses } from "@/modulos/casal-calculo";
 import { TelaAgenda } from "./TelaAgenda";
 
@@ -27,7 +27,7 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
   const planilha = obterPlanilha();
   let eventos: EventoAgenda[] = [];
   let erroAgenda = "";
-  const [medicacao, doses] = await Promise.all([lerMedicacao(planilha), listarDoses(planilha)]);
+  const [medicacao, doses, marcadores] = await Promise.all([lerMedicacao(planilha), listarDoses(planilha), listarMarcadores(planilha)]);
   try {
     eventos = await obterAgenda().listar(de, ate);
   } catch (erro) {
@@ -66,6 +66,7 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
         medicacao={medicacao}
         estado={medicacao ? estadoMedicacao(medicacao, doses, hoje) : null}
         doses={doses.slice(0, 8)}
+        marcadores={marcadores}
       />
     </>
   );

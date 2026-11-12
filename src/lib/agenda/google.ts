@@ -27,6 +27,7 @@ interface ItemGoogle {
   end?: Momento;
   recurringEventId?: string;
   recurrence?: string[];
+  colorId?: string;
   creator?: { email?: string };
   organizer?: { email?: string };
   extendedProperties?: { private?: Record<string, string> };
@@ -87,6 +88,7 @@ export function deGoogle(item: ItemGoogle, emailDoApp = ""): EventoAgenda {
     autor: autor.toLowerCase(),
     avisos,
     tipo: (priv.casal_tipo as TipoEvento) === "medicacao" ? "medicacao" : "evento",
+    marcador: priv.casal_marcador ?? "",
     repete: Boolean(item.recurringEventId || item.recurrence?.length),
   };
 }
@@ -110,8 +112,15 @@ export function paraGoogle(e: NovoEvento): Record<string, unknown> {
     start,
     end,
     extendedProperties: {
-      private: { casal_autor: e.autor, casal_avisos: e.avisos.join(","), casal_tipo: e.tipo ?? "evento" },
+      private: {
+        casal_autor: e.autor,
+        casal_avisos: e.avisos.join(","),
+        casal_tipo: e.tipo ?? "evento",
+        casal_marcador: e.marcador ?? "",
+      },
     },
+    // null tira a cor (volta à cor da agenda) ao editar.
+    colorId: e.corGoogle || null,
     ...(e.repetirACadaDias ? { recurrence: [`RRULE:FREQ=DAILY;INTERVAL=${e.repetirACadaDias}`] } : {}),
   };
 }

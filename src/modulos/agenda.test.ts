@@ -4,6 +4,7 @@ import { AgendaEmMemoria } from "@/lib/agenda/memoria";
 import { PlanilhaEmMemoria } from "@/lib/planilha/memoria";
 import { salvarInscricao, type ConteudoNotificacao, type Enviador, type Inscricao } from "./atividades";
 import {
+  CORES_MARCADOR,
   conflitos,
   descreverAvisos,
   descreverQuando,
@@ -18,6 +19,8 @@ import {
   validarEvento,
   listarDoses,
   lerMedicacao,
+  listarMarcadores,
+  salvarMarcador,
 } from "./agenda";
 
 const PEDRO = "pedrosilv.leit@gmail.com";
@@ -209,5 +212,39 @@ describe("medicação", () => {
     await registrarDose(planilha, agenda, "2026-11-21", SOPHIA, as("2026-11-21T09:30"));
     await processarLembretes(planilha, agenda, as("2026-11-22T09:00"), enviar);
     expect(recebidas).toHaveLength(4);
+  });
+});
+
+describe("marcadores de cor", () => {
+  it("as cores de Pedro, Sophia e da medicação não podem ser escolhidas", async () => {
+    const planilha = new PlanilhaEmMemoria();
+    for (const cor of ["salvia", "rose", "dourado", "flamingo", "banana", ""]) {
+      await expect(salvarMarcador(planilha, { nome: "X", cor })).rejects.toThrow("reservadas");
+    }
+    expect(CORES_MARCADOR.map((c) => c.google)).not.toContain("2"); // sálvia do Google
+    expect(CORES_MARCADOR.map((c) => c.google)).not.toContain("4"); // flamingo (rosé)
+    expect(CORES_MARCADOR.map((c) => c.google)).not.toContain("5"); // banana (dourado)
+  });
+
+  it("cria, não repete nome e lista em ordem", async () => {
+    const planilha = new PlanilhaEmMemoria();
+    await salvarMarcador(planilha, { nome: "Saúde", cor: "uva" });
+    await salvarMarcador(planilha, { nome: "Casamento", cor: "pavao" });
+    await expect(salvarMarcador(planilha, { nome: " saúde ", cor: "tomate" })).rejects.toThrow("Já existe");
+    await expect(salvarMarcador(planilha, { nome: "  ", cor: "tomate" })).rejects.toThrow("nome");
+    expect((await listarMarcadores(planilha)).map((m) => m.nome)).toEqual(["Casamento", "Saúde"]);
+  });
+
+  it("o evento leva o marcador e a cor do Google; marcador apagado = sem marcador", async () => {
+    const planilha = new PlanilhaEmMemoria();
+    const saude = await salvarMarcador(planilha, { nome: "Saúde", cor: "uva" });
+    const base = { titulo: "Dentista", data: "2026-11-25", dataFim: "", diaInteiro: false, inicio: "10:00", fim: "", local: "", observacao: "", avisos: [] };
+    expect(validarEvento({ ...base, marcador: saude.id }, PEDRO, [saude])).toMatchObject({ marcador: saude.id, corGoogle: "3" });
+    expect(validarEvento({ ...base, marcador: "apagado" }, PEDRO, [saude])).toMatchObject({ marcador: "", corGoogle: "" });
+
+    const corpo = paraGoogle(validarEvento({ ...base, marcador: saude.id }, PEDRO, [saude])) as Record<string, any>;
+    expect(corpo.colorId).toBe("3");
+    expect(deGoogle({ id: "x", ...corpo, start: { dateTime: "2026-11-25T13:00:00Z" } } as never).marcador).toBe(saude.id);
+    expect((paraGoogle(validarEvento(base, PEDRO)) as Record<string, any>).colorId).toBeNull(); // tira a cor ao editar
   });
 });

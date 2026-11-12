@@ -77,6 +77,7 @@ export class AgendaEmMemoria implements AcessoAgenda {
       autor: g.autor,
       avisos: g.avisos ?? null,
       tipo: g.tipo ?? "evento",
+      marcador: g.marcador ?? "",
       repete: Boolean(g.repetirACadaDias),
     };
   }
