@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BarraSegmentada, BarrasRanking, Colunas, LinhaSaldo, Medidor, TabelaDados } from "@/componentes/Graficos";
@@ -12,15 +13,33 @@ import { nomeDaPessoa } from "@/modulos/atividades";
 import { somarDias } from "@/modulos/casal-calculo";
 import { ROTULO_FAIXA } from "@/modulos/casal-calculo";
 import { DATA_CASAMENTO, diasAte, montarInicio, type ResumoInicio } from "@/modulos/inicio";
-import { BLOCOS_INICIO, GRUPO_BLOCO, ROTULO_BLOCO, type BlocoInicio } from "@/modulos/preferencias";
+import { BLOCOS_INICIO, COOKIE_ORDEM_INICIO, GRUPO_BLOCO, ROTULO_BLOCO, ordenarBlocos, type BlocoInicio } from "@/modulos/preferencias";
 import { alternarBlocoAcao } from "./acoes-inicio";
 import { AgendaSemana } from "./agenda/AgendaSemana";
 import { mesCurto, nomeDoMes, Saldo } from "./casal/componentes";
 import { LinhaVagas } from "./convidados/ResumoConvidados";
+import { OrdenarWidgets } from "./OrdenarWidgets";
 
 export const metadata = { title: "Início · Casamento S&P" };
 
 type Tamanho = "inteiro" | "metade" | "terco";
+
+/** Largura de cada widget no computador (no celular, todos ocupam a linha inteira). */
+const TAMANHO_BLOCO: Record<BlocoInicio, Tamanho> = {
+  contagem: "inteiro",
+  agenda_semana: "inteiro",
+  convidados_numeros: "inteiro",
+  convidados_vagas: "metade",
+  convidados_respostas: "metade",
+  convidados_familias: "metade",
+  financeiro_contratos: "metade",
+  financeiro_pagamentos: "metade",
+  casal_hoje: "metade",
+  casal_projecao: "inteiro",
+  casal_categorias: "metade",
+  casal_investimentos: "metade",
+  avisos: "metade",
+};
 
 /** Moldura de um widget: título, link, botão de esconder e o conteúdo. */
 function Widget({
@@ -89,17 +108,24 @@ export default async function PaginaInicio() {
   const hoje = hojeIso();
   const dados = await montarInicio(obterPlanilha(), email, hoje);
   const { visibilidade } = dados;
-  const visiveis = BLOCOS_INICIO.filter((b) => visibilidade[b]);
+  // A ordem é do aparelho (cookie); o que aparece ou não é da conta (planilha).
+  const ordem = ordenarBlocos((await cookies()).get(COOKIE_ORDEM_INICIO)?.value);
+  const visiveis = ordem.filter((b) => visibilidade[b]);
   const escondidos = BLOCOS_INICIO.filter((b) => !visibilidade[b]);
   const agenda = visibilidade.agenda_semana ? await carregarAgendaSemana(hoje) : null;
 
   return (
     <div className="inicio">
-      <div className="painel-widgets">
-        {visiveis.map((id) => (
-          <WidgetPorId key={id} id={id} dados={dados} hoje={hoje} email={email} agenda={agenda} />
-        ))}
-      </div>
+      <OrdenarWidgets
+        todos={ordem}
+        padrao={[...BLOCOS_INICIO]}
+        itens={visiveis.map((id) => ({
+          id,
+          tamanho: TAMANHO_BLOCO[id],
+          rotulo: ROTULO_BLOCO[id],
+          conteudo: <WidgetPorId id={id} dados={dados} hoje={hoje} email={email} agenda={agenda} />,
+        }))}
+      />
 
       {visiveis.length === 0 && (
         <p className="vazio">Todos os widgets estão escondidos. Escolha o que mostrar logo abaixo.</p>
@@ -111,6 +137,10 @@ export default async function PaginaInicio() {
           {escondidos.length > 0 && <span className="etiqueta">{escondidos.length} escondido{escondidos.length === 1 ? "" : "s"}</span>}
         </summary>
         <p className="texto-suave">Ligue e desligue cada widget. Vale só para a sua conta, no celular e no computador.</p>
+        <p className="texto-suave">
+          Para mudar a ordem: no computador, clique, segure e arraste o widget; no celular, toque e segure até os widgets
+          tremerem. A ordem fica guardada em cada aparelho.
+        </p>
         {(["Casamento", "Agenda", "Convidados", "Financeiro do casamento", "Lançamentos Casal"] as const).map((grupo) => (
           <div key={grupo} className="personalizar-grupo">
             <h3>{grupo}</h3>

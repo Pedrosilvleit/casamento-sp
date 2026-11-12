@@ -5232,3 +5232,161 @@ button.paleta-cor[aria-checked="true"] {
   color: var(--texto-suave);
   background: var(--neutro-fundo);
 }
+
+/* ---------- Início: reordenar widgets arrastando ---------- */
+
+.painel-widgets {
+  position: relative; /* referência para a posição de cada widget durante o arraste */
+}
+
+/* A animação de entrada dos widgets só faz aparecer (sem mexer na posição, que o arraste usa). */
+.painel-widgets > .widget-slot {
+  animation-name: aparecer-suave;
+}
+
+.widget-slot {
+  min-width: 0;
+  display: grid;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+.widget-slot > * {
+  min-width: 0;
+}
+
+.widget-slot a,
+.widget-slot img {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+@media (min-width: 900px) {
+  .widget-slot-inteiro { grid-column: span 6; }
+  .widget-slot-metade { grid-column: span 3; }
+  .widget-slot-terco { grid-column: span 2; }
+
+  .widget-slot {
+    cursor: grab;
+  }
+}
+
+/* Widget pego: por cima de tudo, com sombra de "levantado" */
+.widget-slot.levantado {
+  position: relative;
+  z-index: 30;
+  cursor: grabbing;
+  will-change: transform;
+}
+
+.widget-slot.levantado > * {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.12);
+  border-color: var(--dourado);
+}
+
+.painel-widgets.com-arraste,
+.painel-widgets.com-arraste * {
+  cursor: grabbing !important;
+}
+
+/* Os outros ficam um pouco mais apagados enquanto um está no ar */
+.painel-widgets.com-arraste > .widget-slot:not(.levantado) > * {
+  opacity: 0.85;
+}
+
+/* Modo organizar (celular): todos tremem de leve, como na tela de início do celular */
+@keyframes tremer {
+  0% { transform: rotate(-0.55deg); }
+  50% { transform: rotate(0.55deg); }
+  100% { transform: rotate(-0.55deg); }
+}
+
+.painel-widgets.organizando > .widget-slot:not(.levantado) > :first-child {
+  animation: tremer 0.32s ease-in-out infinite;
+  animation-delay: var(--atraso-tremer, 0s);
+}
+
+.painel-widgets.organizando > .widget-slot {
+  position: relative;
+}
+
+.painel-widgets.organizando .widget-slot > :first-child {
+  outline: 2px dashed color-mix(in srgb, var(--dourado) 55%, transparent);
+  outline-offset: 3px;
+}
+
+.organizar-setas {
+  position: absolute;
+  top: -0.6rem;
+  right: -0.4rem;
+  z-index: 5;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: var(--superficie);
+  border: 1px solid var(--borda-forte);
+  box-shadow: var(--sombra);
+}
+
+.organizar-setas .botao-icone {
+  min-width: 38px;
+  min-height: 38px;
+  color: var(--texto);
+}
+
+.organizar-setas .botao-icone:disabled {
+  opacity: 0.3;
+}
+
+.seta-cima {
+  transform: rotate(-90deg);
+}
+
+.seta-baixo {
+  transform: rotate(90deg);
+}
+
+.organizar-barra {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--altura-menu) + 12px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-radius: 999px;
+  background: var(--superficie);
+  border: 1px solid var(--borda-forte);
+  box-shadow: var(--sombra-alta);
+  animation: aparecer-suave 0.25s var(--curva-saida) both;
+}
+
+.organizar-barra span {
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+}
+
+@media (max-width: 480px) {
+  .organizar-barra span {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .organizar-barra {
+    bottom: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painel-widgets.organizando > .widget-slot > :first-child {
+    animation: none;
+  }
+}

@@ -88,3 +88,25 @@ export async function definirVisibilidade(
   if (existente) await planilha.atualizar(ABA_PREFERENCIAS, existente.id, { visivel: valor });
   else await planilha.adicionar(ABA_PREFERENCIAS, { email: normalizarEmail(email), bloco, visivel: valor });
 }
+
+// ---------- ordem dos widgets (por aparelho) ----------
+
+/** Cookie com a ordem dos widgets: fica no navegador, então cada aparelho tem a sua. */
+export const COOKIE_ORDEM_INICIO = "ordem_inicio";
+
+/**
+ * Ordem salva ("agenda_semana,contagem,…") → todos os blocos na ordem do aparelho.
+ * Ids desconhecidos são ignorados. Um widget novo (que ainda não estava na ordem salva)
+ * entra na posição padrão dele, para não ir parar no fim sem ninguém ver.
+ */
+export function ordenarBlocos(salvo: string | undefined): BlocoInicio[] {
+  const lidos = (salvo ?? "")
+    .split(",")
+    .map((t) => t.trim())
+    .filter((t): t is BlocoInicio => (BLOCOS_INICIO as readonly string[]).includes(t));
+  const ordem = [...new Set(lidos)];
+  BLOCOS_INICIO.forEach((bloco, posicaoPadrao) => {
+    if (!ordem.includes(bloco)) ordem.splice(Math.min(posicaoPadrao, ordem.length), 0, bloco);
+  });
+  return ordem;
+}
