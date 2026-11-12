@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { calcularDias, type ContaFixaCalculo, type DadosCalculo, type LancamentoCalculo, type MovimentoCalculo } from "./casal-calculo";
-import { analisarCiclo, avaliarAporte, proximaEntrada } from "./casal-ciclo";
+import { analisarCiclo, avaliarAporte, melhorDiaParaGuardar, proximaEntrada } from "./casal-ciclo";
 
 // Sem categorias de diário: o saldo só muda com contas fixas, lançamentos e aportes (contas fáceis de seguir).
 const fixo = (id: string, tipo: "entrada" | "saida", valor: number, dia: number): ContaFixaCalculo => ({
@@ -146,6 +146,56 @@ describe("ciclo de investimento", () => {
   it("reserva inválida ou negativa vira zero", () => {
     expect(ciclo({ reserva: -100 }).reserva).toBe(0);
     expect(ciclo({ reserva: Number.NaN }).reserva).toBe(0);
+  });
+});
+
+describe("guardar num dia escolhido", () => {
+  const dados: DadosCalculo = {
+    saldoInicial: 5000, dataInicial: "2026-11-01", categorias: [],
+    lancamentos: [confirmar(ALUGUEL, "2026-11-10")], fixos: [SALARIO, ALUGUEL, CARTAO],
+    movimentos: [], hoje: "2026-11-12", ate: "2027-01-31",
+  };
+  const dias = calcularDias(dados).dias;
+  const em = (quando: string) => analisarCiclo({ ...dados, dias, hoje: quando, reserva: 500 });
+
+  it("no dia do salário: ciclo até a véspera do salário seguinte, já com o salário", () => {
+    // 15/11: 1.500 + 6.000 = 7.500; depois aluguel (10/12) −2.000 → 5.500; cartão (13/12) −1.500 → 4.000.
+    const c = em("2026-11-15");
+    expect(c.fim).toBe("2026-12-14");
+    expect(c.proximaEntrada?.data).toBe("2026-12-15");
+    expect(c.menorSaldo).toEqual({ data: "2026-12-13", saldo: 4000 });
+    expect(c.sugestao).toBe(3500);
+  });
+
+  it("no meio do ciclo: os dias antes não contam (o dinheiro ainda está na conta)", () => {
+    // 14/11: só sobra o próprio dia 14 no ciclo (saldo 1.500).
+    const c = em("2026-11-14");
+    expect(c.dias.map((d) => d.data)).toEqual(["2026-11-14"]);
+    expect(c.sugestao).toBe(1000);
+  });
+});
+
+describe("dica de quando guardar", () => {
+  const dados: DadosCalculo = {
+    saldoInicial: 5000, dataInicial: "2026-11-01", categorias: [],
+    lancamentos: [confirmar(ALUGUEL, "2026-11-10")], fixos: [SALARIO, ALUGUEL, CARTAO],
+    movimentos: [], hoje: "2026-11-12", ate: "2027-01-31",
+  };
+  const dc = { ...dados, dias: calcularDias(dados).dias, reserva: 500 };
+
+  it("aponta o dia do salário, quando dá para guardar mais", () => {
+    const d = melhorDiaParaGuardar(dc, "2026-11-12")!;
+    expect(d.melhor.data).toBe("2026-11-15");
+    expect(d.melhor.sugestao).toBe(3500);
+    expect(d.hoje).toBe(1000);
+    expect(d.ehDiaDeEntrada).toBe(true);
+    // Não procura além da próxima entrada (esperar mais sempre acumularia e pareceria melhor).
+    expect(d.melhor.data <= "2026-11-15").toBe(true);
+  });
+
+  it("sem folga em nenhum dia: sem dica", () => {
+    expect(melhorDiaParaGuardar({ ...dc, reserva: 100000 }, "2026-11-12")).toBeNull();
+    expect(melhorDiaParaGuardar({ ...dc, dias: [] }, "2026-11-12")).toBeNull();
   });
 });
 

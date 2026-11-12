@@ -4,7 +4,7 @@ import { formatarData, formatarReais, hojeIso } from "@/lib/formato";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
 import { calcularDias, projetarRendimento, resumirMeses, saldoInvestimento } from "@/modulos/casal-calculo";
-import { carregarCasal, cicloDeHoje, paraCalculo } from "@/modulos/casal";
+import { carregarCasal, dadosDoCiclo, paraCalculo } from "@/modulos/casal";
 import { excluirInvestimentoAcao, excluirMovimentoAcao } from "../acoes";
 import { CartaoCiclo } from "../CartaoCiclo";
 import { mesCurto } from "../componentes";
@@ -26,7 +26,7 @@ export default async function PaginaInvestimentos() {
   const meses = dados.config.dataInicial
     ? resumirMeses(calcularDias(paraCalculo(dados, hoje, 0)).dias, movimentos).slice(-12).reverse()
     : [];
-  const ciclo = cicloDeHoje(dados, hoje);
+  const dadosCiclo = dadosDoCiclo(dados, hoje);
   const opcoesMarco = dados.fixos
     .filter((f) => f.tipo === "entrada")
     .map((f) => ({ id: f.id, descricao: f.descricao, dia: f.dia }));
@@ -55,7 +55,7 @@ export default async function PaginaInvestimentos() {
         </div>
       </section>
 
-      <CartaoCiclo ciclo={ciclo} opcoesMarco={opcoesMarco} marcoId={dados.ajustesCiclo.marcoId} />
+      <CartaoCiclo dados={dadosCiclo} hoje={hoje} opcoesMarco={opcoesMarco} marcoId={dados.ajustesCiclo.marcoId} />
 
       <details className="editar-recolhido" open={investimentos.length === 0}>
         <summary>
@@ -90,7 +90,7 @@ export default async function PaginaInvestimentos() {
                   <summary>
                     <Icone nome="mais" tamanho={16} /> Guardar, resgatar ou atualizar saldo
                   </summary>
-                  <FormularioMovimento investimentoId={inv.id} hoje={hoje} ciclo={ciclo} />
+                  <FormularioMovimento investimentoId={inv.id} hoje={hoje} dadosCiclo={dadosCiclo} />
                 </details>
                 {movs.length > 0 && (
                   <ul className="movimentos">

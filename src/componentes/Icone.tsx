@@ -81,6 +81,12 @@ const DESENHOS = {
   seta: <path d="m9 6 6 6-6 6" />,
   voltar: <path d="m15 6-6 6 6 6" />,
   fechar: <path d="M6 6l12 12M18 6 6 18" />,
+  dica: (
+    <>
+      <path d="M9 18h6M10 21h4" />
+      <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" />
+    </>
+  ),
   alerta: (
     <>
       <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />

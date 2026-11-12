@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Formulario } from "@/componentes/Formulario";
 import { lerValor } from "@/lib/formato";
-import type { ResultadoCiclo } from "@/modulos/casal-ciclo";
-import { AvisoAporte } from "./CartaoCiclo";
+import type { DadosCiclo } from "@/modulos/casal-ciclo";
+import { AvisoAporte, useCiclo } from "./CartaoCiclo";
 import type { Categoria, ContaFixa, Investimento, LancamentoCasal } from "@/modulos/casal";
 import {
   adicionarMovimentoAcao,
@@ -222,16 +222,17 @@ export function FormularioInvestimento({ investimento }: { investimento?: Invest
 export function FormularioMovimento({
   investimentoId,
   hoje,
-  ciclo,
+  dadosCiclo,
 }: {
   investimentoId: string;
   hoje: string;
-  /** Ciclo de hoje: mostra, enquanto digita, se o aporte deixa a conta abaixo da reserva ou negativa. */
-  ciclo?: ResultadoCiclo;
+  /** Mostra, enquanto digita, se o aporte deixa a conta abaixo da reserva ou negativa no ciclo do dia escolhido. */
+  dadosCiclo: DadosCiclo;
 }) {
   const [tipo, setTipo] = useState("aporte");
   const [valor, setValor] = useState("");
   const [data, setData] = useState(hoje);
+  const ciclo = useCiclo(dadosCiclo, hoje, data);
   let numero = 0;
   try {
     numero = valor.trim() ? lerValor(valor) : 0;
@@ -259,7 +260,7 @@ export function FormularioMovimento({
           <input name="data" type="date" required value={data} onChange={(e) => setData(e.target.value)} />
         </label>
       </div>
-      {ciclo && tipo === "aporte" && <AvisoAporte ciclo={ciclo} valor={numero} data={data} />}
+      {tipo === "aporte" && <AvisoAporte ciclo={ciclo} valor={numero} />}
       <input type="hidden" name="observacao" value="" />
     </Formulario>
   );

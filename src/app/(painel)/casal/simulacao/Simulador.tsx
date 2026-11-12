@@ -12,7 +12,7 @@ import {
   type ItemPlano,
   type TipoMovimento,
 } from "@/modulos/casal-calculo";
-import { analisarCiclo } from "@/modulos/casal-ciclo";
+import type { DadosCiclo } from "@/modulos/casal-ciclo";
 import { CartaoCiclo, type OpcaoMarco } from "../CartaoCiclo";
 import { mesCurto, nomeDoMes, Saldo } from "../componentes";
 
@@ -78,17 +78,15 @@ export function Simulador({
   }, [dados, plano, diarioPorDia, fimDoHorizonte]);
 
   // Mesmo cálculo da tela de Investimentos, mas sobre o saldo com o plano (recalcula a cada mudança).
-  const ciclo = useMemo(
-    () =>
-      analisarCiclo({
-        dias: resultado.diasComPlano,
-        fixos: dados.fixos,
-        lancamentos: dados.lancamentos,
-        movimentos: dados.movimentos,
-        hoje: dados.hoje,
-        reserva,
-        marcoId,
-      }),
+  const dadosCiclo = useMemo<DadosCiclo>(
+    () => ({
+      dias: resultado.diasComPlano,
+      fixos: dados.fixos,
+      lancamentos: dados.lancamentos,
+      movimentos: dados.movimentos,
+      reserva,
+      marcoId,
+    }),
     [resultado, dados, reserva, marcoId],
   );
 
@@ -232,7 +230,7 @@ export function Simulador({
         )}
       </section>
 
-      <CartaoCiclo ciclo={ciclo} opcoesMarco={opcoesMarco} marcoId={marcoId} simulado={temMudanca} />
+      <CartaoCiclo dados={dadosCiclo} hoje={dados.hoje} opcoesMarco={opcoesMarco} marcoId={marcoId} simulado={temMudanca} />
 
       <section className="cartao simulador-meses">
         <div className="titulo-grupo-linha">

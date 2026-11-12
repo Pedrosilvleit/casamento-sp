@@ -222,7 +222,9 @@ export async function adicionarMovimentoAcao(_e: EstadoAcao | null, dados: FormD
     }
     const hoje = hojeIso();
     const data = texto(dados, "data") || hoje;
-    const a = avaliarAporte(cicloDeHoje(await carregarCasal(obterPlanilha()), hoje), v, data < hoje ? hoje : data);
+    const quando = data < hoje ? hoje : data;
+    // O ciclo que começa no dia do aporte (até a próxima entrada depois dele).
+    const a = avaliarAporte(cicloDeHoje(await carregarCasal(obterPlanilha()), hoje, quando), v, quando);
     if (a.noCiclo && a.primeiroNegativo && a.menorDepois && a.menorDepois.saldo < 0) {
       return {
         tituloConfirmar: "O saldo vai ficar negativo",

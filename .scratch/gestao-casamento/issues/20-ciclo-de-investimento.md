@@ -21,8 +21,14 @@
 - [x] **Simulação**: o mesmo cartão, recalculado sobre o saldo com o plano a cada mudança. O plano ganhou o tipo **Guardar** (caixinha, CDB: sai da conta).
 - [x] Correção junto: item do plano com data de hoje era ignorado na simulação; agora conta.
 
+## Escolher o dia de guardar e dica (pedido de 12/11/2026)
+
+- [x] O cartão tem **Quando guardar** (data, com atalhos "Hoje" e "Quando o salário cair"). O ciclo passa a começar no dia escolhido: guardar no dia do salário olha até a véspera do salário seguinte, já com o salário na conta. Os dias antes do dia escolhido não contam (o dinheiro ainda está na conta).
+- [x] O alerta do formulário de aporte e a confirmação no servidor usam o ciclo do dia do aporte.
+- [x] **Dica** (pop-up): testa cada dia de hoje até o dia da próxima entrada e aponta o dia em que dá para guardar mais; "Usar 20/11" aplica a data. Não procura além da próxima entrada, porque esperar sempre acumula e pareceria melhor. Traz também três dicas gerais (guardar quando o dinheiro entra, valor fixo, reserva com resgate no mesmo dia).
+
 ## Código
 
-- `src/modulos/casal-ciclo.ts`: `analisarCiclo`, `avaliarAporte`, `proximaEntrada` (funções puras, servidor e navegador). Testes em `casal-ciclo.test.ts` (virada de ano, reserva maior que o menor saldo, saldo já negativo, aporte já feito, marco escolhido e apagado, salário recebido ou pendente, dados incompletos).
-- `src/modulos/casal.ts`: `lerAjustesCiclo`, `salvarAjustesCiclo`, `cicloDeHoje`.
-- `src/app/(painel)/casal/CartaoCiclo.tsx`: `CartaoCiclo` e `AvisoAporte`.
+- `src/modulos/casal-ciclo.ts`: `analisarCiclo`, `avaliarAporte`, `proximaEntrada`, `melhorDiaParaGuardar` (funções puras, servidor e navegador). Testes em `casal-ciclo.test.ts` (virada de ano, reserva maior que o menor saldo, saldo já negativo, aporte já feito, marco escolhido e apagado, salário recebido ou pendente, dados incompletos).
+- `src/modulos/casal.ts`: `lerAjustesCiclo`, `salvarAjustesCiclo`, `dadosDoCiclo`, `cicloDeHoje`.
+- `src/app/(painel)/casal/CartaoCiclo.tsx`: `CartaoCiclo`, `AvisoAporte`, `useCiclo` e a janela da dica.

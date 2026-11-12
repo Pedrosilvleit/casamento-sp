@@ -97,15 +97,22 @@ export function proximaEntrada(
   return datasDasEntradas(lista, lancamentos, mes, somarMeses(mes, 13), false).find((e) => e.data > hoje) ?? null;
 }
 
-export function analisarCiclo(e: {
-  dias: Dia[];
+/** O que o cálculo do ciclo precisa (pequeno o bastante para ir do servidor para o navegador). */
+export interface DadosCiclo {
+  /** Saldo projetado dia a dia (de `calcularDias`). */
+  dias: Pick<Dia, "data" | "saldo">[];
   fixos: ContaFixaCalculo[];
   lancamentos: Pick<LancamentoCalculo, "fixoId" | "data">[];
   movimentos: MovimentoCalculo[];
-  hoje: string;
   reserva: number;
   marcoId?: string;
-}): ResultadoCiclo {
+}
+
+/**
+ * Analisa o ciclo que começa em `hoje`. Para "e se eu guardar no dia X", passe X como `hoje`:
+ * o ciclo vai de X até a véspera da próxima entrada depois de X (os dias antes de X não mudam).
+ */
+export function analisarCiclo(e: DadosCiclo & { hoje: string }): ResultadoCiclo {
   const reserva = Math.max(0, Number.isFinite(e.reserva) ? e.reserva : 0);
   const { lista, ignorado } = fixosDoMarco(e.fixos, e.marcoId ?? "");
   const proxima = proximaEntrada(e.fixos, e.lancamentos, e.hoje, e.marcoId ?? "");
@@ -189,4 +196,38 @@ export function avaliarAporte(ciclo: ResultadoCiclo, valor: number, data = ciclo
     primeiroNegativo: depois.find((d) => d.saldo < 0)?.data ?? null,
     abaixoDaReserva: centavos(menor.saldo) < centavos(ciclo.reserva),
   };
+}
+
+export interface DicaDeQuandoGuardar {
+  /** Dia em que dá para guardar mais (o mais cedo, em caso de empate). */
+  melhor: { data: string; sugestao: number; ciclo: ResultadoCiclo };
+  /** Quanto dá para guardar hoje, para comparar. */
+  hoje: number;
+  /** O melhor dia é o de uma entrada (ex.: o salário caindo). */
+  ehDiaDeEntrada: boolean;
+}
+
+/**
+ * Dica de quando começar a guardar neste ciclo: testa cada dia de hoje até o dia da próxima entrada
+ * (inclusive) e acha o dia em que dá para guardar mais sem furar a reserva. Não olha além disso:
+ * esperar mais sempre "acumula" e pareceria melhor. Null se nenhum dia tem folga (ou sem projeção).
+ */
+export function melhorDiaParaGuardar(dados: DadosCiclo, hoje: string): DicaDeQuandoGuardar | null {
+  const ultimoProjetado = dados.dias.at(-1)?.data ?? hoje;
+  const limite = proximaEntrada(dados.fixos, dados.lancamentos, hoje, dados.marcoId ?? "")?.data;
+  if (!limite) return null;
+  let melhor: DicaDeQuandoGuardar["melhor"] | null = null;
+  let deHoje = 0;
+  for (let d = hoje; d <= limite && d <= ultimoProjetado; d = somarDias(d, 1)) {
+    const ciclo = analisarCiclo({ ...dados, hoje: d });
+    if (ciclo.situacao !== "ok") continue;
+    if (d === hoje) deHoje = ciclo.sugestao;
+    if (!melhor || ciclo.sugestao > melhor.sugestao) melhor = { data: d, sugestao: ciclo.sugestao, ciclo };
+  }
+  if (!melhor || melhor.sugestao <= 0) return null;
+  const data = melhor.data;
+  const ehDiaDeEntrada = dados.fixos.some(
+    (f) => f.tipo === "entrada" && dataDoFixo(f, data.slice(0, 7)) === data && f.inicio <= data.slice(0, 7) && (!f.fim || data.slice(0, 7) <= f.fim),
+  );
+  return { melhor, hoje: deHoje, ehDiaDeEntrada };
 }

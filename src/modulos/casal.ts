@@ -1,6 +1,6 @@
 import { lerValor, normalizarTexto, valorParaPlanilha } from "@/lib/formato";
 import type { AcessoPlanilha, DefinicaoAba, Registro } from "@/lib/planilha/tipos";
-import { analisarCiclo, type ResultadoCiclo } from "./casal-ciclo";
+import { analisarCiclo, type DadosCiclo, type ResultadoCiclo } from "./casal-ciclo";
 import {
   calcularDias,
   somarDias,
@@ -479,17 +479,20 @@ export function paraCalculo(dados: DadosCasal, hoje: string, mesesAFrente = 12):
   };
 }
 
-/** O ciclo de investimento de hoje, com a reserva e o marco salvos (sem nenhum plano simulado). */
-export function cicloDeHoje(dados: DadosCasal, hoje: string): ResultadoCiclo {
-  const calculo = paraCalculo(dados, hoje, 13);
-  const dias = dados.config.dataInicial ? calcularDias(calculo).dias : [];
-  return analisarCiclo({
-    dias,
+/** Dados do ciclo de investimento (projeção de hoje em diante, sem nenhum plano simulado). */
+export function dadosDoCiclo(dados: DadosCasal, hoje: string): DadosCiclo {
+  const dias = dados.config.dataInicial ? calcularDias(paraCalculo(dados, hoje, 13)).dias : [];
+  return {
+    dias: dias.filter((d) => d.data >= hoje).map((d) => ({ data: d.data, saldo: d.saldo })),
     fixos: dados.fixos,
-    lancamentos: dados.lancamentos,
-    movimentos: dados.movimentos,
-    hoje,
+    lancamentos: dados.lancamentos.filter((l) => l.fixoId).map((l) => ({ fixoId: l.fixoId, data: l.data })),
+    movimentos: dados.movimentos.map((m) => ({ data: m.data, tipo: m.tipo, valor: m.valor })),
     reserva: dados.ajustesCiclo.reservaMinima,
     marcoId: dados.ajustesCiclo.marcoId,
-  });
+  };
+}
+
+/** O ciclo que começa em `quando` (padrão: hoje), com a reserva e o marco salvos. */
+export function cicloDeHoje(dados: DadosCasal, hoje: string, quando = hoje): ResultadoCiclo {
+  return analisarCiclo({ ...dadosDoCiclo(dados, hoje), hoje: quando < hoje ? hoje : quando });
 }
