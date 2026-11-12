@@ -1,15 +1,20 @@
 "use client";
 
+import { useRef } from "react";
 import { useFormStatus } from "react-dom";
 import { ROTULO_PRESENCA, type Presenca } from "@/modulos/convidados";
 import { alternarPresencaAcao } from "./acoes";
 
 function Botao({ presenca }: { presenca: Presenca }) {
   const { pending } = useFormStatus();
+  // O "pop" só toca quando a presença muda (não ao abrir a lista).
+  const inicial = useRef(presenca);
+  const mudou = presenca !== inicial.current;
   return (
     <button
       type="submit"
-      className={`presenca presenca-${presenca}`}
+      key={mudou ? presenca : "inicial"}
+      className={`presenca presenca-${presenca}${mudou ? " presenca-mudou" : ""}${pending ? " presenca-salvando" : ""}`}
       disabled={pending}
       title="Toque para mudar: pendente → confirmado → não vai"
       aria-label={`Presença: ${ROTULO_PRESENCA[presenca]}. Toque para mudar.`}

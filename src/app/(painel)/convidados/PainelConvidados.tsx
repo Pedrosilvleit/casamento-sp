@@ -104,7 +104,8 @@ function LinhaFamilia({
         <Icone nome="seta" className="chevron" />
       </button>
 
-      {aberta && (
+      {/* Sempre na página, para abrir e fechar deslizando; fechada fica inerte (fora do teclado). */}
+      <div className="grupo-corpo" inert={!aberta}>
         <ul className="grupo-membros" id={idMembros}>
           {grupo.membros.map((c) => (
             <LinhaConvidado key={c.id} convidado={c} />
@@ -118,7 +119,7 @@ function LinhaFamilia({
             </Link>
           </li>
         </ul>
-      )}
+      </div>
     </li>
   );
 }

@@ -318,7 +318,8 @@ export function LinhaSaldo({
               ) : null,
             )}
             <path d={area} className="linha-preenchimento" />
-            <path d={caminho} className="linha-traco" />
+            {/* pathLength=1 permite "desenhar" a linha com uma animação de traço */}
+            <path d={caminho} className="linha-traco" pathLength={1} />
             {ativo !== null && <line x1={x(ativo)} x2={x(ativo)} y1={margem.topo} y2={altura - margem.base} className="regua" />}
             {pontos.map((p, i) => (
               <circle

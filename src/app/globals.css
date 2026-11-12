@@ -3974,3 +3974,370 @@ button.botao-pequeno {
 .personalizar-grupo ul {
   margin-top: 0;
 }
+
+/* =========================================================================
+   Movimento: entradas, transições e respostas ao toque.
+   Curtas (200–450 ms) e com curvas suaves; somem com "reduzir movimento".
+   ========================================================================= */
+
+:root {
+  --curva-saida: cubic-bezier(0.16, 1, 0.3, 1); /* desacelera no fim (entrada de elementos) */
+  --curva-mola: cubic-bezier(0.34, 1.56, 0.64, 1); /* passa um pouco e volta (toques, pops) */
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes subir-aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes aparecer-suave {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Entrada de cada página */
+.pagina-entrada {
+  animation: subir-aparecer 0.38s var(--curva-saida) both;
+}
+
+/* Cascata: cartões, widgets e itens surgem em sequência rápida */
+.painel-widgets > *,
+.lista-contratos > *,
+.painel-hoje > *,
+.indicadores > *,
+.lista-familias > *,
+.lista-avisos > li,
+.resumo-mes-casal > * {
+  animation: subir-aparecer 0.45s var(--curva-saida) both;
+}
+
+.painel-widgets > :nth-child(2), .lista-contratos > :nth-child(2), .painel-hoje > :nth-child(2), .indicadores > :nth-child(2), .lista-familias > :nth-child(2), .lista-avisos > li:nth-child(2), .resumo-mes-casal > :nth-child(2) { animation-delay: 0.04s; }
+.painel-widgets > :nth-child(3), .lista-contratos > :nth-child(3), .painel-hoje > :nth-child(3), .indicadores > :nth-child(3), .lista-familias > :nth-child(3), .lista-avisos > li:nth-child(3), .resumo-mes-casal > :nth-child(3) { animation-delay: 0.08s; }
+.painel-widgets > :nth-child(4), .lista-contratos > :nth-child(4), .indicadores > :nth-child(4), .lista-familias > :nth-child(4), .lista-avisos > li:nth-child(4), .resumo-mes-casal > :nth-child(4) { animation-delay: 0.12s; }
+.painel-widgets > :nth-child(5), .lista-contratos > :nth-child(5), .lista-familias > :nth-child(5), .lista-avisos > li:nth-child(5), .resumo-mes-casal > :nth-child(5) { animation-delay: 0.16s; }
+.painel-widgets > :nth-child(6), .lista-contratos > :nth-child(6), .lista-familias > :nth-child(6), .lista-avisos > li:nth-child(6), .resumo-mes-casal > :nth-child(6) { animation-delay: 0.2s; }
+.painel-widgets > :nth-child(7) { animation-delay: 0.24s; }
+.painel-widgets > :nth-child(8) { animation-delay: 0.28s; }
+.painel-widgets > :nth-child(n + 9) { animation-delay: 0.32s; }
+
+/* Esqueleto de carregamento (blocos pulsando no formato da tela) */
+@keyframes brilho {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.esqueleto {
+  display: grid;
+  gap: 0.75rem;
+  animation: aparecer-suave 0.3s 0.15s both; /* só aparece se demorar um pouco */
+}
+
+.esqueleto-linha,
+.esqueleto-cartao {
+  border-radius: var(--raio);
+  background: linear-gradient(
+    100deg,
+    var(--neutro-fundo) 30%,
+    color-mix(in srgb, var(--neutro-fundo) 40%, var(--superficie)) 50%,
+    var(--neutro-fundo) 70%
+  );
+  background-size: 200% 100%;
+  animation: brilho 1.4s ease-in-out infinite;
+}
+
+.esqueleto-sobretitulo {
+  width: 30%;
+  height: 0.8rem;
+  border-radius: 999px;
+}
+
+.esqueleto-titulo {
+  width: 55%;
+  height: 2.2rem;
+  margin-bottom: 0.5rem;
+}
+
+.esqueleto-grade {
+  display: grid;
+  gap: 1rem;
+}
+
+.esqueleto-cartao {
+  height: 150px;
+}
+
+@media (min-width: 900px) {
+  .esqueleto-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .esqueleto-largo {
+    grid-column: 1 / -1;
+    height: 120px;
+  }
+}
+
+/* Toque: tudo que é clicável afunda de leve e volta com mola */
+button,
+.botao,
+.ficha,
+.botao-icone,
+.grupo-cabeca,
+.pagamento-linha,
+.aviso,
+.item-dia,
+.painel-link,
+.contrato-ver {
+  transition:
+    transform 0.25s var(--curva-mola),
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s,
+    opacity 0.2s;
+}
+
+button:active:not(:disabled),
+.botao:active,
+.ficha:active,
+.botao-icone:active {
+  transform: scale(0.94);
+}
+
+.grupo-cabeca:active,
+.pagamento-linha:active,
+.aviso:active {
+  transform: scale(0.985);
+}
+
+/* Cartões clicáveis sobem um pouco ao passar o mouse (computador) */
+@media (hover: hover) {
+  .cartao-contrato,
+  .grupo,
+  .widget {
+    transition: transform 0.3s var(--curva-saida), box-shadow 0.3s var(--curva-saida), border-color 0.2s;
+  }
+
+  .cartao-contrato:hover,
+  .grupo:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--sombra-alta);
+  }
+
+  .widget:hover {
+    box-shadow: 0 2px 4px rgb(60 45 30 / 0.05), 0 10px 28px rgb(60 45 30 / 0.08);
+  }
+}
+
+/* Menu de baixo: o ícone da tela atual dá um pulinho e ganha o fundo */
+@keyframes pulinho {
+  0% {
+    transform: scale(0.8);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.menu-inferior a svg {
+  transition: background-color 0.25s, color 0.2s;
+}
+
+.menu-inferior a[aria-current="page"] svg {
+  animation: pulinho 0.45s var(--curva-mola);
+}
+
+.menu-inferior a:active svg {
+  transform: scale(0.88);
+}
+
+.menu-lateral a {
+  transition: background-color 0.2s, color 0.2s, transform 0.25s var(--curva-mola);
+}
+
+.menu-lateral a:active {
+  transform: scale(0.97);
+}
+
+/* Abas e fichas trocam de fundo com suavidade */
+.abas a,
+.ficha {
+  transition: background-color 0.25s var(--curva-saida), color 0.2s, box-shadow 0.25s, transform 0.25s var(--curva-mola);
+}
+
+/* Família abrindo e fechando: desliza pela altura */
+.grupo-corpo {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s var(--curva-saida);
+}
+
+.grupo-aberto .grupo-corpo {
+  grid-template-rows: 1fr;
+}
+
+.grupo-corpo > .grupo-membros {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.grupo:not(.grupo-aberto) .grupo-membros {
+  border-top-color: transparent;
+}
+
+.grupo-aberto .grupo-membros > * {
+  animation: subir-aparecer 0.35s var(--curva-saida) both;
+}
+
+.chevron {
+  transition: transform 0.3s var(--curva-mola);
+}
+
+/* Blocos que abrem (editar, ver em tabela, dias do Casal, personalizar): o conteúdo desliza */
+details[open] > :not(summary) {
+  animation: subir-aparecer 0.32s var(--curva-saida) both;
+}
+
+/* Presença: "pop" quando muda; pulsa enquanto salva */
+@keyframes pop {
+  0% {
+    transform: scale(0.85);
+  }
+  55% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pulsar {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.presenca-mudou {
+  animation: pop 0.45s var(--curva-mola);
+}
+
+.presenca-mudou i {
+  animation: pop 0.5s 0.05s var(--curva-mola);
+}
+
+.presenca-salvando {
+  animation: pulsar 0.9s ease-in-out infinite;
+}
+
+/* Interruptor (liga/desliga) com mola */
+.interruptor i {
+  transition: transform 0.35s var(--curva-mola);
+}
+
+.interruptor {
+  transition: background-color 0.25s;
+}
+
+/* Gráficos: barras crescem, a linha se desenha, medidores enchem */
+@keyframes crescer-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes crescer-y {
+  from {
+    transform: translateX(-50%) scaleY(0);
+  }
+}
+
+@keyframes desenhar {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.barra-marca,
+.medidor-marca,
+.barra-pago span,
+.barra > span:not(.barra-limite):not(.barra-zona-extra) {
+  transform-origin: left center;
+  animation: crescer-x 0.8s var(--curva-saida) both;
+}
+
+.barra-ranking:nth-child(2) .barra-marca { animation-delay: 0.05s; }
+.barra-ranking:nth-child(3) .barra-marca { animation-delay: 0.1s; }
+.barra-ranking:nth-child(4) .barra-marca { animation-delay: 0.15s; }
+.barra-ranking:nth-child(n + 5) .barra-marca { animation-delay: 0.2s; }
+
+.coluna-marca {
+  transform-origin: bottom center;
+  animation: crescer-y 0.7s var(--curva-saida) both;
+}
+
+.coluna:nth-child(2n) .coluna-marca { animation-delay: 0.04s; }
+.coluna:nth-child(3n) .coluna-marca { animation-delay: 0.08s; }
+
+.segmento {
+  transform-origin: left center;
+  animation: crescer-x 0.7s var(--curva-saida) both;
+}
+
+.linha-traco {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: desenhar 1.1s var(--curva-saida) both;
+}
+
+.linha-preenchimento {
+  animation: aparecer-suave 0.9s 0.35s both;
+}
+
+.marcador {
+  animation: aparecer-suave 0.3s 0.7s both;
+}
+
+/* Dica do gráfico surge rápido */
+.dica-grafico {
+  animation: aparecer-suave 0.12s ease-out;
+}
+
+/* Números de destaque entram com leve escala */
+@keyframes surgir-numero {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+
+.contagem-numero,
+.indicador-valor,
+.saldo-grande,
+.valor-destaque,
+.vagas-numero {
+  animation: surgir-numero 0.6s 0.1s var(--curva-saida) both;
+}
+
+/* Quem pediu menos movimento no aparelho: sem animações nem transições */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
