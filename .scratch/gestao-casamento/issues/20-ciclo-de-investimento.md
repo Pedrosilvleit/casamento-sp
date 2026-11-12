@@ -2,7 +2,7 @@
 
 **What to build:** Pedido do Pedro em 12/11/2026, inspirado numa aula da "Planilha do Breno" (curso fechado, não deu para ver; as regras vieram por escrito). Antes de tirar dinheiro da conta e guardar numa caixinha, saber quanto dá para guardar sem a conta ficar abaixo de um mínimo até o próximo dinheiro entrar.
 
-**Status:** done (no desenv; ainda não publicado na produção)
+**Status:** done (publicado na produção em 12/11/2026, commit 02ec686)
 
 ## Regras
 
