@@ -3532,11 +3532,12 @@ button.botao-pequeno {
 .dica-grafico {
   position: absolute;
   z-index: 5;
-  transform: translate(-50%, calc(-100% - 12px));
+  /* left/top vêm do componente, já medidos e presos dentro do gráfico */
   display: grid;
   gap: 0.15rem;
   min-width: 120px;
-  max-width: 240px;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 48px));
   padding: 0.5rem 0.7rem;
   border-radius: 10px;
   background: var(--superficie);
@@ -3544,7 +3545,7 @@ button.botao-pequeno {
   box-shadow: var(--sombra-alta);
   font-size: 0.8rem;
   pointer-events: none;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .dica-titulo {
@@ -4340,4 +4341,61 @@ details[open] > :not(summary) {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ===== Dashboards: tocar/clicar leva ao dado ===== */
+.dica-abrir {
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--salvia);
+}
+
+.clicavel {
+  cursor: pointer;
+}
+
+[data-ativa] {
+  filter: brightness(1.08) saturate(1.1);
+}
+
+.barra-ranking[data-ativa],
+.coluna[data-ativa] {
+  outline: 2px solid var(--borda-forte);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+a.indicador-link,
+a.saldo-chip-link {
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.2s var(--curva-mola, ease), box-shadow 0.2s ease;
+}
+
+a.indicador-link:hover,
+a.saldo-chip-link:hover {
+  box-shadow: var(--sombra-alta);
+}
+
+a.indicador-link:active,
+a.saldo-chip-link:active {
+  transform: scale(0.97);
+}
+
+a.indicador-link:focus-visible,
+a.saldo-chip-link:focus-visible {
+  outline: 2px solid var(--salvia);
+  outline-offset: 2px;
+}
+
+/* O cartão com a dica aberta fica por cima dos vizinhos (a dica pode passar da borda dele) */
+.widget:has(.dica-grafico),
+.cartao:has(.dica-grafico) {
+  position: relative;
+  z-index: 6;
+}
+
+.dica-linha strong {
+  white-space: nowrap;
 }

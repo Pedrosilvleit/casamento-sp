@@ -132,15 +132,20 @@ export function PainelConvidados({
   convidados,
   familias,
   buscaInicial = "",
+  presencaInicial = "",
+  tipoInicial = "",
 }: {
   convidados: Convidado[];
   familias: FamiliaResumida[];
   /** Busca já preenchida ao abrir (ex.: link "conferir" do relatório da migração). */
   buscaInicial?: string;
+  /** Filtros já marcados ao abrir (ex.: atalhos do Início: ?presenca=confirmado, ?tipo=crianca). */
+  presencaInicial?: Presenca | "";
+  tipoInicial?: Tipo | "";
 }) {
   const [busca, setBusca] = useState(buscaInicial);
-  const [presenca, setPresenca] = useState<Presenca | "">("");
-  const [tipo, setTipo] = useState<Tipo | "">("");
+  const [presenca, setPresenca] = useState<Presenca | "">(presencaInicial);
+  const [tipo, setTipo] = useState<Tipo | "">(tipoInicial);
   const [abertas, setAbertas] = useState<Set<string>>(new Set());
 
   const nomesFamilias = useMemo(

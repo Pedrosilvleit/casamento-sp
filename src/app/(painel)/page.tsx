@@ -63,13 +63,20 @@ function Widget({
   );
 }
 
-function Indicador({ rotulo, valor, nota, classe }: { rotulo: string; valor: string; nota?: string; classe?: string }) {
-  return (
-    <div className={`indicador ${classe ?? ""}`}>
+function Indicador({ rotulo, valor, nota, classe, href }: { rotulo: string; valor: string; nota?: string; classe?: string; href?: string }) {
+  const conteudo = (
+    <>
       <span className="indicador-rotulo">{rotulo}</span>
       <strong className="indicador-valor">{valor}</strong>
       {nota && <span className="indicador-nota">{nota}</span>}
-    </div>
+    </>
+  );
+  return href ? (
+    <Link href={href} className={`indicador indicador-link ${classe ?? ""}`}>
+      {conteudo}
+    </Link>
+  ) : (
+    <div className={`indicador ${classe ?? ""}`}>{conteudo}</div>
   );
 }
 
@@ -167,14 +174,15 @@ function WidgetPorId({ id, dados, hoje, email }: { id: BlocoInicio; dados: Resum
       return (
         <Widget id={id} titulo="Convidados" href="/convidados" rotuloLink="Lista" tamanho="inteiro">
           <div className="indicadores">
-            <Indicador rotulo="Pagantes" valor={formatar(t.pagantes, "numero")} nota="adultos, mais de 10 anos" />
-            <Indicador rotulo="Não pagantes" valor={formatar(t.naoPagantes, "numero")} nota="crianças até 10 anos" />
-            <Indicador rotulo="Confirmados" valor={formatar(t.confirmados, "numero")} nota={`de ${t.total} convidados`} />
+            <Indicador rotulo="Pagantes" valor={formatar(t.pagantes, "numero")} nota="adultos, mais de 10 anos" href="/convidados?tipo=adulto" />
+            <Indicador rotulo="Não pagantes" valor={formatar(t.naoPagantes, "numero")} nota="crianças até 10 anos" href="/convidados?tipo=crianca" />
+            <Indicador rotulo="Confirmados" valor={formatar(t.confirmados, "numero")} nota={`de ${t.total} convidados`} href="/convidados?presenca=confirmado" />
             <Indicador
               rotulo={t.vagasRestantes >= 0 ? "Vagas livres" : "Acima do contrato"}
               valor={formatar(Math.abs(t.vagasRestantes), "numero")}
               nota={`+${t.extrasDisponiveis} extras de ${t.extrasPermitidos}`}
               classe={t.vagasRestantes < 0 ? "indicador-alerta" : ""}
+              href="/convidados"
             />
           </div>
         </Widget>
@@ -194,9 +202,9 @@ function WidgetPorId({ id, dados, hoje, email }: { id: BlocoInicio; dados: Resum
           <BarraSegmentada
             unidade="convidados"
             partes={[
-              { rotulo: "Confirmados", valor: r.confirmados, classe: "serie-1" },
-              { rotulo: "Sem resposta", valor: r.pendentes, classe: "serie-neutra" },
-              { rotulo: "Não vão", valor: r.naoVao, classe: "serie-2" },
+              { rotulo: "Confirmados", valor: r.confirmados, classe: "serie-1", href: "/convidados?presenca=confirmado" },
+              { rotulo: "Sem resposta", valor: r.pendentes, classe: "serie-neutra", href: "/convidados?presenca=pendente" },
+              { rotulo: "Não vão", valor: r.naoVao, classe: "serie-2", href: "/convidados?presenca=nao_vai" },
             ]}
           />
           <TabelaDados
@@ -214,7 +222,10 @@ function WidgetPorId({ id, dados, hoje, email }: { id: BlocoInicio; dados: Resum
             <p className="texto-suave">Ligue convidados a famílias para ver aqui.</p>
           ) : (
             <>
-              <BarrasRanking itens={dados.familias} formato="pessoas" />
+              <BarrasRanking
+                itens={dados.familias.map((f) => ({ ...f, href: f.id === "outros" ? "/familias" : `/familias/${f.id}` }))}
+                formato="pessoas"
+              />
               <TabelaDados
                 cabecalho={["Família", "Convidados", "Confirmados"]}
                 linhas={dados.familias.map((f) => [f.rotulo, f.valor, f.detalhe ?? ""])}
@@ -233,14 +244,15 @@ function WidgetPorId({ id, dados, hoje, email }: { id: BlocoInicio; dados: Resum
           ) : (
             <>
               <div className="indicadores indicadores-dois">
-                <Indicador rotulo="Pago" valor={formatarReais(tf.pago)} classe="indicador-pago" />
-                <Indicador rotulo="Falta pagar" valor={formatarReais(tf.restante)} classe="indicador-falta" />
+                <Indicador rotulo="Pago" valor={formatarReais(tf.pago)} classe="indicador-pago" href="/financeiro-casamento" />
+                <Indicador rotulo="Falta pagar" valor={formatarReais(tf.restante)} classe="indicador-falta" href="/financeiro-casamento" />
               </div>
               <Medidor
                 valor={tf.pago}
                 total={tf.valorTotal}
                 formato="reais"
                 titulo="Todos os contratos"
+                href="/financeiro-casamento"
                 classe="medidor-pago"
                 rodape={<span>{Math.round(tf.valorTotal > 0 ? (tf.pago / tf.valorTotal) * 100 : 0)}% pago de {formatarReais(tf.valorTotal)}</span>}
               />
@@ -255,6 +267,7 @@ function WidgetPorId({ id, dados, hoje, email }: { id: BlocoInicio; dados: Resum
                       total={r.contrato.valorTotal}
                       formato="reais"
                       titulo={r.contrato.nome}
+                      href={`/financeiro-casamento/${r.contrato.id}`}
                       classe="medidor-pago"
                     />
                     <span className="medidor-numero">{r.quitado ? "Quitado" : `faltam ${formatarReais(r.saldo)}`}</span>
@@ -282,7 +295,7 @@ function WidgetPorId({ id, dados, hoje, email }: { id: BlocoInicio; dados: Resum
               <Colunas
                 formato="reais"
                 rotuloValor="pagos"
-                dados={meses.map((m) => ({ rotulo: mesCurto(m.mes), titulo: nomeDoMes(m.mes), valor: m.valor, destaque: m.mes === hoje.slice(0, 7) }))}
+                dados={meses.map((m) => ({ rotulo: mesCurto(m.mes), titulo: nomeDoMes(m.mes), valor: m.valor, destaque: m.mes === hoje.slice(0, 7), href: "/financeiro-casamento" }))}
               />
               <TabelaDados cabecalho={["Mês", "Pago"]} linhas={meses.map((m) => [nomeDoMes(m.mes), formatarReais(m.valor)])} />
             </>
@@ -299,20 +312,21 @@ function WidgetPorId({ id, dados, hoje, email }: { id: BlocoInicio; dados: Resum
           ) : (
             <>
               <div className="saldos-casal">
-                <div className={`saldo-chip faixa-${casal.faixaHoje}`}>
+                <Link href="/casal" className={`saldo-chip saldo-chip-link faixa-${casal.faixaHoje}`}>
                   <span>Saldo hoje</span>
                   <strong>{formatarReais(casal.saldoHoje)}</strong>
-                </div>
-                <div className={`saldo-chip faixa-${casal.faixaFimDoMes}`}>
+                </Link>
+                <Link href="/casal" className={`saldo-chip saldo-chip-link faixa-${casal.faixaFimDoMes}`}>
                   <span>Fim do mês</span>
                   <strong>{formatarReais(casal.saldoFimDoMes)}</strong>
-                </div>
+                </Link>
               </div>
               <Medidor
                 valor={casal.diario.gastoAteOntem + casal.diario.gastoHoje}
                 total={casal.diario.orcamento}
                 formato="reais"
                 titulo="Diário usado no mês"
+                href="/casal"
                 classe="serie-2"
                 rodape={
                   <span>
@@ -345,6 +359,7 @@ function WidgetPorId({ id, dados, hoje, email }: { id: BlocoInicio; dados: Resum
                   valor: m.saldoFinal,
                   faixa: m.faixa,
                   rotuloFaixa: ROTULO_FAIXA[m.faixa],
+                  href: `/casal?mes=${m.mes}`,
                 }))}
               />
               <TabelaDados
@@ -363,7 +378,12 @@ function WidgetPorId({ id, dados, hoje, email }: { id: BlocoInicio; dados: Resum
             <p className="texto-suave">Nenhum gasto lançado neste mês.</p>
           ) : (
             <>
-              <BarrasRanking itens={casal.gastosDoMes} formato="reais" serie="serie-2" rotuloValor="no mês" />
+              <BarrasRanking
+                itens={casal.gastosDoMes.map((g) => ({ ...g, href: g.id === "outros" ? "/casal/categorias" : `/casal/categorias/${g.id}` }))}
+                formato="reais"
+                serie="serie-2"
+                rotuloValor="no mês"
+              />
               <TabelaDados cabecalho={["Categoria", "Gasto"]} linhas={casal.gastosDoMes.map((g) => [g.rotulo, formatarReais(g.valor)])} />
             </>
           )}
@@ -374,7 +394,7 @@ function WidgetPorId({ id, dados, hoje, email }: { id: BlocoInicio; dados: Resum
       return (
         <Widget id={id} titulo="Investimentos" subtitulo="Total guardado e quanto entrou por mês" href="/casal/investimentos">
           <div className="indicadores indicadores-dois">
-            <Indicador rotulo="Total investido" valor={formatarReais(casal.totalInvestido)} classe="indicador-pago" />
+            <Indicador rotulo="Total investido" valor={formatarReais(casal.totalInvestido)} classe="indicador-pago" href="/casal/investimentos" />
             <Indicador
               rotulo="Guardado este mês"
               valor={formatarReais(casal.guardadoPorMes.at(-1)?.valor ?? 0)}
@@ -386,7 +406,7 @@ function WidgetPorId({ id, dados, hoje, email }: { id: BlocoInicio; dados: Resum
                 formato="reais"
                 serie="serie-3"
                 rotuloValor="guardados"
-                dados={casal.guardadoPorMes.map((m) => ({ rotulo: mesCurto(m.mes), titulo: nomeDoMes(m.mes), valor: m.valor }))}
+                dados={casal.guardadoPorMes.map((m) => ({ rotulo: mesCurto(m.mes), titulo: nomeDoMes(m.mes), valor: m.valor, href: "/casal/investimentos" }))}
               />
               <TabelaDados cabecalho={["Mês", "Guardado"]} linhas={casal.guardadoPorMes.map((m) => [nomeDoMes(m.mes), formatarReais(m.valor)])} />
             </>

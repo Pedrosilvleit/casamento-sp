@@ -12,10 +12,10 @@ export const metadata = { title: "Convidados · Casamento S&P" };
 export default async function PaginaConvidados({
   searchParams,
 }: {
-  searchParams: Promise<{ busca?: string | string[] }>;
+  searchParams: Promise<{ busca?: string | string[]; presenca?: string; tipo?: string }>;
 }) {
   await exigirUsuario();
-  const { busca } = await searchParams;
+  const { busca, presenca, tipo } = await searchParams;
   const planilha = obterPlanilha();
   const [convidados, familias] = await Promise.all([
     listarConvidados(planilha),
@@ -39,6 +39,8 @@ export default async function PaginaConvidados({
 
       <PainelConvidados
         buscaInicial={Array.isArray(busca) ? busca[0] : busca}
+        presencaInicial={presenca === "confirmado" || presenca === "pendente" || presenca === "nao_vai" ? presenca : ""}
+        tipoInicial={tipo === "adulto" || tipo === "crianca" ? tipo : ""}
         convidados={convidados}
         familias={familias.map((f) => ({ id: f.id, nome: f.nome, lado: f.lado }))}
       />
