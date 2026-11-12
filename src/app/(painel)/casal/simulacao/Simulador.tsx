@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Icone } from "@/componentes/Icone";
 import { formatarData, formatarReais, lerValor } from "@/lib/formato";
 import {
+  dataDoFixo,
   faixaDoSaldo,
   simular,
   somarMeses,
@@ -32,7 +33,14 @@ function lerNumero(texto: string): number {
   }
 }
 
-function descreverItem(i: ItemPlano): string {
+/** Item do plano na tela: o aumento de salário guarda um resumo próprio ("R$ 3.000 → R$ 4.000"). */
+type ItemTela = ItemPlano & { resumo?: string };
+
+/** Sem fim cadastrado no salário, o aumento vale por 5 anos (cobre qualquer período da tabela). */
+const MESES_DO_AUMENTO = 60;
+
+function descreverItem(i: ItemTela): string {
+  if (i.resumo) return i.resumo;
   const valor = formatarReais(i.valor);
   if (i.forma === "unico") return `${valor} em ${formatarData(i.inicio)}`;
   if (i.forma === "parcelado") return `${valor} em ${i.vezes}x de ${formatarReais(i.valor / i.vezes)} a partir de ${formatarData(i.inicio)}`;
@@ -55,16 +63,33 @@ export function Simulador({
   opcoesMarco: OpcaoMarco[];
 }) {
   const [horizonte, setHorizonte] = useState(12);
-  const [plano, setPlano] = useState<ItemPlano[]>([]);
+  const [plano, setPlano] = useState<ItemTela[]>([]);
   const [diarioTexto, setDiarioTexto] = useState("");
 
   // Rascunho do item que está sendo montado.
   const [descricao, setDescricao] = useState("");
-  const [tipo, setTipo] = useState<TipoMovimento | "guardar">("saida");
+  const [tipo, setTipo] = useState<TipoMovimento | "guardar" | "aumento">("saida");
   const [forma, setForma] = useState<FormaPlano>("unico");
   const [valorTexto, setValorTexto] = useState("");
   const [inicio, setInicio] = useState(dados.hoje > dados.dataInicial ? dados.hoje : dados.dataInicial);
   const [vezes, setVezes] = useState(10);
+
+  // Aumento de salário: os salários são as entradas fixas que valem hoje ou mais para frente.
+  const mesAtual = dados.hoje.slice(0, 7);
+  const salarios = useMemo(
+    () => dados.fixos.filter((f) => f.tipo === "entrada" && (!f.fim || f.fim >= mesAtual)),
+    [dados.fixos, mesAtual],
+  );
+  const [salarioId, setSalarioId] = useState("");
+  const [mesAumentoTexto, setMesAumentoTexto] = useState("");
+  const salario = salarios.find((f) => f.id === salarioId) ?? salarios[0];
+  // Por padrão, o aumento começa no próximo pagamento do salário.
+  const proximoPagamento = salario
+    ? dataDoFixo(salario, mesAtual) >= dados.hoje
+      ? mesAtual
+      : somarMeses(mesAtual, 1)
+    : mesAtual;
+  const mesAumento = mesAumentoTexto || proximoPagamento;
 
   const fimDoHorizonte = useMemo(() => {
     // O mês atual entra como ponto de partida; o período termina "horizonte" meses depois dele
@@ -96,6 +121,28 @@ export function Simulador({
   const valorRascunho = lerNumero(valorTexto);
 
   function adicionar() {
+    if (tipo === "aumento") {
+      if (valorRascunho <= 0 || !salario || !mesAumento) return;
+      const ultimoMes = salario.fim || somarMeses(mesAumento, MESES_DO_AUMENTO - 1);
+      const [a1, m1] = mesAumento.split("-").map(Number);
+      const [a2, m2] = ultimoMes.split("-").map(Number);
+      const meses = (a2 - a1) * 12 + (m2 - m1) + 1;
+      if (meses <= 0) return;
+      setPlano((p) => [
+        ...p,
+        {
+          descricao: `Aumento: ${salario.descricao}`,
+          tipo: "entrada",
+          valor: valorRascunho,
+          inicio: dataDoFixo(salario, mesAumento),
+          forma: "mensal",
+          vezes: meses,
+          resumo: `${formatarReais(salario.valor)} → ${formatarReais(salario.valor + valorRascunho)} por mês a partir de ${nomeDoMes(mesAumento)}`,
+        },
+      ]);
+      setValorTexto("");
+      return;
+    }
     if (valorRascunho <= 0 || !inicio) return;
     setPlano((p) => [
       ...p,
@@ -140,7 +187,52 @@ export function Simulador({
             <input type="radio" checked={tipo === "guardar"} onChange={() => setTipo("guardar")} />
             <span><strong>Guardar</strong><small>caixinha, CDB (sai da conta)</small></span>
           </label>
+          <label>
+            <input type="radio" checked={tipo === "aumento"} onChange={() => setTipo("aumento")} />
+            <span><strong>Aumento de salário</strong><small>salário novo todo mês</small></span>
+          </label>
         </fieldset>
+        {tipo === "aumento" ? (
+          salario ? (
+            <>
+              {salarios.length > 1 && (
+                <label>
+                  Qual salário
+                  <select value={salario.id} onChange={(e) => setSalarioId(e.target.value)}>
+                    {salarios.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.descricao} ({formatarReais(f.valor)})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <p className="texto-suave">
+                {salarios.length === 1 && <>{salario.descricao}: </>}hoje <strong>{formatarReais(salario.valor)}</strong> por mês, todo dia {salario.dia}.
+              </p>
+              <div className="campos-lado">
+                <label>
+                  Valor do aumento (R$)
+                  <input value={valorTexto} onChange={(e) => setValorTexto(e.target.value)} inputMode="decimal" placeholder="ex.: 1.000,00" />
+                </label>
+                <label>
+                  A partir de
+                  <input type="month" value={mesAumento} min={mesAtual} onChange={(e) => setMesAumentoTexto(e.target.value)} />
+                </label>
+              </div>
+              {valorRascunho > 0 && (
+                <p className="texto-suave">
+                  Salário novo: <strong>{formatarReais(salario.valor + valorRascunho)}</strong> por mês.
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="texto-suave">
+              Nenhum salário cadastrado. Cadastre o salário como entrada nas contas fixas do Dia a dia para simular um aumento.
+            </p>
+          )
+        ) : (
+        <>
         <label>
           O quê
           <input value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="ex.: Lua de mel, Geladeira nova" />
@@ -171,7 +263,9 @@ export function Simulador({
         {forma === "parcelado" && valorRascunho > 0 && vezes > 0 && (
           <p className="texto-suave">{vezes}x de {formatarReais(valorRascunho / vezes)}</p>
         )}
-        <button type="button" onClick={adicionar} disabled={valorRascunho <= 0}>
+        </>
+        )}
+        <button type="button" onClick={adicionar} disabled={valorRascunho <= 0 || (tipo === "aumento" && !salario)}>
           <Icone nome="mais" tamanho={16} /> Pôr no plano
         </button>
 

@@ -4533,8 +4533,9 @@ a.saldo-chip-link:focus-visible {
 }
 
 /* Simulação: Gasto / Entrada / Guardar lado a lado; o ciclo fica embaixo do resultado */
+/* quatro tipos: 2 × 2, para nenhum ficar sozinho numa linha */
 .simulador .escolha-tipo {
-  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 @media (min-width: 960px) {
@@ -4621,4 +4622,351 @@ a.saldo-chip-link:focus-visible {
 
 .janela-acoes .botao {
   justify-content: center;
+}
+
+/* ---------- Agenda do casal ---------- */
+
+.agenda {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.agenda > * {
+  min-width: 0;
+}
+
+@media (min-width: 960px) {
+  .agenda {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .agenda-mes {
+    grid-row: span 2;
+  }
+
+  .agenda-formulario,
+  .agenda-proximos {
+    grid-column: 1 / -1;
+  }
+}
+
+.aviso-agenda {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--raio-pequeno);
+  background: var(--alerta-fundo);
+  color: var(--alerta-texto);
+  font-size: 0.9rem;
+}
+
+.agenda-mes-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.agenda-mes-topo h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  text-transform: capitalize;
+}
+
+.agenda-grade {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.agenda-semana {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+  padding-bottom: 0.2rem;
+}
+
+.agenda-celula {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.2rem;
+  min-height: 52px;
+  min-width: 0;
+  padding: 0.4rem 0 0.3rem;
+  border-radius: var(--raio-pequeno);
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--texto);
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.agenda-celula:hover {
+  background: var(--neutro-fundo);
+}
+
+.agenda-celula.fora-do-mes {
+  opacity: 0.4;
+}
+
+.agenda-celula.ocupado {
+  background: var(--neutro-fundo);
+}
+
+.agenda-celula.hoje .agenda-numero {
+  background: var(--salvia);
+  color: #fff;
+}
+
+.agenda-celula.escolhido {
+  border-color: var(--dourado);
+  background: color-mix(in srgb, var(--dourado) 14%, transparent);
+}
+
+.agenda-numero {
+  display: inline-grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 999px;
+  font-size: 0.92rem;
+}
+
+.agenda-pontos {
+  display: flex;
+  gap: 3px;
+  min-height: 7px;
+}
+
+.ponto {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--texto-suave);
+}
+
+.ponto-pedro { background: var(--salvia); }
+.ponto-sophia { background: var(--rose); }
+.ponto-medicacao { background: var(--dourado); }
+
+.agenda-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0.8rem 0 0;
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+}
+
+.agenda-legenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.agenda-dia .titulo-grupo-linha,
+.agenda-formulario .titulo-grupo-linha {
+  margin-top: 0;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.agenda-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.agenda-evento {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.7rem;
+  padding: 0.7rem 0.6rem 0.7rem 0.8rem;
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-left: 4px solid var(--texto-suave);
+}
+
+.agenda-evento-pedro { border-left-color: var(--salvia); }
+.agenda-evento-sophia { border-left-color: var(--rose); }
+.agenda-evento-medicacao { border-left-color: var(--dourado); }
+
+.agenda-evento-texto {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.agenda-evento-texto small {
+  font-size: 0.82rem;
+}
+
+.agenda-evento-acoes {
+  display: flex;
+  margin: -0.4rem -0.2rem 0 0;
+}
+
+.agenda-evento-acoes form {
+  display: contents;
+}
+
+.marcador {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--texto-suave);
+  flex-shrink: 0;
+}
+
+.marcador-pedro { background: var(--salvia); }
+.marcador-sophia { background: var(--rose); }
+.marcador-medicacao { background: var(--dourado); }
+
+.agenda-novo {
+  width: 100%;
+  justify-content: center;
+}
+
+.agenda-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+}
+
+.aviso-conflito {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--raio-pequeno);
+  background: var(--alerta-fundo);
+  color: var(--alerta-texto);
+  font-size: 0.9rem;
+}
+
+.aviso-conflito svg {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.agenda-avisos {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.agenda-avisos legend {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.4rem;
+}
+
+.agenda-avisos .fichas {
+  flex-wrap: wrap;
+}
+
+.agenda-avisos p {
+  margin: 0;
+}
+
+.agenda-personalizado {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.agenda-aviso-linha {
+  display: grid;
+  grid-template-columns: auto 4.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.agenda-aviso-linha .texto-suave {
+  font-size: 0.82rem;
+}
+
+.agenda-medicacao h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0;
+}
+
+.medicacao-situacao {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--raio-pequeno);
+  background: var(--fx-fundo);
+  color: var(--fx-texto);
+}
+
+.medicacao-situacao strong {
+  font-family: var(--fonte-titulo-pilha);
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.formulario-dose {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  margin: 0.4rem 0 0.6rem;
+}
+
+.formulario-dose > .erro {
+  grid-column: 1 / -1;
+}
+
+.formulario-dose > button[type="submit"] {
+  min-width: 0;
+}
+
+.medicacao-historico-titulo {
+  margin: 0.6rem 0 0.3rem;
+  font-size: 1rem;
+}
+
+.medicacao-historico {
+  list-style: none;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  display: grid;
+}
+
+.medicacao-historico li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.medicacao-historico li span {
+  display: grid;
+}
+
+.medicacao-historico small {
+  font-size: 0.8rem;
 }

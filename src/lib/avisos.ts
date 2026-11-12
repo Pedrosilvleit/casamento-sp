@@ -18,7 +18,7 @@ export function notificacoesConfiguradas(): boolean {
 let configurado = false;
 
 /** Envia pelo Web Push. Aparelho que respondeu 404/410 não existe mais. */
-const enviarWebPush: Enviador = async (inscricao, conteudo) => {
+export const enviarWebPush: Enviador = async (inscricao, conteudo) => {
   if (!configurado) {
     webpush.setVapidDetails(
       process.env.VAPID_CONTATO || "https://casamento-sp.vercel.app",

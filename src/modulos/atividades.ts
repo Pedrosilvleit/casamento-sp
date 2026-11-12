@@ -157,6 +157,11 @@ export async function notificarOutros(
   return enviarPara(planilha, destino, montarNotificacao(atividade), enviar);
 }
 
+/** Envia para todos os aparelhos dos dois (lembretes da agenda e da medicação). */
+export async function notificarTodos(planilha: AcessoPlanilha, conteudo: ConteudoNotificacao, enviar: Enviador) {
+  return enviarPara(planilha, await listarInscricoes(planilha), conteudo, enviar);
+}
+
 /** Envia para os aparelhos da própria pessoa (botão "enviar teste"). */
 export async function notificarProprios(
   planilha: AcessoPlanilha,
