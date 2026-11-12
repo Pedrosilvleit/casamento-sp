@@ -3,7 +3,7 @@ import { PlanilhaEmMemoria } from "@/lib/planilha/memoria";
 import { adicionarConvidado, alternarPresenca } from "./convidados";
 import { adicionarContrato, adicionarPagamento } from "./financeiro-casamento";
 import { adicionarLancamentoCasal, criarCategoriasSugeridas, listarCategorias, salvarConfigCasal } from "./casal";
-import { DATA_CASAMENTO, diasAte, montarInicio } from "./inicio";
+import { DATA_CASAMENTO, contagemRegressiva, diasAte, montarInicio } from "./inicio";
 
 describe("contagem regressiva", () => {
   it("conta os dias até o casamento, sem errar com horário de verão", () => {
@@ -68,5 +68,26 @@ describe("resumo da tela inicial", () => {
     const inicio = await montarInicio(new PlanilhaEmMemoria(), PEDRO, "2026-11-05");
     expect(inicio.buffet).toBeUndefined();
     expect(inicio.casal.configurado).toBe(false);
+  });
+});
+
+describe("contagem regressiva até as 19h do casamento", () => {
+  const as = (dataHora: string) => Date.parse(`${dataHora}-03:00`);
+
+  it("meses de calendário, dias, horas, minutos e segundos", () => {
+    expect(contagemRegressiva(as("2026-11-12T15:00:00"))).toEqual({ meses: 8, dias: 13, horas: 4, minutos: 0, segundos: 0, chegou: false });
+    expect(contagemRegressiva(as("2027-07-25T18:58:30"))).toEqual({ meses: 0, dias: 0, horas: 0, minutos: 1, segundos: 30, chegou: false });
+    // ainda não completou o mês (25/06 às 20h → 25/07 às 19h): 29 dias e 23 horas
+    expect(contagemRegressiva(as("2027-06-25T20:00:00"))).toMatchObject({ meses: 0, dias: 29, horas: 23 });
+    expect(contagemRegressiva(as("2027-06-25T19:00:00"))).toMatchObject({ meses: 1, dias: 0, horas: 0 });
+  });
+
+  it("dia 31 não pula mês (31/01 + 1 mês = 28/02)", () => {
+    expect(contagemRegressiva(as("2027-01-31T19:00:00"), "2027-03-01T19:00:00-03:00")).toMatchObject({ meses: 1, dias: 1 });
+  });
+
+  it("depois da hora: chegou", () => {
+    expect(contagemRegressiva(as("2027-07-25T19:00:00")).chegou).toBe(true);
+    expect(contagemRegressiva(as("2027-08-01T10:00:00")).chegou).toBe(true);
   });
 });

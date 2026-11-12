@@ -110,3 +110,7 @@ export function ordenarBlocos(salvo: string | undefined): BlocoInicio[] {
   });
   return ordem;
 }
+
+/** Tamanho da contagem regressiva (também por aparelho). */
+export const COOKIE_TAMANHO_CONTAGEM = "tamanho_contagem";
+export type TamanhoContagem = "grande" | "compacta";

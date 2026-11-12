@@ -12,12 +12,21 @@ import { inicioDaSemana, listarMarcadores, type Marcador } from "@/modulos/agend
 import { nomeDaPessoa } from "@/modulos/atividades";
 import { somarDias } from "@/modulos/casal-calculo";
 import { ROTULO_FAIXA } from "@/modulos/casal-calculo";
-import { DATA_CASAMENTO, diasAte, montarInicio, type ResumoInicio } from "@/modulos/inicio";
-import { BLOCOS_INICIO, COOKIE_ORDEM_INICIO, GRUPO_BLOCO, ROTULO_BLOCO, ordenarBlocos, type BlocoInicio } from "@/modulos/preferencias";
+import { montarInicio, type ResumoInicio } from "@/modulos/inicio";
+import {
+  BLOCOS_INICIO,
+  COOKIE_ORDEM_INICIO,
+  COOKIE_TAMANHO_CONTAGEM,
+  GRUPO_BLOCO,
+  ROTULO_BLOCO,
+  ordenarBlocos,
+  type BlocoInicio,
+} from "@/modulos/preferencias";
 import { alternarBlocoAcao } from "./acoes-inicio";
 import { AgendaSemana } from "./agenda/AgendaSemana";
 import { mesCurto, nomeDoMes, Saldo } from "./casal/componentes";
 import { LinhaVagas } from "./convidados/ResumoConvidados";
+import { ContagemCasamento } from "./ContagemCasamento";
 import { OrdenarWidgets } from "./OrdenarWidgets";
 
 export const metadata = { title: "Início · Casamento S&P" };
@@ -109,17 +118,25 @@ export default async function PaginaInicio() {
   const dados = await montarInicio(obterPlanilha(), email, hoje);
   const { visibilidade } = dados;
   // A ordem é do aparelho (cookie); o que aparece ou não é da conta (planilha).
-  const ordem = ordenarBlocos((await cookies()).get(COOKIE_ORDEM_INICIO)?.value);
+  const biscoitos = await cookies();
+  const ordem = ordenarBlocos(biscoitos.get(COOKIE_ORDEM_INICIO)?.value);
+  const tamanhoContagem = biscoitos.get(COOKIE_TAMANHO_CONTAGEM)?.value === "compacta" ? "compacta" : "grande";
   const visiveis = ordem.filter((b) => visibilidade[b]);
   const escondidos = BLOCOS_INICIO.filter((b) => !visibilidade[b]);
   const agenda = visibilidade.agenda_semana ? await carregarAgendaSemana(hoje) : null;
 
   return (
     <div className="inicio">
+      {/* A contagem fica sempre em primeiro: não entra no arraste. */}
+      {visibilidade.contagem && (
+        <div className="painel-fixo">
+          <ContagemCasamento agoraServidor={Date.now()} tamanhoInicial={tamanhoContagem} />
+        </div>
+      )}
       <OrdenarWidgets
         todos={ordem}
         padrao={[...BLOCOS_INICIO]}
-        itens={visiveis.map((id) => ({
+        itens={visiveis.filter((id) => id !== "contagem").map((id) => ({
           id,
           tamanho: TAMANHO_BLOCO[id],
           rotulo: ROTULO_BLOCO[id],
@@ -217,36 +234,8 @@ function WidgetPorId({
         </Widget>
       );
 
-    case "contagem": {
-      const dias = diasAte(DATA_CASAMENTO, hoje);
-      const [ano, mes, dia] = DATA_CASAMENTO.split("-");
-      return (
-        <section className="contagem-casamento widget widget-inteiro" aria-label="Contagem para o casamento">
-          <form action={alternarBlocoAcao} className="contagem-fechar">
-            <input type="hidden" name="bloco" value="contagem" />
-            <input type="hidden" name="visivel" value="nao" />
-            <button type="submit" className="botao-icone widget-fechar" aria-label="Esconder a contagem" title="Esconder do início">
-              <Icone nome="fechar" tamanho={16} />
-            </button>
-          </form>
-          <p className="sobretitulo">Sophia &amp; Pedro</p>
-          {dias > 0 ? (
-            <>
-              <p className="contagem-numero">
-                {dias}
-                <small>{dias === 1 ? " dia" : " dias"}</small>
-              </p>
-              <p className="contagem-texto">para o grande dia</p>
-            </>
-          ) : (
-            <p className="contagem-numero contagem-hoje">{dias === 0 ? "É hoje!" : "Casados!"}</p>
-          )}
-          <p className="contagem-data">
-            {dia} · {mes} · {ano}
-          </p>
-        </section>
-      );
-    }
+    case "contagem":
+      return null; // fica fora da grade (sempre em primeiro), ver ContagemCasamento
 
     case "convidados_numeros":
       return (

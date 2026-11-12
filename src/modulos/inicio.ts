@@ -24,6 +24,58 @@ import { lerVisibilidade, type Visibilidade } from "./preferencias";
 
 /** Data do casamento (ISO). */
 export const DATA_CASAMENTO = "2027-07-25";
+/** Início da cerimônia (horário de São Paulo). */
+export const HORA_CASAMENTO = "19:00";
+/** O instante do "sim", para a contagem regressiva. */
+export const MOMENTO_CASAMENTO = `${DATA_CASAMENTO}T${HORA_CASAMENTO}:00-03:00`;
+
+export interface Contagem {
+  meses: number;
+  dias: number;
+  horas: number;
+  minutos: number;
+  segundos: number;
+  /** O momento já chegou. */
+  chegou: boolean;
+}
+
+/** São Paulo é sempre UTC−3 (sem horário de verão desde 2019). */
+const FUSO_MS = 3 * 60 * 60 * 1000;
+
+/** Soma meses no relógio de São Paulo; dia 31 num mês de 30 dias vira dia 30. */
+function somarMesesLocal(local: Date, n: number): Date {
+  const d = new Date(local.getTime());
+  const dia = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + n);
+  const ultimo = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(dia, ultimo));
+  return d;
+}
+
+/**
+ * Quanto falta de `agora` até `alvo`, em meses de calendário + dias, horas, minutos e segundos
+ * (como no relógio: de 12/11 15:00 a 25/07 19:00 são 8 meses, 13 dias e 4 horas).
+ */
+export function contagemRegressiva(agora: number, alvo: string = MOMENTO_CASAMENTO): Contagem {
+  const fim = Date.parse(alvo);
+  if (agora >= fim) return { meses: 0, dias: 0, horas: 0, minutos: 0, segundos: 0, chegou: true };
+  const localAgora = new Date(agora - FUSO_MS);
+  const localFim = new Date(fim - FUSO_MS);
+  let meses = (localFim.getUTCFullYear() - localAgora.getUTCFullYear()) * 12 + (localFim.getUTCMonth() - localAgora.getUTCMonth());
+  let marco = somarMesesLocal(localAgora, meses);
+  while (meses > 0 && marco.getTime() > localFim.getTime()) {
+    meses--;
+    marco = somarMesesLocal(localAgora, meses);
+  }
+  let resto = Math.floor((localFim.getTime() - marco.getTime()) / 1000);
+  const dias = Math.floor(resto / 86_400);
+  resto -= dias * 86_400;
+  const horas = Math.floor(resto / 3600);
+  resto -= horas * 3600;
+  const minutos = Math.floor(resto / 60);
+  return { meses, dias, horas, minutos, segundos: resto - minutos * 60, chegou: false };
+}
 
 /** Dias inteiros de `hoje` até `data` (ambas ISO). Negativo se já passou. */
 export function diasAte(data: string, hoje: string): number {
