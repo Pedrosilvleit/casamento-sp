@@ -981,6 +981,98 @@ html:has(.cv) {
   filter: grayscale(1) sepia(0.18) contrast(0.95);
 }
 
+/* ---------------------------------------------------------------- aviso do volume */
+/* Cartãozinho por cima do envelope: papel branco, moldura dupla dourada, texto preto e OK dourado. */
+.cv-aviso-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 0 8%;
+  background: rgb(40 32 22 / 0.18);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: aviso-fundo-entra 0.8s var(--c-curva) both;
+}
+
+.cv-aviso-fundo[data-estado="saindo"] {
+  opacity: 0;
+  transition: opacity 0.45s var(--c-curva);
+}
+
+.cv-aviso {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  max-width: calc(270 * var(--u));
+  padding: calc(34 * var(--u)) calc(30 * var(--u)) calc(28 * var(--u));
+  box-sizing: border-box;
+  background: #fff;
+  box-shadow:
+    0 calc(20 * var(--u)) calc(50 * var(--u)) rgb(70 60 45 / 0.18),
+    inset 0 0 0 calc(8 * var(--u)) #fff,
+    inset 0 0 0 calc(9 * var(--u)) rgb(179 154 106 / 0.55),
+    inset 0 0 0 calc(11 * var(--u)) #fff,
+    inset 0 0 0 calc(12 * var(--u)) rgb(179 154 106 / 0.25);
+  text-align: center;
+  animation: aviso-entra 0.9s var(--c-curva) both;
+}
+
+.cv-aviso-fundo[data-estado="saindo"] .cv-aviso {
+  transform: translateY(calc(8 * var(--u)));
+  transition: transform 0.45s var(--c-curva);
+}
+
+.cv-aviso-icone {
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  fill: none;
+  stroke: var(--c-bronze);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cv-aviso-titulo {
+  margin: calc(12 * var(--u)) 0 0;
+  font-family: var(--c-serifa);
+  font-weight: 500;
+  font-size: calc(26 * var(--u));
+  line-height: 1.15;
+  color: var(--c-tinta);
+}
+
+.cv-aviso-texto {
+  margin: calc(6 * var(--u)) 0 0;
+  font-family: var(--c-serifa);
+  font-style: italic;
+  font-size: calc(16 * var(--u));
+  line-height: 1.45;
+  color: var(--c-tinta);
+}
+
+.cv-aviso .cv-aviso-ok {
+  min-width: calc(120 * var(--u));
+  min-height: calc(42 * var(--u));
+  margin-top: calc(20 * var(--u));
+}
+
+@keyframes aviso-fundo-entra {
+  from { opacity: 0; }
+}
+
+@keyframes aviso-entra {
+  from { opacity: 0; transform: translateY(calc(12 * var(--u))) scale(0.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-aviso-fundo,
+  .cv-aviso {
+    animation: none;
+  }
+}
+
 /* ---------------------------------------------------------------- música */
 /* Botão redondo no canto de baixo, no dourado do selo; fica atrás do envelope até ele abrir. */
 .cv-musica {

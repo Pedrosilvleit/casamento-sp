@@ -181,3 +181,4 @@ O Pedro pediu os textos espalhados pela página toda, não só no centro, em tod
   - Ao tocar em "Enviar resposta" com alguém em "Confirmo", pula para 1:34 (`MOMENTO_CONFIRMOU` em `musica.ts`). O pulo acontece no próprio toque, antes da resposta do servidor, porque o celular exige.
   - Um botão redondo dourado no canto de baixo (`BotaoMusica`) pausa e volta a tocar. Quem pausou não tem a música religada sozinha ao confirmar.
 - **Correção:** na busca enquanto digita, um resultado único não aparecia (a lista só era mostrada com 2 ou mais). Agora aparece "É você?" ou "É a sua família?".
+- **Aviso do volume** (`AvisoVolume.tsx`): ao entrar no site, aparece por cima do envelope um cartãozinho com papel branco, moldura dupla dourada, alto-falante bronze, "Aumente o volume" e "para ter toda a experiência do nosso convite.", e o botão OK dourado. Só informa: o OK apenas fecha. Aparece uma vez por visita (`sessionStorage`).

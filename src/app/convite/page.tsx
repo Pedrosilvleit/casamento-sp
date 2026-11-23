@@ -4,6 +4,7 @@ import { abrirConvite, primeiroNome, type GrupoConvite } from "@/modulos/convite
 import { CONVITE, linkAgenda, linkGoogleMaps, linkMapaEmbutido, linkWaze } from "@/modulos/convite-info";
 import { Confirmacao } from "./Confirmacao";
 import { ContagemPlacas } from "./ContagemPlacas";
+import { AvisoVolume } from "./AvisoVolume";
 import { BotaoMusica } from "./BotaoMusica";
 import { Capa } from "./Capa";
 import { Caligrafia, LogoPS, Papel } from "./Ornamentos";
@@ -127,6 +128,7 @@ export default async function PaginaConvite({ searchParams }: { searchParams: Pr
 
   return (
     <div className="cv">
+      <AvisoVolume />
       <BotaoMusica />
       <Capa destinatario={grupo ? nomeNoEnvelope(grupo) : undefined} carta={<CartaoConvite grupo={grupo} />} />
 
