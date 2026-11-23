@@ -377,6 +377,7 @@ html.convite-travado body {
 .cv-cartao,
 .cv-mensagem,
 .cv-contagem-pagina,
+.cv-local,
 .cv-confirmar {
   background: #fff;
   box-shadow:
@@ -514,14 +515,6 @@ html.convite-travado body {
   font-style: italic;
   font-size: calc(19 * var(--u));
   color: var(--c-suave);
-}
-
-.cv-contagem {
-  margin: calc(4 * var(--u)) 0 calc(26 * var(--u));
-  font-size: calc(10 * var(--u));
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--c-tinta);
 }
 
 /* Todos os botões no dourado do selo de cera (tons tirados de selo.png):
@@ -782,6 +775,112 @@ html.convite-travado body {
   font-family: var(--c-caligrafia);
   font-size: calc(54 * var(--u));
   color: var(--c-tinta);
+}
+
+/* ---------------------------------------------------------------- local */
+/* Quarta "tela": o nome do local, o endereço, os botões do Maps e do Waze e o mapa.
+   No celular, tudo em coluna (o mapa embaixo); na tela deitada, o texto à esquerda e o mapa à direita. */
+
+.cv-local {
+  width: 100%;
+  min-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(34 * var(--u));
+  margin-bottom: 4dvh;
+  padding: calc(60 * var(--u)) 8%;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.cv-local-texto {
+  width: 100%;
+  max-width: calc(300 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cv-local-texto h2 {
+  margin: calc(10 * var(--u)) 0 0;
+  font-family: var(--c-serifa);
+  font-weight: 500;
+  font-size: calc(34 * var(--u));
+  line-height: 1.1;
+  color: var(--c-tinta);
+}
+
+.cv-local-nome {
+  margin: calc(18 * var(--u)) 0 0;
+  font-family: var(--c-caligrafia);
+  font-size: calc(46 * var(--u));
+  line-height: 1.15;
+  color: var(--c-tinta);
+}
+
+.cv-local-endereco {
+  display: grid;
+  gap: calc(2 * var(--u));
+  margin: calc(10 * var(--u)) 0 0;
+  font-family: var(--c-serifa);
+  font-style: normal;
+  font-size: calc(17 * var(--u));
+  line-height: 1.5;
+  color: var(--c-tinta);
+}
+
+.cv-local-endereco:empty {
+  display: none;
+}
+
+.cv-local-quando {
+  margin: calc(12 * var(--u)) 0 calc(28 * var(--u));
+  font-family: var(--c-serifa);
+  font-style: italic;
+  font-size: calc(17 * var(--u));
+  color: var(--c-tinta);
+}
+
+.cv-local-chamada {
+  margin: calc(26 * var(--u)) 0 calc(14 * var(--u));
+  font-size: calc(10 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--c-tinta);
+}
+
+.cv-local-botoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(10 * var(--u));
+  width: 100%;
+}
+
+.cv-local-botoes .cv-botao {
+  padding: 0 calc(10 * var(--u));
+  letter-spacing: 0.18em;
+}
+
+/* O mapa: em tons de papel (sem as cores do Google), com o fio dourado em volta */
+.cv-local-mapa {
+  position: relative;
+  width: 100%;
+  max-width: calc(300 * var(--u));
+  aspect-ratio: 4 / 3;
+  padding: calc(6 * var(--u));
+  border: 1px solid rgb(179 154 106 / 0.6);
+  box-sizing: border-box;
+}
+
+.cv-local-mapa iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  filter: grayscale(1) sepia(0.18) contrast(0.95);
 }
 
 /* ---------------------------------------------------------------- confirmação */
@@ -1268,6 +1367,41 @@ html.convite-travado body {
 
   .cv-quando-dia {
     font-size: calc(64 * var(--u));
+  }
+
+  /* Local: texto à esquerda, mapa à direita, com o fio dourado vertical entre eles. */
+  .cv-local {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    grid-template-areas: "texto divisor mapa";
+    align-items: center;
+    column-gap: 6%;
+    padding: calc(60 * var(--u)) 7%;
+  }
+
+  .cv-local::before {
+    content: "";
+    grid-area: divisor;
+    align-self: stretch;
+    margin: calc(40 * var(--u)) 0;
+    background: linear-gradient(transparent, var(--c-ouro), transparent);
+  }
+
+  .cv-local-texto {
+    grid-area: texto;
+    justify-self: center;
+    max-width: calc(380 * var(--u));
+  }
+
+  .cv-local-texto h2 {
+    font-size: calc(44 * var(--u));
+  }
+
+  .cv-local-mapa {
+    grid-area: mapa;
+    justify-self: center;
+    max-width: calc(440 * var(--u));
+    aspect-ratio: 4 / 5;
   }
 
   /* Contagem: o texto mais largo e as placas maiores */

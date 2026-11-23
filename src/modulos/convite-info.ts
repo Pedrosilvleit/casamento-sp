@@ -12,8 +12,10 @@ export const CONVITE = {
   hora: HORA_CASAMENTO,
   /** Frase do convite. */
   chamada: "Com alegria, convidamos você para celebrar o nosso casamento",
-  /** Lugar que vai no "Adicionar à agenda". */
+  /** Nome do lugar: vai na página do local e no "Adicionar à agenda". */
   local: "Casa Helenya", // A CONFIRMAR
+  /** Endereço do local, uma linha por item (página do local e links do Maps e do Waze). */
+  endereco: ["Av. Paes de Barros, 3670", "Vila Prudente, São Paulo – SP"] as readonly string[], // A CONFIRMAR (achado no Google Maps)
   /** Data-limite para responder (ISO). */
   prazoResposta: "2027-06-25", // A CONFIRMAR
   /** Mensagem do casal (segunda página), um item por parágrafo. Assinada "Com carinho, Pedro & Sophia". */
@@ -38,6 +40,26 @@ export const CONVITE = {
   },
 } as const;
 
+/** O que os mapas procuram: o nome do local e o endereço, quando houver. */
+export function buscaDoLocal(): string {
+  return [CONVITE.local, ...CONVITE.endereco].join(", ");
+}
+
+/** Abre o local no Google Maps (no celular, no app, se estiver instalado). */
+export function linkGoogleMaps(): string {
+  return `https://www.google.com/maps/search/?api=1&${new URLSearchParams({ query: buscaDoLocal() })}`;
+}
+
+/** Abre o Waze já com a rota até o local. */
+export function linkWaze(): string {
+  return `https://waze.com/ul?${new URLSearchParams({ q: buscaDoLocal(), navigate: "yes" })}`;
+}
+
+/** Mapa do Google embutido na página (não precisa de chave). */
+export function linkMapaEmbutido(): string {
+  return `https://www.google.com/maps?${new URLSearchParams({ q: buscaDoLocal(), output: "embed" })}`;
+}
+
 /** Link "Adicionar ao Google Agenda" com o casamento (4 horas, a partir do horário de Brasília). */
 export function linkAgenda(): string {
   const inicio = new Date(`${CONVITE.data}T${CONVITE.hora}:00-03:00`);
@@ -47,7 +69,7 @@ export function linkAgenda(): string {
     action: "TEMPLATE",
     text: "Casamento Pedro & Sophia",
     dates: `${utc(inicio)}/${utc(fim)}`,
-    location: CONVITE.local,
+    location: buscaDoLocal(),
     details: "Mal podemos esperar para celebrar com você.",
   });
   return `https://calendar.google.com/calendar/render?${p}`;

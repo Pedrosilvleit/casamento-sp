@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { obterPlanilha } from "@/lib/planilha";
 import { abrirConvite, primeiroNome, type GrupoConvite } from "@/modulos/convite";
-import { CONVITE, linkAgenda } from "@/modulos/convite-info";
-import { MOMENTO_CASAMENTO } from "@/modulos/inicio";
+import { CONVITE, linkAgenda, linkGoogleMaps, linkMapaEmbutido, linkWaze } from "@/modulos/convite-info";
 import { Confirmacao } from "./Confirmacao";
-import { Contagem } from "./Contagem";
 import { ContagemPlacas } from "./ContagemPlacas";
 import { Capa } from "./Capa";
 import { Caligrafia, LogoPS, Papel } from "./Ornamentos";
@@ -32,6 +30,11 @@ function dataPorExtenso(iso: string) {
   return { dia: d, mes: MESES[m - 1], ano: a, semana };
 }
 
+/** "19:00" → "19h"; "19:30" → "19h30". */
+function horaPorExtenso(hora: string): string {
+  return hora.replace(":00", "h").replace(":", "h");
+}
+
 /** Nome que vai no envelope ("Para Família Souza") quando o convidado chega pelo link pessoal. */
 function nomeNoEnvelope(grupo: GrupoConvite): string {
   return grupo.familia || grupo.membros[0]?.nome || "";
@@ -54,6 +57,7 @@ export default async function PaginaConvite({ searchParams }: { searchParams: Pr
     }
   }
   const prazo = dataPorExtenso(CONVITE.prazoResposta);
+  const quando = dataPorExtenso(CONVITE.data);
   const varios = Boolean(grupo && grupo.membros.length > 1);
 
   return (
@@ -105,6 +109,43 @@ export default async function PaginaConvite({ searchParams }: { searchParams: Pr
           </div>
           <div className="cv-fio" aria-hidden="true" />
           <ContagemPlacas agoraServidor={Date.now()} />
+        </Revelar>
+
+        {/* ---------- local: endereço, mapa e os botões do Maps e do Waze ---------- */}
+        <Revelar as="section" className="cv-local" id="local">
+          <div className="cv-local-texto">
+            <p className="cv-sobretitulo">Cerimônia e recepção</p>
+            <h2>Onde vamos celebrar</h2>
+            <p className="cv-local-nome">
+              <Caligrafia texto={CONVITE.local} />
+            </p>
+            <address className="cv-local-endereco">
+              {CONVITE.endereco.map((linha) => (
+                <span key={linha}>{linha}</span>
+              ))}
+            </address>
+            <p className="cv-local-quando">
+              {quando.dia} de {quando.mes} de {quando.ano}, às {horaPorExtenso(CONVITE.hora)}
+            </p>
+            <div className="cv-fio" aria-hidden="true" />
+            <p className="cv-local-chamada">Como chegar</p>
+            <div className="cv-local-botoes">
+              <a className="cv-botao" href={linkGoogleMaps()} target="_blank" rel="noreferrer">
+                Google Maps
+              </a>
+              <a className="cv-botao" href={linkWaze()} target="_blank" rel="noreferrer">
+                Waze
+              </a>
+            </div>
+          </div>
+          <div className="cv-local-mapa">
+            <iframe
+              src={linkMapaEmbutido()}
+              title={`Mapa: ${CONVITE.local}`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
         </Revelar>
 
         {/* ---------- confirmação ---------- */}
@@ -166,7 +207,7 @@ function CartaoConvite({ grupo }: { grupo: GrupoConvite | null }) {
         </span>
       </h1>
 
-      {/* embaixo: a data em bloco de convite, a hora e a contagem */}
+      {/* embaixo: a data em bloco de convite e a hora */}
       <div className="cv-faixa cv-faixa-base">
         <p className="cv-quando">
           <span className="cv-quando-lado">{data.semana}</span>
@@ -177,8 +218,7 @@ function CartaoConvite({ grupo }: { grupo: GrupoConvite | null }) {
             {data.ano}
           </span>
         </p>
-        <p className="cv-hora">às {CONVITE.hora.replace(":00", "h").replace(":", "h")}</p>
-        <Contagem momento={MOMENTO_CASAMENTO} />
+        <p className="cv-hora">às {horaPorExtenso(CONVITE.hora)}</p>
       </div>
     </>
   );
