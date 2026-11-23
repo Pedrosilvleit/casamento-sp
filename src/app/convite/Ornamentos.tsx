@@ -1,6 +1,6 @@
 /*
  * Peças do convite, tiradas das referências (referencia/site_casamento):
- * - Convite_Inicial: o papel com copos-de-leite em relevo (public/convite/papel.webp: bordas recortadas, ampliada 2× com nitidez);
+ * - Convite_Inicial: o papel com copos-de-leite em relevo (public/convite/papel.webp: bordas recortadas, ampliada 2× com Lanczos e nitidez leve, e ao lado a mesma foto espelhada, para repetir sem emenda em tela larga);
  * - Selo: cera dourada com dois copos-de-leite (public/convite/selo.png, recortado sem fundo);
  * - Logo Casamento: o P&S (public/convite/logo-ps.png, usado como máscara).
  */
@@ -8,7 +8,7 @@
 export const PAPEL = "/convite/papel.webp";
 export const SELO = "/convite/selo.png";
 
-/** O papel da referência Convite_Inicial, cobrindo a área toda (sem distorcer). */
+/** O papel da referência Convite_Inicial: a foto inteira pela altura da tela, repetida espelhada nos lados. */
 export function Papel({ className = "" }: { className?: string }) {
   return <div className={`papel ${className}`} aria-hidden="true" />;
 }

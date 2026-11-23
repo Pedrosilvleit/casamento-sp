@@ -71,7 +71,10 @@ html.convite-travado body {
 .papel {
   position: absolute;
   inset: 0;
-  background: #eeeae3 url("/convite/papel.webp") center / cover no-repeat;
+  /* papel.webp = a foto (1410 × 2400) e, ao lado, ela espelhada. A foto cabe sempre pela altura
+     da tela, sem ampliar além do que a imagem tem; na largura, repete espelhada (sem emenda).
+     A foto original fica centralizada: 1410 / 2400 × 100dvh = 58,75dvh de largura. */
+  background: #eeeae3 url("/convite/papel.webp") calc(50vw - 29.375dvh) 50% / auto 100% repeat-x;
 }
 
 /* ---------------------------------------------------------------- envelope */
