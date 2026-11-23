@@ -25,10 +25,10 @@ export const CONVITE = {
     "Ter vocês conosco tornará esse momento ainda mais inesquecível. Mal podemos esperar para compartilhar essa felicidade!",
   ],
   /**
-   * Foto do casal ao lado da mensagem (em public/convite). A CONFIRMAR: foto do pré-wedding.
-   * Enquanto for null, o arco mostra o papel do convite com o logo P&S.
+   * Foto do casal no arco, ao lado da mensagem: referencia/site_casamento/foto_p2.jpg, recortada
+   * em 4:5 no casal (public/convite/casal.webp). Com null, o arco mostra o papel com o logo P&S.
    */
-  fotoCasal: null as string | null,
+  fotoCasal: "/convite/casal.webp" as string | null,
   /** Página da contagem regressiva: título, parágrafos e a frase final (em caligrafia). */
   contagem: {
     titulo: "O grande dia está chegando!",

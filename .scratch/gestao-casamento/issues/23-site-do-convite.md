@@ -193,3 +193,10 @@ O Pedro pediu os textos espalhados pela página toda, não só no centro, em tod
   - **Circunflexo dos títulos** ("Você vem?"): na Cormorant o acento fica alto e solto, então ê, â e ô dos títulos vêm da EB Garamond (componente `Titulo`, classe `.acento-legivel`).
   - O "N" redondo no canto dos prints é o indicador do Next.js em desenvolvimento; não aparece no site publicado.
 - **Rolagem no celular "pulando" (23/11/2026):** o convite usava dvh em tudo, inclusive no `--u`. No celular, a barra de endereço some ao descer e volta ao subir, e o dvh muda junto: fontes, cartões e espaços mudavam de tamanho no meio do gesto. Agora tudo usa `var(--vh)`, que é `1svh` (altura pequena, fixa) ou `1vh` em navegador sem svh. **Regra:** não usar dvh no convite.
+- **Foto do casal no arco** (página 2): `referencia/site_casamento/foto_p2.jpg`, recortada em 4:5 no casal, em `public/convite/casal.webp` (`CONVITE.fotoCasal`).
+- **Mural "Nossos momentos"** (`.cv-mural`, entre a mensagem e a contagem; `MuralFotos.tsx`):
+  - polaroides brancas com fita dourada, levemente inclinadas, sobre um quadro de papel claro (2 colunas no celular, 4 no computador);
+  - ao aparecerem na tela, cada polaroide "pousa", caindo girando de leve e assentando com mola; no computador, passar o mouse endireita e levanta a foto;
+  - tocar numa foto abre a foto grande, sobre fundo de papel (nunca escuro), com zoom lento, setas douradas, contador "02 / 12", deslizar para os lados, puxar para baixo para fechar e teclado (setas e Esc).
+  - **Sem baixar:** sem menu da imagem (botão direito e toque longo), sem arrastar, e a imagem não recebe o toque (`pointer-events: none` e `-webkit-touch-callout: none`). Captura de tela não dá para impedir.
+  - **Fotos:** `node scripts/fotos-convite.mjs [pasta]` (padrão `referencia/Fotos_teste`) gera `public/convite/fotos/NN-mini.webp` (900 px) e `NN.webp` (2200 px), sem os dados EXIF, e a lista `src/modulos/convite-fotos.ts`. As 12 fotos de teste ocupam 3,9 MB, contra cerca de 150 MB dos originais.

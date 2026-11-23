@@ -386,6 +386,7 @@ html.convite-travado body {
 /* Moldura dupla fina, a mesma no convite e na confirmação */
 .cv-cartao,
 .cv-mensagem,
+.cv-mural,
 .cv-contagem-pagina,
 .cv-local,
 .cv-confirmar {
@@ -604,6 +605,12 @@ html.convite-travado body {
   pointer-events: none;
 }
 
+.cv-mensagem-foto img {
+  pointer-events: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
 .cv-mensagem-foto img,
 .cv-mensagem-foto-vazia {
   position: absolute;
@@ -758,6 +765,304 @@ html.convite-travado body {
   opacity: 0.55;
 }
 
+/* ---------------------------------------------------------------- mural de fotos */
+/* "Nossos momentos": polaroides brancas com fita dourada, inclinadas como num mural montado à mão.
+   Ao aparecer na tela, cada uma pousa (cai girando de leve e assenta). Tocar abre a foto grande. */
+
+.cv-mural {
+  width: 100%;
+  margin-bottom: calc(4 * var(--vh));
+  padding: calc(56 * var(--u)) 6% calc(64 * var(--u));
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.cv-mural-titulo h2 {
+  margin: calc(10 * var(--u)) 0 0;
+  font-family: var(--c-serifa);
+  font-weight: 500;
+  font-size: calc(38 * var(--u));
+  line-height: 1.1;
+  color: var(--c-tinta);
+}
+
+.cv-mural-dica {
+  margin: calc(8 * var(--u)) 0 0;
+  font-family: var(--c-serifa);
+  font-style: italic;
+  font-size: calc(15 * var(--u));
+  color: var(--c-tinta);
+}
+
+/* Colunas como um mural (as fotos em pé e deitadas se encaixam) */
+.cv-mural-quadro {
+  columns: 2;
+  column-gap: calc(18 * var(--u));
+  margin-top: calc(30 * var(--u));
+  padding: calc(26 * var(--u)) calc(14 * var(--u)) calc(4 * var(--u));
+  border-radius: 2px;
+  background: #f3efe7;
+  box-shadow: inset 0 0 0 1px rgb(179 154 106 / 0.25), inset 0 calc(2 * var(--u)) calc(14 * var(--u)) rgb(70 60 45 / 0.06);
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.cv-polaroid {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0 0 calc(24 * var(--u));
+  padding: calc(7 * var(--u)) calc(7 * var(--u)) calc(26 * var(--u));
+  border: 0;
+  border-radius: 1px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(70 60 45 / 0.06),
+    0 calc(1 * var(--u)) calc(3 * var(--u)) rgb(70 60 45 / 0.16),
+    0 calc(10 * var(--u)) calc(24 * var(--u)) rgb(70 60 45 / 0.16);
+  break-inside: avoid;
+  cursor: zoom-in;
+  opacity: 0;
+  transform: translateY(calc(-26 * var(--u))) rotate(calc(var(--giro) * 3)) scale(1.06);
+  transition:
+    transform 0.5s var(--c-curva),
+    box-shadow 0.5s var(--c-curva);
+}
+
+.cv-polaroid.pousou {
+  opacity: 1;
+  transform: rotate(var(--giro));
+  animation: polaroid-pousa 0.95s cubic-bezier(0.3, 1.35, 0.45, 1) var(--atraso) backwards;
+}
+
+@keyframes polaroid-pousa {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-26 * var(--u))) rotate(calc(var(--giro) * 3)) scale(1.06);
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
+.cv-polaroid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Fita dourada translúcida prendendo a foto */
+.cv-polaroid-fita {
+  position: absolute;
+  z-index: 1;
+  top: calc(-9 * var(--u));
+  left: 50%;
+  width: calc(54 * var(--u));
+  height: calc(18 * var(--u));
+  translate: -50% 0;
+  rotate: calc(var(--giro) * -1.4);
+  background: linear-gradient(180deg, rgb(240 193 139 / 0.62), rgb(217 168 111 / 0.55));
+  box-shadow: 0 1px 2px rgb(94 61 15 / 0.12);
+  clip-path: polygon(3% 0, 97% 4%, 100% 100%, 0 96%);
+}
+
+@media (hover: hover) {
+  .cv-polaroid.pousou:hover {
+    z-index: 2;
+    transform: rotate(0deg) translateY(calc(-5 * var(--u))) scale(1.04);
+    box-shadow:
+      0 calc(2 * var(--u)) calc(4 * var(--u)) rgb(70 60 45 / 0.12),
+      0 calc(18 * var(--u)) calc(36 * var(--u)) rgb(70 60 45 / 0.2);
+  }
+}
+
+.cv-polaroid:active {
+  transform: rotate(0deg) scale(0.98);
+}
+
+/* ---------- a foto grande ---------- */
+/* Fundo de papel (o convite nunca tem tela escura), a foto numa moldura branca, com um zoom lento. */
+.cv-foto-aberta {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 64px) 16px calc(env(safe-area-inset-bottom, 0px) + 86px);
+  background: rgb(245 242 236 / 0.97);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  user-select: none;
+  animation: foto-fundo-entra 0.35s var(--c-curva) both;
+}
+
+.cv-foto-aberta[data-saindo="true"] {
+  opacity: 0;
+  transition: opacity 0.28s var(--c-curva);
+}
+
+.cv-foto-moldura {
+  margin: 0;
+  padding: 10px 10px 34px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgb(70 60 45 / 0.22), 0 2px 6px rgb(70 60 45 / 0.12);
+  overflow: hidden;
+  animation: foto-abre 0.5s var(--c-curva) both;
+}
+
+.cv-foto-moldura[data-direcao="proxima"] {
+  animation-name: foto-vem-da-direita;
+}
+
+.cv-foto-moldura[data-direcao="anterior"] {
+  animation-name: foto-vem-da-esquerda;
+}
+
+.cv-foto-moldura img {
+  display: block;
+  max-width: calc(100vw - 52px);
+  max-height: calc(100 * var(--vh) - 200px);
+  width: auto;
+  height: auto;
+  pointer-events: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  animation: foto-zoom-lento 9s ease-out both;
+}
+
+.cv-foto-contador {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 34px);
+  margin: 0;
+  translate: -50% 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  color: var(--c-tinta);
+}
+
+.cv-foto-contador span {
+  color: var(--c-bronze);
+}
+
+/* Botões redondos no dourado do selo */
+.cv-foto-botao {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid var(--c-bronze);
+  border-radius: 50%;
+  background: var(--c-ouro-selo);
+  box-shadow: inset 0 0 0 2px rgb(255 240 210 / 0.55), 0 4px 12px rgb(94 61 15 / 0.2);
+  color: #111;
+  cursor: pointer;
+}
+
+.cv-foto-botao svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cv-foto-fechar {
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  right: 16px;
+}
+
+.cv-foto-anterior,
+.cv-foto-proxima {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+}
+
+.cv-foto-anterior {
+  left: 20px;
+}
+
+.cv-foto-proxima {
+  right: 20px;
+}
+
+/* No computador, as setas ficam nas laterais, no meio da altura */
+@media (min-width: 800px) {
+  .cv-foto-aberta {
+    padding: 56px 110px;
+  }
+
+  .cv-foto-moldura img {
+    max-width: calc(100vw - 260px);
+    max-height: calc(100 * var(--vh) - 150px);
+  }
+
+  .cv-foto-anterior,
+  .cv-foto-proxima {
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
+    width: 54px;
+    height: 54px;
+  }
+
+  .cv-foto-anterior {
+    left: 32px;
+  }
+
+  .cv-foto-proxima {
+    right: 32px;
+  }
+}
+
+@keyframes foto-fundo-entra {
+  from { opacity: 0; }
+}
+
+@keyframes foto-abre {
+  from { opacity: 0; transform: scale(0.9) rotate(-2deg); }
+}
+
+@keyframes foto-vem-da-direita {
+  from { opacity: 0; transform: translateX(40px) rotate(1.5deg); }
+}
+
+@keyframes foto-vem-da-esquerda {
+  from { opacity: 0; transform: translateX(-40px) rotate(-1.5deg); }
+}
+
+@keyframes foto-zoom-lento {
+  from { transform: scale(1); }
+  to { transform: scale(1.045); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-polaroid,
+  .cv-polaroid.pousou {
+    opacity: 1;
+    transform: rotate(var(--giro));
+    animation: none;
+  }
+
+  .cv-foto-moldura,
+  .cv-foto-moldura img,
+  .cv-foto-aberta {
+    animation: none;
+  }
+}
+
 /* ---------------------------------------------------------------- contagem regressiva */
 /* Terceira "tela": a mensagem, um fio dourado sutil e a contagem em placas que viram. */
 
@@ -892,6 +1197,7 @@ html:has(.cv) {
 }
 
 .cv-local,
+.cv-mural,
 .cv-mensagem {
   scroll-margin-top: calc(5 * var(--vh));
 }
@@ -1759,6 +2065,7 @@ html:has(.cv) {
   }
 
   .cv-mensagem,
+  .cv-mural,
   .cv-contagem-pagina,
   .cv-local,
   .cv-confirmar {
@@ -1910,6 +2217,16 @@ html:has(.cv) {
     justify-self: center;
     max-width: calc(440 * var(--u));
     aspect-ratio: 4 / 5;
+  }
+
+  /* Mural: mais colunas na tela deitada */
+  .cv-mural-quadro {
+    columns: 4;
+    column-gap: calc(26 * var(--u));
+  }
+
+  .cv-mural-titulo h2 {
+    font-size: calc(48 * var(--u));
   }
 
   /* Contagem: o texto mais largo e as placas maiores */

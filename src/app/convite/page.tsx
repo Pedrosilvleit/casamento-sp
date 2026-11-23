@@ -4,6 +4,8 @@ import { abrirConvite, primeiroNome, type GrupoConvite } from "@/modulos/convite
 import { CONVITE, linkAgenda, linkGoogleMaps, linkMapaEmbutido, linkWaze } from "@/modulos/convite-info";
 import { Confirmacao } from "./Confirmacao";
 import { ContagemPlacas } from "./ContagemPlacas";
+import { MuralFotos } from "./MuralFotos";
+import { FOTOS_CONVITE } from "@/modulos/convite-fotos";
 import { AvisoVolume } from "./AvisoVolume";
 import { BotaoMusica } from "./BotaoMusica";
 import { Capa } from "./Capa";
@@ -145,7 +147,7 @@ export default async function PaginaConvite({ searchParams }: { searchParams: Pr
           <figure className="cv-mensagem-foto">
             {CONVITE.fotoCasal ? (
               // eslint-disable-next-line @next/next/no-img-element -- foto fixa do casal
-              <img src={CONVITE.fotoCasal} alt="Pedro e Sophia" />
+              <img src={CONVITE.fotoCasal} alt="Pedro e Sophia" draggable={false} />
             ) : (
               <div className="cv-mensagem-foto-vazia" aria-hidden="true">
                 <Papel />
@@ -166,6 +168,20 @@ export default async function PaginaConvite({ searchParams }: { searchParams: Pr
           </div>
           <Atalhos />
         </Revelar>
+
+        {/* ---------- mural de fotos do pré-wedding ---------- */}
+        {FOTOS_CONVITE.length > 0 && (
+          <Revelar as="section" className="cv-mural" id="fotos">
+            <div className="cv-mural-titulo">
+              <p className="cv-sobretitulo">Pré-wedding</p>
+              <h2>
+                <Titulo texto="Nossos momentos" />
+              </h2>
+              <p className="cv-mural-dica">Toque numa foto para ver de perto.</p>
+            </div>
+            <MuralFotos fotos={FOTOS_CONVITE} />
+          </Revelar>
+        )}
 
         {/* ---------- contagem regressiva ---------- */}
         <Revelar as="section" className="cv-contagem-pagina" id="contagem">
