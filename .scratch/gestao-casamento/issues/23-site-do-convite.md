@@ -192,3 +192,4 @@ O Pedro pediu os textos espalhados pela página toda, não só no centro, em tod
   - **Folga:** 80 px no fim das páginas, para o botão da música não cobrir o conteúdo.
   - **Circunflexo dos títulos** ("Você vem?"): na Cormorant o acento fica alto e solto, então ê, â e ô dos títulos vêm da EB Garamond (componente `Titulo`, classe `.acento-legivel`).
   - O "N" redondo no canto dos prints é o indicador do Next.js em desenvolvimento; não aparece no site publicado.
+- **Rolagem no celular "pulando" (23/11/2026):** o convite usava dvh em tudo, inclusive no `--u`. No celular, a barra de endereço some ao descer e volta ao subir, e o dvh muda junto: fontes, cartões e espaços mudavam de tamanho no meio do gesto. Agora tudo usa `var(--vh)`, que é `1svh` (altura pequena, fixa) ou `1vh` em navegador sem svh. **Regra:** não usar dvh no convite.

@@ -73,8 +73,8 @@ html.convite-travado body {
   inset: 0;
   /* papel.webp = a foto (1410 × 2400) e, ao lado, ela espelhada. A foto cabe sempre pela altura
      da tela, sem ampliar além do que a imagem tem; na largura, repete espelhada (sem emenda).
-     A foto original fica centralizada: 1410 / 2400 × 100dvh = 58,75dvh de largura. */
-  background: #eeeae3 url("/convite/papel.webp") calc(50vw - 29.375dvh) 50% / auto 100% repeat-x;
+     A foto original fica centralizada: 1410 / 2400 × calc(100 * var(--vh)) = 58,calc(75 * var(--vh)) de largura. */
+  background: #eeeae3 url("/convite/papel.webp") calc(50vw - calc(29.375 * var(--vh))) 50% / auto 100% repeat-x;
 }
 
 /* ---------------------------------------------------------------- envelope */
@@ -92,7 +92,7 @@ html.convite-travado body {
 .env-palco {
   position: relative;
   width: 100%;
-  height: 100dvh;
+  height: calc(100 * var(--vh));
   perspective: 1800px;
 }
 
@@ -161,9 +161,9 @@ html.convite-travado body {
   position: absolute;
   z-index: 2;
   left: 5%;
-  top: 7dvh;
+  top: calc(7 * var(--vh));
   width: 90%;
-  height: 90dvh;
+  height: calc(90 * var(--vh));
 }
 
 /* Selo da referência, na ponta da aba */
@@ -318,11 +318,11 @@ html.convite-travado body {
 }
 
 @keyframes palco-recua {
-  to { transform: translateY(16dvh) scale(0.78); }
+  to { transform: translateY(calc(16 * var(--vh))) scale(0.78); }
 }
 
 @keyframes palco-volta {
-  from { transform: translateY(16dvh) scale(0.78); }
+  from { transform: translateY(calc(16 * var(--vh))) scale(0.78); }
   to { transform: none; }
 }
 
@@ -358,19 +358,29 @@ html.convite-travado body {
    (351 × 760 px). Fontes, logo, botões e espaços crescem e diminuem juntos, em qualquer tela. */
 
 .convite-raiz {
+  /* Altura da tela que NÃO muda quando a barra de endereço do celular aparece e some ao rolar
+     (svh). Com dvh, tudo mudava de tamanho no meio do gesto e a página "pulava" sob o dedo.
+     Navegador antigo, sem svh: usa vh. */
+  --vh: 1vh;
   /* conteúdo medido com u = 1: 563 px de altura e até 261 px de largura */
-  --u: min(calc(90vw * 0.8 / 261), calc(90dvh * 0.86 / 563));
+  --u: min(calc(90vw * 0.8 / 261), calc(calc(90 * var(--vh)) * 0.86 / 563));
+}
+
+@supports (height: 1svh) {
+  .convite-raiz {
+    --vh: 1svh;
+  }
 }
 
 .cv {
-  min-height: 100dvh;
+  min-height: calc(100 * var(--vh));
   overflow-x: clip;
   background: var(--c-fundo);
 }
 
 .cv-capa {
   position: relative;
-  padding: 7dvh 5% 3dvh;
+  padding: calc(7 * var(--vh)) 5% calc(3 * var(--vh));
 }
 
 /* Moldura dupla fina, a mesma no convite e na confirmação */
@@ -393,7 +403,7 @@ html.convite-travado body {
 .cv-cartao {
   position: relative;
   width: 100%;
-  height: 90dvh;
+  height: calc(90 * var(--vh));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -564,13 +574,13 @@ html.convite-travado body {
 
 .cv-mensagem {
   width: 100%;
-  min-height: 90dvh;
+  min-height: calc(90 * var(--vh));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: calc(34 * var(--u));
-  margin-bottom: 4dvh;
+  margin-bottom: calc(4 * var(--vh));
   padding: calc(60 * var(--u)) 8%;
   box-sizing: border-box;
   text-align: center;
@@ -753,13 +763,13 @@ html.convite-travado body {
 
 .cv-contagem-pagina {
   width: 100%;
-  min-height: 90dvh;
+  min-height: calc(90 * var(--vh));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: calc(34 * var(--u));
-  margin-bottom: 4dvh;
+  margin-bottom: calc(4 * var(--vh));
   padding: calc(60 * var(--u)) 7%;
   box-sizing: border-box;
   text-align: center;
@@ -883,18 +893,18 @@ html:has(.cv) {
 
 .cv-local,
 .cv-mensagem {
-  scroll-margin-top: 5dvh;
+  scroll-margin-top: calc(5 * var(--vh));
 }
 
 .cv-local {
   width: 100%;
-  min-height: 90dvh;
+  min-height: calc(90 * var(--vh));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: calc(34 * var(--u));
-  margin-bottom: 4dvh;
+  margin-bottom: calc(4 * var(--vh));
   padding: calc(60 * var(--u)) 8%;
   box-sizing: border-box;
   text-align: center;
@@ -1000,7 +1010,7 @@ html:has(.cv) {
   z-index: 200;
   display: grid;
   place-items: start center;
-  padding: calc(env(safe-area-inset-top, 0px) + min(11dvh, 7vw)) 8% 0;
+  padding: calc(env(safe-area-inset-top, 0px) + min(calc(11 * var(--vh)), 7vw)) 8% 0;
   background: rgb(40 32 22 / 0.12);
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
@@ -1148,12 +1158,12 @@ html:has(.cv) {
 /* Uma "tela" do mesmo tamanho do convite (90% × 90% da tela), com a mesma moldura. */
 
 .cv main {
-  padding: 4dvh 5% calc(3dvh + 80px);
+  padding: calc(4 * var(--vh)) 5% calc(calc(3 * var(--vh)) + 80px);
 }
 
 .cv-confirmar {
   width: 100%;
-  min-height: 90dvh;
+  min-height: calc(90 * var(--vh));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1162,7 +1172,7 @@ html:has(.cv) {
   padding: calc(60 * var(--u)) 6%;
   box-sizing: border-box;
   text-align: center;
-  scroll-margin-top: 5dvh;
+  scroll-margin-top: calc(5 * var(--vh));
 }
 
 /* A coluna de conteúdo tem a largura do cartão de referência, na proporção da tela. */
@@ -1375,7 +1385,7 @@ html:has(.cv) {
 /* O convite aberto, logo abaixo da busca, separado por um fio dourado */
 .rsvp-aberto {
   margin-top: calc(10 * var(--u));
-  scroll-margin-top: 4dvh;
+  scroll-margin-top: calc(4 * var(--vh));
 }
 
 .rsvp-fio {
