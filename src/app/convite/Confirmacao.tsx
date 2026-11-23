@@ -12,6 +12,7 @@ import {
   type ResumoResposta,
 } from "@/modulos/convite";
 import { abrirGrupo, buscarNome, enviarResposta } from "./acoes";
+import { MOMENTO_CONFIRMOU, tocarMusica } from "./musica";
 import { Caligrafia } from "./Ornamentos";
 
 type Etapa =
@@ -302,9 +303,18 @@ function Busca({
             {modo === "nome" ? "Encontramos muitas pessoas. Digite também o sobrenome." : "Encontramos muitas famílias. Digite o sobrenome completo."}
           </p>
         )}
-        {resultado?.tipo === "achou" && resultado.convites.length > 1 && (
+        {/* Um resultado ou vários: a lista aparece enquanto digita (com um só, "Procurar" já abre). */}
+        {resultado?.tipo === "achou" && (
           <>
-            <p className="rsvp-instrucao">{modo === "nome" ? "Quem é você?" : "Qual é a sua família?"}</p>
+            <p className="rsvp-instrucao">
+              {resultado.convites.length === 1
+                ? modo === "nome"
+                  ? "É você?"
+                  : "É a sua família?"
+                : modo === "nome"
+                  ? "Quem é você?"
+                  : "Qual é a sua família?"}
+            </p>
             <ul className="rsvp-convites">
               {resultado.convites.map((c, i) => (
                 <li key={c.id} style={{ animationDelay: `${i * 70}ms` }}>
@@ -392,6 +402,8 @@ function Grupo({
 
   function confirmar() {
     setErro("");
+    // Alguém confirmou: a música vai para 1:17 (no toque, antes de esperar o servidor).
+    if (Object.values(respostas).includes("confirmado")) tocarMusica(MOMENTO_CONFIRMOU);
     iniciar(async () => {
       try {
         const r = await enviarResposta(id, respostas as Record<string, Resposta>, grupo.individual);

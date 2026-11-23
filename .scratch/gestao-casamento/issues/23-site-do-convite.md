@@ -176,3 +176,8 @@ O Pedro pediu os textos espalhados pela página toda, não só no centro, em tod
   - O id é o do primeiro membro, em ordem alfabética, que aparece no site (`conviteDaFamilia`).
   - O link usa o endereço aberto: na produção, o da produção.
   - Ícones novos no painel: `link` e `mensagem`.
+- **Música** ("Can't Take My Eyes Off You", de `referencia/site_casamento`): o arquivo era WebM/Opus com extensão .mp3, e o Safari do iPhone não toca esse formato. Foi convertido com o Media Foundation do Windows para MP3 de 128 kbps (`public/convite/musica.mp3`, 3,2 MB, 3min21s).
+  - Começa com fade-in no toque no selo (ou no "Pular") e toca a música inteira, uma vez.
+  - Ao tocar em "Enviar resposta" com alguém em "Confirmo", pula para 1:17 (`MOMENTO_CONFIRMOU` em `musica.ts`). O pulo acontece no próprio toque, antes da resposta do servidor, porque o celular exige.
+  - Um botão redondo dourado no canto de baixo (`BotaoMusica`) pausa e volta a tocar. Quem pausou não tem a música religada sozinha ao confirmar.
+- **Correção:** na busca enquanto digita, um resultado único não aparecia (a lista só era mostrada com 2 ou mais). Agora aparece "É você?" ou "É a sua família?".

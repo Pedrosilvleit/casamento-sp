@@ -981,6 +981,66 @@ html:has(.cv) {
   filter: grayscale(1) sepia(0.18) contrast(0.95);
 }
 
+/* ---------------------------------------------------------------- música */
+/* Botão redondo no canto de baixo, no dourado do selo; fica atrás do envelope até ele abrir. */
+.cv-musica {
+  position: fixed;
+  z-index: 50;
+  right: max(calc(14 * var(--u)), env(safe-area-inset-right));
+  bottom: max(calc(14 * var(--u)), env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: max(40px, calc(46 * var(--u)));
+  height: max(40px, calc(46 * var(--u)));
+  min-height: 0;
+  padding: 0;
+  border: calc(2 * var(--u)) solid var(--c-bronze);
+  border-radius: 50%;
+  background: var(--c-ouro-selo);
+  box-shadow:
+    inset 0 0 0 calc(2 * var(--u)) rgb(255 240 210 / 0.55),
+    0 calc(3 * var(--u)) calc(10 * var(--u)) rgb(94 61 15 / 0.22);
+  color: #111111;
+  cursor: pointer;
+  transition: filter 0.35s var(--c-curva);
+}
+
+.cv-musica:hover {
+  filter: brightness(0.95);
+}
+
+.cv-musica svg {
+  width: max(20px, calc(23 * var(--u)));
+  height: max(20px, calc(23 * var(--u)));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Tocando: um anel dourado que pulsa devagar */
+.cv-musica[data-tocando="true"]::after {
+  content: "";
+  position: absolute;
+  inset: calc(-5 * var(--u));
+  border: 1px solid rgb(179 154 106 / 0.7);
+  border-radius: 50%;
+  animation: musica-pulsa 2.4s var(--c-curva) infinite;
+  pointer-events: none;
+}
+
+@keyframes musica-pulsa {
+  from { transform: scale(0.9); opacity: 0.9; }
+  to { transform: scale(1.25); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-musica[data-tocando="true"]::after {
+    animation: none;
+  }
+}
+
 /* ---------------------------------------------------------------- confirmação */
 /* Uma "tela" do mesmo tamanho do convite (90% × 90% da tela), com a mesma moldura. */
 

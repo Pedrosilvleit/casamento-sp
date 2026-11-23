@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { tocarMusica } from "./musica";
 import { Caligrafia, Papel, SELO } from "./Ornamentos";
 
 /** Guarda na aba do navegador que o envelope já foi aberto (recarregar não fecha de novo). */
@@ -36,6 +37,8 @@ export function Capa({ destinatario, carta }: { destinatario?: string; carta: Re
 
   function abrir() {
     if (estado !== "fechado") return;
+    // A música começa junto com a abertura (precisa ser dentro do toque, por causa do celular).
+    tocarMusica();
     try {
       sessionStorage.setItem(CHAVE_ABERTO, "sim");
     } catch {
