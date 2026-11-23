@@ -37,32 +37,40 @@ describe("busca do convite", () => {
     expect(nomeCombina("Ana Clara de Souza", "lara")).toBe(false);
   });
 
-  it("pede ao menos 3 letras", async () => {
+  it("pede ao menos 3 letras (na família, sem contar a palavra família)", async () => {
     const { planilha } = await montar();
-    expect(await buscarNoConvite(planilha, " a n ")).toEqual({ tipo: "curta" });
+    expect(await buscarNoConvite(planilha, " a n ", "nome")).toEqual({ tipo: "curta" });
+    expect(await buscarNoConvite(planilha, "Família", "familia")).toEqual({ tipo: "curta" });
   });
 
-  it("o nome de um traz a família inteira, com ele primeiro", async () => {
-    const { planilha, bruno } = await montar();
-    expect(await buscarNoConvite(planilha, "bruno")).toEqual({
+  it("por nome: cada pessoa vem sozinha, com o nome da família ao lado", async () => {
+    const { planilha, ana, bruno, lia } = await montar();
+    expect(await buscarNoConvite(planilha, "bruno", "nome")).toEqual({
       tipo: "achou",
-      convites: [{ id: bruno.id, familia: "Família Souza", nomes: ["Bruno Souza", "Ana Clara de Souza", "Lia Souza"] }],
+      convites: [{ id: bruno.id, familia: "Família Souza", nomes: ["Bruno Souza"] }],
+    });
+    expect(await buscarNoConvite(planilha, "souza", "nome")).toEqual({
+      tipo: "achou",
+      convites: [
+        { id: ana.id, familia: "Família Souza", nomes: ["Ana Clara de Souza"] },
+        { id: bruno.id, familia: "Família Souza", nomes: ["Bruno Souza"] },
+        { id: lia.id, familia: "Família Souza", nomes: ["Lia Souza"] },
+      ],
     });
   });
 
-  it("vários da mesma família viram um convite só; sem reservados nem fornecedores", async () => {
+  it("por família: acha pelo nome da família e traz todos; sem reservados nem fornecedores", async () => {
     const { planilha, ana } = await montar();
-    const r = await buscarNoConvite(planilha, "souza");
-    expect(r).toEqual({
-      tipo: "achou",
-      convites: [{ id: ana.id, familia: "Família Souza", nomes: ["Ana Clara de Souza", "Bruno Souza", "Lia Souza"] }],
-    });
-    expect(await buscarNoConvite(planilha, "reservado")).toEqual({ tipo: "nenhum" });
+    const souza = { tipo: "achou", convites: [{ id: ana.id, familia: "Família Souza", nomes: ["Ana Clara de Souza", "Bruno Souza", "Lia Souza"] }] };
+    expect(await buscarNoConvite(planilha, "souza", "familia")).toEqual(souza);
+    expect(await buscarNoConvite(planilha, "família souza", "familia")).toEqual(souza);
+    expect(await buscarNoConvite(planilha, "bruno", "familia")).toEqual({ tipo: "nenhum" });
+    expect(await buscarNoConvite(planilha, "reservado", "nome")).toEqual({ tipo: "nenhum" });
   });
 
-  it("quem não tem família vem sozinho", async () => {
+  it("por família: quem não tem família e combina pelo nome vem como convite dele", async () => {
     const { planilha, jose } = await montar();
-    expect(await buscarNoConvite(planilha, "jose")).toEqual({
+    expect(await buscarNoConvite(planilha, "antonio", "familia")).toEqual({
       tipo: "achou",
       convites: [{ id: jose.id, familia: "", nomes: ["José Antônio"] }],
     });
@@ -71,7 +79,7 @@ describe("busca do convite", () => {
   it("com muitos nomes, pede o sobrenome em vez de mostrar a lista", async () => {
     const planilha = new PlanilhaEmMemoria();
     for (let i = 0; i <= MAXIMO_RESULTADOS; i++) await adicionarConvidado(planilha, pessoa(`Maria ${i}`));
-    expect(await buscarNoConvite(planilha, "maria")).toEqual({ tipo: "muitos" });
+    expect(await buscarNoConvite(planilha, "maria", "nome")).toEqual({ tipo: "muitos" });
   });
 });
 
@@ -81,6 +89,13 @@ describe("abrir o convite", () => {
     const grupo = await abrirConvite(planilha, bruno.id);
     expect(grupo?.familia).toBe("Família Souza");
     expect(grupo?.membros.map((m) => m.nome)).toEqual(["Bruno Souza", "Ana Clara de Souza", "Lia Souza"]);
+  });
+
+  it("individual: só a pessoa, com o nome da família", async () => {
+    const { planilha, bruno } = await montar();
+    const grupo = await abrirConvite(planilha, bruno.id, true);
+    expect(grupo).toMatchObject({ familia: "Família Souza", individual: true });
+    expect(grupo?.membros.map((m) => m.nome)).toEqual(["Bruno Souza"]);
   });
 
   it("convidado sem família vem sozinho; id desconhecido devolve null", async () => {
@@ -103,6 +118,18 @@ describe("responder o convite", () => {
     const lista = await listarConvidados(planilha);
     expect(lista.find((c) => c.id === bruno.id)).toMatchObject({ presenca: "nao_vai", dataResposta: "2026-11-21" });
     expect(lista.find((c) => c.id === lia.id)).toMatchObject({ presenca: "confirmado" });
+  });
+
+  it("individual: grava só a pessoa e não mexe na família", async () => {
+    const { planilha, ana, bruno } = await montar();
+    const r = await responderConvite(planilha, bruno.id, { [bruno.id]: "confirmado" }, "2026-11-23", true);
+    expect(r).toEqual({ vao: 1, naoVao: 0, quem: "Bruno Souza" });
+    const lista = await listarConvidados(planilha);
+    expect(lista.find((c) => c.id === bruno.id)).toMatchObject({ presenca: "confirmado" });
+    expect(lista.find((c) => c.id === ana.id)).toMatchObject({ presenca: "pendente" });
+    await expect(
+      responderConvite(planilha, bruno.id, { [bruno.id]: "confirmado", [ana.id]: "confirmado" }, "2026-11-23", true),
+    ).rejects.toThrow("não é deste convite");
   });
 
   it("recusa resposta incompleta ou com gente de fora do convite", async () => {

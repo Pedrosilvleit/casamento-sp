@@ -8,6 +8,7 @@ import {
   buscarNoConvite,
   responderConvite,
   type GrupoConvite,
+  type ModoBusca,
   type Resposta,
   type ResultadoBusca,
   type ResumoResposta,
@@ -21,20 +22,21 @@ import {
 /** Autor das atividades vindas do site: aparece como "Convite" nos Avisos. */
 const AUTOR_SITE = "convite@site";
 
-export async function buscarNome(busca: string): Promise<ResultadoBusca> {
-  return buscarNoConvite(obterPlanilha(), String(busca).slice(0, 80));
+export async function buscarNome(busca: string, modo: ModoBusca): Promise<ResultadoBusca> {
+  return buscarNoConvite(obterPlanilha(), String(busca).slice(0, 80), modo === "familia" ? "familia" : "nome");
 }
 
-export async function abrirGrupo(convidadoId: string): Promise<GrupoConvite | null> {
-  return abrirConvite(obterPlanilha(), String(convidadoId));
+export async function abrirGrupo(convidadoId: string, individual: boolean): Promise<GrupoConvite | null> {
+  return abrirConvite(obterPlanilha(), String(convidadoId), individual === true);
 }
 
 export async function enviarResposta(
   convidadoId: string,
   respostas: Record<string, Resposta>,
+  individual: boolean,
 ): Promise<{ resumo: ResumoResposta } | { erro: string }> {
   try {
-    const resumo = await responderConvite(obterPlanilha(), String(convidadoId), respostas, hojeIso());
+    const resumo = await responderConvite(obterPlanilha(), String(convidadoId), respostas, hojeIso(), individual === true);
     const partes = [
       resumo.vao > 0 && `${resumo.vao} ${resumo.vao === 1 ? "vai" : "vão"}`,
       resumo.naoVao > 0 && `${resumo.naoVao} não ${resumo.naoVao === 1 ? "vai" : "vão"}`,

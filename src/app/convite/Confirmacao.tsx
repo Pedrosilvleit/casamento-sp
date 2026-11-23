@@ -6,6 +6,7 @@ import {
   BUSCA_MINIMA,
   type ConviteEncontrado,
   type GrupoConvite,
+  type ModoBusca,
   type Resposta,
   type ResultadoBusca,
   type ResumoResposta,
@@ -21,8 +22,9 @@ type Etapa =
 const FALHA = "Não conseguimos falar com o servidor agora. Confira a internet e tente de novo.";
 
 /**
- * Confirmação de presença: 1) o convidado busca o nome e vê o convite com a família;
- * 2) responde por cada um; 3) agradecimento.
+ * Confirmação de presença:
+ * 1) o convidado busca pelo nome (responde só por ele) ou pela família (responde por todos);
+ * 2) responde; 3) agradecimento.
  */
 export function Confirmacao({
   grupoInicial,
@@ -33,7 +35,7 @@ export function Confirmacao({
 }) {
   const [etapa, setEtapa] = useState<Etapa>(grupoInicial ? { tipo: "grupo", ...grupoInicial } : { tipo: "busca" });
 
-  /** O endereço guarda o convite escolhido (?c=…): recarregar a página volta para ele. */
+  /** O endereço guarda o convite da família (?c=…): recarregar a página volta para ele. */
   function lembrar(id: string | null) {
     try {
       const url = new URL(location.href);
@@ -50,7 +52,7 @@ export function Confirmacao({
       {etapa.tipo === "busca" && (
         <Busca
           onAbrir={(id, grupo) => {
-            lembrar(id);
+            lembrar(grupo.individual ? null : id);
             setEtapa({ tipo: "grupo", id, grupo });
           }}
         />
@@ -63,6 +65,10 @@ export function Confirmacao({
           onVoltar={() => {
             lembrar(null);
             setEtapa({ tipo: "busca" });
+          }}
+          onFamilia={(grupo) => {
+            lembrar(etapa.id);
+            setEtapa({ tipo: "grupo", id: etapa.id, grupo });
           }}
           onEnviado={(resumo, grupo) => setEtapa({ tipo: "enviado", id: etapa.id, grupo, resumo })}
         />
@@ -80,15 +86,39 @@ export function Confirmacao({
 
 // ---------- 1. busca ----------
 
+const MODOS: Record<ModoBusca, { aba: string; rotulo: string; exemplo: string; dica: string }> = {
+  nome: {
+    aba: "Por nome",
+    rotulo: "Seu nome e sobrenome",
+    exemplo: "Ex.: Juliana Medeiros",
+    dica: "Você confirma só a sua presença.",
+  },
+  familia: {
+    aba: "Por família",
+    rotulo: "Sobrenome da família",
+    exemplo: "Ex.: Medeiros",
+    dica: "Você confirma a presença de todos da família.",
+  },
+};
+
 function Busca({ onAbrir }: { onAbrir: (id: string, grupo: GrupoConvite) => void }) {
+  const [modo, setModo] = useState<ModoBusca>("nome");
   const [busca, setBusca] = useState("");
   const [resultado, setResultado] = useState<ResultadoBusca | null>(null);
   const [erro, setErro] = useState("");
   const [abrindo, setAbrindo] = useState<string | null>(null);
   const [pendente, iniciar] = useTransition();
+  const textos = MODOS[modo];
+
+  function trocarModo(novo: ModoBusca) {
+    if (novo === modo) return;
+    setModo(novo);
+    setResultado(null);
+    setErro("");
+  }
 
   async function abrir(id: string) {
-    const grupo = await abrirGrupo(id);
+    const grupo = await abrirGrupo(id, modo === "nome");
     if (grupo) onAbrir(id, grupo);
     else setErro("Não encontramos este convite. Busque de novo.");
   }
@@ -98,9 +128,9 @@ function Busca({ onAbrir }: { onAbrir: (id: string, grupo: GrupoConvite) => void
     setErro("");
     iniciar(async () => {
       try {
-        const r = await buscarNome(busca);
+        const r = await buscarNome(busca, modo);
         setResultado(r);
-        // Um convite só: já abre, com a família inteira.
+        // Um resultado só: já abre.
         if (r.tipo === "achou" && r.convites.length === 1) await abrir(r.convites[0].id);
       } catch {
         setErro(FALHA);
@@ -124,23 +154,31 @@ function Busca({ onAbrir }: { onAbrir: (id: string, grupo: GrupoConvite) => void
 
   return (
     <div className="rsvp-passo">
-      <form className="rsvp-busca" onSubmit={buscar} role="search">
-        <label htmlFor="rsvp-nome">Seu nome e sobrenome</label>
-        <div className="rsvp-busca-linha">
-          <input
-            id="rsvp-nome"
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder="Como está no convite"
-            autoComplete="name"
-            enterKeyHint="search"
-            minLength={BUSCA_MINIMA}
-            required
-          />
-          <button type="submit" className="cv-botao" disabled={pendente}>
-            {pendente && !abrindo ? <span className="rsvp-girando" aria-label="Buscando" /> : "Buscar"}
+      {/* Por nome | Por família: a pílula dourada desliza até a opção escolhida */}
+      <div className="rsvp-modo" role="tablist" aria-label="Procurar" data-modo={modo}>
+        <span className="rsvp-modo-pilula" aria-hidden="true" />
+        {(Object.keys(MODOS) as ModoBusca[]).map((m) => (
+          <button key={m} type="button" role="tab" aria-selected={modo === m} onClick={() => trocarModo(m)}>
+            {MODOS[m].aba}
           </button>
-        </div>
+        ))}
+      </div>
+
+      <form className="rsvp-busca" onSubmit={buscar} role="search">
+        <label htmlFor="rsvp-nome">{textos.rotulo}</label>
+        <input
+          id="rsvp-nome"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          placeholder={textos.exemplo}
+          autoComplete={modo === "nome" ? "name" : "family-name"}
+          enterKeyHint="search"
+          required
+        />
+        <p className="rsvp-dica">{textos.dica}</p>
+        <button type="submit" className="cv-botao" disabled={pendente}>
+          {pendente && !abrindo ? <span className="rsvp-girando" aria-label="Buscando" /> : "Procurar"}
+        </button>
       </form>
 
       <div aria-live="polite" className="rsvp-resultado">
@@ -148,20 +186,53 @@ function Busca({ onAbrir }: { onAbrir: (id: string, grupo: GrupoConvite) => void
         {resultado?.tipo === "curta" && <p className="rsvp-aviso">Digite pelo menos {BUSCA_MINIMA} letras.</p>}
         {resultado?.tipo === "nenhum" && (
           <p className="rsvp-aviso">
-            Não encontramos esse nome. Tente o primeiro nome e o sobrenome, ou fale com os noivos.
+            {modo === "nome" ? (
+              <>
+                Não encontramos esse nome. Confira a escrita ou{" "}
+                <button type="button" className="rsvp-link-texto" onClick={() => trocarModo("familia")}>
+                  procure pela família
+                </button>
+                .
+              </>
+            ) : (
+              <>
+                Não encontramos essa família. Tente só o sobrenome ou{" "}
+                <button type="button" className="rsvp-link-texto" onClick={() => trocarModo("nome")}>
+                  procure pelo seu nome
+                </button>
+                .
+              </>
+            )}
           </p>
         )}
-        {resultado?.tipo === "muitos" && <p className="rsvp-aviso">Encontramos muitos convites. Digite também o sobrenome.</p>}
+        {resultado?.tipo === "muitos" && (
+          <p className="rsvp-aviso">
+            {modo === "nome" ? "Encontramos muitas pessoas. Digite também o sobrenome." : "Encontramos muitas famílias. Digite o sobrenome completo."}
+          </p>
+        )}
         {resultado?.tipo === "achou" && resultado.convites.length > 1 && (
           <>
-            <p className="rsvp-instrucao">Qual é o seu convite?</p>
+            <p className="rsvp-instrucao">{modo === "nome" ? "Quem é você?" : "Qual é a sua família?"}</p>
             <ul className="rsvp-convites">
               {resultado.convites.map((c, i) => (
                 <li key={c.id} style={{ animationDelay: `${i * 70}ms` }}>
                   <button type="button" onClick={() => escolher(c)} disabled={pendente}>
                     <span className="rsvp-convite-texto">
-                      <strong>{c.familia || c.nomes[0]}</strong>
-                      {(c.familia || c.nomes.length > 1) && <span>{c.nomes.join(" · ")}</span>}
+                      {modo === "nome" ? (
+                        <>
+                          <strong>{c.nomes[0]}</strong>
+                          {c.familia && <span>{c.familia}</span>}
+                        </>
+                      ) : (
+                        <>
+                          <strong>{c.familia || c.nomes[0]}</strong>
+                          <span>
+                            {c.familia
+                              ? `${c.nomes.length} ${c.nomes.length === 1 ? "pessoa" : "pessoas"} · ${c.nomes.join(", ")}`
+                              : "Convite individual"}
+                          </span>
+                        </>
+                      )}
                     </span>
                     {abrindo === c.id ? <span className="rsvp-girando" aria-label="Abrindo" /> : <span className="rsvp-seta" aria-hidden="true" />}
                   </button>
@@ -181,11 +252,13 @@ function Grupo({
   id,
   grupo,
   onVoltar,
+  onFamilia,
   onEnviado,
 }: {
   id: string;
   grupo: GrupoConvite;
   onVoltar: () => void;
+  onFamilia: (grupo: GrupoConvite) => void;
   onEnviado: (resumo: ResumoResposta, grupo: GrupoConvite) => void;
 }) {
   const [respostas, setRespostas] = useState<Record<string, Resposta | undefined>>(() =>
@@ -202,11 +275,24 @@ function Grupo({
     setRespostas(Object.fromEntries(grupo.membros.map((m) => [m.id, r])));
   }
 
+  /** Busca por nome, mas quer responder por todos: abre a família inteira. */
+  function abrirFamilia() {
+    setErro("");
+    iniciar(async () => {
+      try {
+        const familia = await abrirGrupo(id, false);
+        if (familia) onFamilia(familia);
+      } catch {
+        setErro(FALHA);
+      }
+    });
+  }
+
   function confirmar() {
     setErro("");
     iniciar(async () => {
       try {
-        const r = await enviarResposta(id, respostas as Record<string, Resposta>);
+        const r = await enviarResposta(id, respostas as Record<string, Resposta>, grupo.individual);
         if ("erro" in r) {
           setErro(r.erro);
           return;
@@ -225,9 +311,10 @@ function Grupo({
     <div className="rsvp-passo">
       <div className="rsvp-cabecalho">
         <p className="rsvp-familia">
-          <Caligrafia texto={grupo.familia || grupo.membros[0].nome} />
+          <Caligrafia texto={grupo.individual ? grupo.membros[0].nome : grupo.familia || grupo.membros[0].nome} />
         </p>
         {varios && <p className="rsvp-quantos">{grupo.membros.length} pessoas neste convite</p>}
+        {grupo.individual && <p className="rsvp-quantos">{grupo.familia}</p>}
       </div>
       {jaRespondeu && (
         <p className="rsvp-aviso">
@@ -291,8 +378,13 @@ function Grupo({
           {varios ? `Falta responder por ${faltam} ${faltam === 1 ? "pessoa" : "pessoas"}` : "Escolha uma opção acima"}
         </p>
       )}
+      {grupo.individual && (
+        <button type="button" className="rsvp-link" onClick={abrirFamilia} disabled={pendente}>
+          Responder pela família toda
+        </button>
+      )}
       <button type="button" className="rsvp-link" onClick={onVoltar}>
-        Não é o meu convite
+        {grupo.individual ? "Não sou eu" : "Não é o meu convite"}
       </button>
     </div>
   );

@@ -153,3 +153,8 @@ O Pedro pediu os textos espalhados pela página toda, não só no centro, em tod
   - No computador, o texto fica à esquerda e o mapa à direita; no celular, o mapa fica embaixo.
   - Os links saem de `buscaDoLocal()` (nome + endereço) em `convite-info.ts`. O "Adicionar à agenda" usa a mesma busca.
 - **A CONFIRMAR:** o endereço (`CONVITE.endereco`), preenchido com o que o Google Maps achou para "Casa Helenya": Av. Paes de Barros, 3670, Vila Prudente, São Paulo – SP.
+- **Busca da confirmação refeita:** um seletor "Por nome | Por família" com a pílula dourada deslizante, um campo largo e centralizado, uma dica do que cada busca faz e o botão "Procurar" embaixo.
+  - **Por nome:** acha pessoas, uma por uma, com o nome da família ao lado. A pessoa responde **só por ela** (`individual`). Há o link "Responder pela família toda" para abrir a família inteira.
+  - **Por família:** acha pelo nome da família (a palavra "família" é ignorada) e traz todos para responder juntos. Quem não tem família e combina pelo nome aparece como "Convite individual".
+  - Quando a busca não acha nada, o aviso sugere a outra busca.
+  - O link pessoal `?c=` continua abrindo a família inteira.

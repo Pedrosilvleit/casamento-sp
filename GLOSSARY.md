@@ -18,3 +18,4 @@ Termos do painel do casamento, como o Pedro e a Sophia usam.
 - **Convite (site)**: a página pública `/convite`, sem login, em que o convidado acha o próprio nome e responde a presença dele e da família.
 - **Link pessoal**: `/convite?c=<id do convidado>`. Abre direto no convite daquela pessoa ("Para Família X" no envelope).
 - **Grupo do convite**: quem responde junto: o convidado e os outros da mesma família, sem vagas reservadas e sem fornecedores.
+- **Resposta individual**: no site do convite, quem procura "Por nome" confirma só a própria presença, mesmo tendo família. "Por família" responde por todos do grupo.

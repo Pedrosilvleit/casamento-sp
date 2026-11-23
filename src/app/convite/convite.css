@@ -896,7 +896,7 @@ html.convite-travado body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: calc(24 * var(--u));
   padding: calc(60 * var(--u)) 6%;
   box-sizing: border-box;
@@ -917,6 +917,7 @@ html.convite-travado body {
 
 .cv-confirmar > .cv-confirmar-logo {
   width: calc(54 * var(--u));
+  margin-top: calc(16 * var(--u));
 }
 
 .cv-confirmar-titulo h2 {
@@ -965,38 +966,74 @@ html.convite-travado body {
   animation: cv-surge 0.7s var(--c-curva) both;
 }
 
+/* Por nome | Por família: duas abas retas, com a pílula dourada (miolo do selo) que desliza */
+.rsvp-modo {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: calc(3 * var(--u));
+  border: 1px solid rgb(179 154 106 / 0.6);
+  background: #fff;
+}
+
+.rsvp-modo-pilula {
+  position: absolute;
+  top: calc(3 * var(--u));
+  bottom: calc(3 * var(--u));
+  left: calc(3 * var(--u));
+  width: calc(50% - 3 * var(--u));
+  background: var(--c-ouro-selo);
+  box-shadow: inset 0 0 0 1px rgb(168 128 63 / 0.55);
+  transition: transform 0.55s cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+
+.rsvp-modo[data-modo="familia"] .rsvp-modo-pilula {
+  transform: translateX(100%);
+}
+
+.rsvp-modo button {
+  position: relative;
+  min-height: calc(40 * var(--u));
+  padding: 0 calc(6 * var(--u));
+  border: 0;
+  background: none;
+  color: var(--c-tinta);
+  font: inherit;
+  font-size: calc(10 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
 .rsvp-busca {
   display: grid;
-  gap: calc(10 * var(--u));
-  text-align: left;
+  gap: calc(12 * var(--u));
+  text-align: center;
 }
 
 .rsvp-busca label {
+  margin-top: calc(6 * var(--u));
   font-size: calc(9.6 * var(--u));
   font-weight: 600;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--c-suave);
-}
-
-.rsvp-busca-linha {
-  display: flex;
-  align-items: flex-end;
-  gap: calc(12 * var(--u));
+  color: var(--c-tinta);
 }
 
 .rsvp-busca input {
-  flex: 1;
+  width: 100%;
   min-width: 0;
-  height: calc(46 * var(--u));
-  padding: 0 calc(2 * var(--u));
+  height: calc(48 * var(--u));
+  padding: 0 calc(4 * var(--u));
   border: 0;
-  border-bottom: 1px solid var(--c-linha);
+  border-bottom: 1px solid rgb(179 154 106 / 0.6);
   border-radius: 0;
   background: transparent;
   color: var(--c-tinta);
   font-family: var(--c-serifa);
-  font-size: max(16px, calc(21 * var(--u)));
+  font-size: max(16px, calc(22 * var(--u)));
+  text-align: center;
   outline: none;
   transition: border-color 0.3s;
 }
@@ -1010,9 +1047,32 @@ html.convite-travado body {
   border-bottom-color: var(--c-bronze);
 }
 
+.rsvp-dica {
+  margin: 0;
+  font-family: var(--c-serifa);
+  font-style: italic;
+  font-size: calc(15 * var(--u));
+  color: var(--c-tinta);
+}
+
 .rsvp-busca .cv-botao {
-  min-height: calc(46 * var(--u));
-  padding: 0 calc(20 * var(--u));
+  width: 100%;
+  margin-top: calc(6 * var(--u));
+}
+
+/* "procure pela família", dentro do aviso: um link no meio do texto */
+.rsvp-link-texto {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--c-bronze);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
 }
 
 .rsvp-resultado {

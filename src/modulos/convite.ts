@@ -16,13 +16,23 @@ export const MAXIMO_RESULTADOS = 6;
 
 export type Resposta = "confirmado" | "nao_vai";
 
-/** Um convite achado na busca: a família inteira (ou a pessoa sozinha), pronta para responder. */
+/**
+ * Como o convidado procura:
+ * - "nome": acha a pessoa e responde só por ela;
+ * - "familia": acha a família pelo nome dela e responde por todos.
+ */
+export type ModoBusca = "nome" | "familia";
+
+/**
+ * Um resultado da busca. Na busca por nome, é a pessoa (nomes = só ela); na busca por família,
+ * é a família inteira (ou quem não tem família e combinou pelo nome).
+ */
 export interface ConviteEncontrado {
-  /** Id do convidado que combinou com a busca (abre o convite). */
+  /** Id do convidado que abre o convite. */
   id: string;
   /** Nome da família, ou vazio quando a pessoa está sozinha. */
   familia: string;
-  /** Todos do convite: quem combinou com a busca primeiro. */
+  /** Na busca por nome, só a pessoa; na busca por família, todos do convite. */
   nomes: string[];
 }
 
@@ -45,6 +55,8 @@ export interface GrupoConvite {
   familia: string;
   /** Quem foi buscado vem primeiro; depois os outros da família, em ordem alfabética. */
   membros: MembroConvite[];
+  /** A pessoa responde só por ela, mesmo tendo família (busca por nome). */
+  individual: boolean;
 }
 
 /** Só aparecem no site os convidados de verdade: sem vagas reservadas e sem fornecedores. */
@@ -66,60 +78,86 @@ export function nomeCombina(nome: string, busca: string): boolean {
 
 const porNome = (a: { nome: string }, b: { nome: string }) => a.nome.localeCompare(b.nome, "pt-BR");
 
+/** "família souza" → "souza": a palavra "família" não ajuda a achar ninguém. */
+function semPalavraFamilia(busca: string): string {
+  return normalizarTexto(busca)
+    .split(" ")
+    .filter((p) => p && !"familia".startsWith(p))
+    .join(" ");
+}
+
 /**
- * Busca e devolve convites, não nomes soltos: quem combinou vem junto com a família inteira.
- * Duas pessoas da mesma família que combinam viram um convite só.
+ * Busca por nome: devolve as pessoas, uma por uma (cada uma responde só por ela).
+ * Busca por família: devolve as famílias cujo nome combina, com todos os membros; quem não tem
+ * família e combina pelo nome vem como um convite dele só.
  */
 export function buscarConvites(
   lista: Convidado[],
   familias: { id: string; nome: string }[],
   busca: string,
+  modo: ModoBusca,
 ): ResultadoBusca {
-  if (normalizarTexto(busca).replace(/ /g, "").length < BUSCA_MINIMA) return { tipo: "curta" };
+  const termo = modo === "familia" ? semPalavraFamilia(busca) : normalizarTexto(busca);
+  if (termo.replace(/ /g, "").length < BUSCA_MINIMA) return { tipo: "curta" };
   const visiveis = lista.filter(aparece);
-  const achados = visiveis.filter((c) => nomeCombina(c.nome, busca)).sort(porNome);
-  if (achados.length === 0) return { tipo: "nenhum" };
+  const nomeDaFamilia = (id: string) => familias.find((f) => f.id === id)?.nome ?? "";
 
-  const convites: ConviteEncontrado[] = [];
-  const familiasVistas = new Set<string>();
-  for (const c of achados) {
-    if (!c.familiaId) {
-      convites.push({ id: c.id, familia: "", nomes: [c.nome] });
-      continue;
-    }
-    if (familiasVistas.has(c.familiaId)) continue;
-    familiasVistas.add(c.familiaId);
-    const outros = visiveis.filter((o) => o.familiaId === c.familiaId && o.id !== c.id).sort(porNome);
-    convites.push({
-      id: c.id,
-      familia: familias.find((f) => f.id === c.familiaId)?.nome ?? "",
-      nomes: [c.nome, ...outros.map((o) => o.nome)],
-    });
+  let convites: ConviteEncontrado[];
+  if (modo === "nome") {
+    convites = visiveis
+      .filter((c) => nomeCombina(c.nome, termo))
+      .sort(porNome)
+      .map((c) => ({ id: c.id, familia: c.familiaId ? nomeDaFamilia(c.familiaId) : "", nomes: [c.nome] }));
+  } else {
+    const daFamilia = familias
+      .filter((f) => nomeCombina(f.nome, termo))
+      .map((f) => ({ familia: f.nome, membros: visiveis.filter((c) => c.familiaId === f.id).sort(porNome) }))
+      .filter((f) => f.membros.length > 0)
+      .map((f) => ({ id: f.membros[0].id, familia: f.familia, nomes: f.membros.map((m) => m.nome) }));
+    const sozinhos = visiveis
+      .filter((c) => !c.familiaId && nomeCombina(c.nome, termo))
+      .map((c) => ({ id: c.id, familia: "", nomes: [c.nome] }));
+    convites = [...daFamilia, ...sozinhos].sort((a, b) =>
+      (a.familia || a.nomes[0]).localeCompare(b.familia || b.nomes[0], "pt-BR"),
+    );
   }
+  if (convites.length === 0) return { tipo: "nenhum" };
   if (convites.length > MAXIMO_RESULTADOS) return { tipo: "muitos" };
   return { tipo: "achou", convites };
 }
 
-export async function buscarNoConvite(planilha: AcessoPlanilha, busca: string): Promise<ResultadoBusca> {
+export async function buscarNoConvite(
+  planilha: AcessoPlanilha,
+  busca: string,
+  modo: ModoBusca,
+): Promise<ResultadoBusca> {
   const [lista, familias] = await Promise.all([listarConvidados(planilha), listarFamilias(planilha)]);
-  return buscarConvites(lista, familias, busca);
+  return buscarConvites(lista, familias, busca, modo);
 }
 
 function paraMembro(c: Convidado): MembroConvite {
   return { id: c.id, nome: c.nome, tipo: c.tipo, presenca: c.presenca, dataResposta: c.dataResposta };
 }
 
-/** O convidado e quem é da mesma família. `null` se o id não existe ou não aparece no site. */
-export async function abrirConvite(planilha: AcessoPlanilha, convidadoId: string): Promise<GrupoConvite | null> {
+/**
+ * O convidado e quem é da mesma família; com `individual`, só ele (a família vem só pelo nome).
+ * `null` se o id não existe ou não aparece no site.
+ */
+export async function abrirConvite(
+  planilha: AcessoPlanilha,
+  convidadoId: string,
+  individual = false,
+): Promise<GrupoConvite | null> {
   const lista = await listarConvidados(planilha);
   const eu = lista.find((c) => c.id === convidadoId && aparece(c));
   if (!eu) return null;
-  if (!eu.familiaId) return { familia: "", membros: [paraMembro(eu)] };
-  const familia = (await listarFamilias(planilha)).find((f) => f.id === eu.familiaId);
+  if (!eu.familiaId) return { familia: "", membros: [paraMembro(eu)], individual: false };
+  const familia = (await listarFamilias(planilha)).find((f) => f.id === eu.familiaId)?.nome ?? "";
+  if (individual) return { familia, membros: [paraMembro(eu)], individual: true };
   const outros = lista
     .filter((c) => c.id !== eu.id && c.familiaId === eu.familiaId && aparece(c))
     .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-  return { familia: familia?.nome ?? "", membros: [eu, ...outros].map(paraMembro) };
+  return { familia, membros: [eu, ...outros].map(paraMembro), individual: false };
 }
 
 export interface ResumoResposta {
@@ -130,16 +168,17 @@ export interface ResumoResposta {
 }
 
 /**
- * Grava a resposta do grupo. Só aceita quem é do grupo do convidado buscado, e todos precisam
- * ter resposta ("vou" ou "não vou"). A data da resposta é hoje.
+ * Grava a resposta do grupo (ou só do convidado, com `individual`). Só aceita quem é do grupo,
+ * e todos precisam ter resposta ("vou" ou "não vou"). A data da resposta é hoje.
  */
 export async function responderConvite(
   planilha: AcessoPlanilha,
   convidadoId: string,
   respostas: Record<string, Resposta>,
   hoje: string,
+  individual = false,
 ): Promise<ResumoResposta> {
-  const grupo = await abrirConvite(planilha, convidadoId);
+  const grupo = await abrirConvite(planilha, convidadoId, individual);
   if (!grupo) throw new Error("Não encontramos este convite. Busque seu nome de novo.");
   const ids = new Set(grupo.membros.map((m) => m.id));
   for (const id of Object.keys(respostas)) {
