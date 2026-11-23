@@ -13,7 +13,7 @@ import { Revelar } from "./Revelar";
  * na aba do navegador, na tela de início do celular e na prévia do link (WhatsApp, Instagram…).
  * Os PNGs (icone-*.png e compartilhar.jpg) foram gerados do logo; o "?v=" faz os apps buscarem o novo.
  */
-const VERSAO_ICONES = "1";
+const VERSAO_ICONES = "2";
 
 export const metadata: Metadata = {
   title: "Pedro & Sophia · 25.07.2027",

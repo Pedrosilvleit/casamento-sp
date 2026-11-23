@@ -167,7 +167,7 @@ O Pedro pediu os textos espalhados pela página toda, não só no centro, em tod
   - Para ligar a lista: pôr o `href` em `ATALHOS` (`page.tsx`).
 - **Ícones e prévia do link com o monograma P&S** (o "S&P" antigo era do painel):
   - `public/convite/icone-32/180/192/512.png` (logo preto sobre branco), para a aba do navegador, a tela de início do iPhone e o Android;
-  - `compartilhar.jpg` (1200 × 630, o papel da capa com o logo num cartão), para a prévia no WhatsApp e afins;
+  - `compartilhar.jpg` (1200 × 630, só o monograma sobre branco), para a prévia no WhatsApp e afins; o ícone da aba tem fundo transparente, e os da tela de início ficam em branco (iOS e Android pintam a transparência de preto);
   - `manifest.webmanifest` próprio do convite.
   - Tudo vem dos metadados de `/convite`. Para trocar uma imagem: mudar `VERSAO_ICONES` em `page.tsx`.
 - **Link pessoal da família no painel** (Convidados, família aberta):
