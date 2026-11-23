@@ -1748,9 +1748,15 @@ html:has(.cv) {
   color: var(--c-tinta);
 }
 
-.rsvp-busca .cv-botao {
-  width: 100%;
-  margin-top: calc(6 * var(--u));
+/* "Procurando…" no lugar do antigo botão (a altura fica reservada para a lista não pular) */
+.rsvp-procurando {
+  min-height: 1.4em;
+  margin: 0;
+  font-family: var(--c-serifa);
+  font-style: italic;
+  font-size: calc(14 * var(--u));
+  color: var(--c-bronze);
+  white-space: pre;
 }
 
 /* "procure pela família", dentro do aviso: um link no meio do texto */

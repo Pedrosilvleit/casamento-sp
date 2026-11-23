@@ -194,7 +194,7 @@ function Busca({
     else setErro("Não encontramos este convite. Busque de novo.");
   }
 
-  /** Enter ou "Procurar": busca na hora e, se achar um só, já abre. */
+  /** Enter: busca na hora e, se achar um só, já abre. */
   function buscar(e: React.FormEvent) {
     e.preventDefault();
     setErro("");
@@ -293,9 +293,10 @@ function Busca({
           )}
         </div>
         <p className="rsvp-dica">{textos.dica}</p>
-        <button type="submit" className="cv-botao" disabled={pendente}>
-          {(pendente && !abrindo) || digitando ? <span className="rsvp-girando" aria-label="Buscando" /> : "Procurar"}
-        </button>
+        {/* Sem botão: a busca acontece enquanto digita (Enter também busca e abre se achar um só). */}
+        <p className="rsvp-procurando" aria-live="polite">
+          {(pendente && !abrindo) || digitando ? "Procurando…" : " "}
+        </p>
       </form>
 
       {!aberto && (
@@ -328,7 +329,7 @@ function Busca({
             {modo === "nome" ? "Encontramos muitas pessoas. Digite também o sobrenome." : "Encontramos muitas famílias com esse nome. Digite o sobrenome completo (ex.: Silva Santos)."}
           </p>
         )}
-        {/* Um resultado ou vários: a lista aparece enquanto digita (com um só, "Procurar" já abre). */}
+        {/* Um resultado ou vários: a lista aparece enquanto digita (com um só, o Enter já abre). */}
         {resultado?.tipo === "achou" && (
           <>
             <p className="rsvp-instrucao">
