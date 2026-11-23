@@ -165,3 +165,8 @@ O Pedro pediu os textos espalhados pela página toda, não só no centro, em tod
   - Os atalhos são "Confirmar Presença" (`#confirmar`), "Local Cerimônia e Buffet" (`#local`) e "Lista de Presentes", que ainda não tem página e aparece mais claro, com "em breve".
   - A rolagem até a seção é suave.
   - Para ligar a lista: pôr o `href` em `ATALHOS` (`page.tsx`).
+- **Ícones e prévia do link com o monograma P&S** (o "S&P" antigo era do painel):
+  - `public/convite/icone-32/180/192/512.png` (logo preto sobre branco), para a aba do navegador, a tela de início do iPhone e o Android;
+  - `compartilhar.jpg` (1200 × 630, o papel da capa com o logo num cartão), para a prévia no WhatsApp e afins;
+  - `manifest.webmanifest` próprio do convite.
+  - Tudo vem dos metadados de `/convite`. Para trocar uma imagem: mudar `VERSAO_ICONES` em `page.tsx`.

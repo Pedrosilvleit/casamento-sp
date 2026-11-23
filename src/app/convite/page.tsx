@@ -8,13 +8,39 @@ import { Capa } from "./Capa";
 import { Caligrafia, LogoPS, Papel } from "./Ornamentos";
 import { Revelar } from "./Revelar";
 
+/*
+ * O site do convite usa o monograma P&S (public/convite/logo-ps.png), não o ícone "S&P" do painel:
+ * na aba do navegador, na tela de início do celular e na prévia do link (WhatsApp, Instagram…).
+ * Os PNGs (icone-*.png e compartilhar.jpg) foram gerados do logo; o "?v=" faz os apps buscarem o novo.
+ */
+const VERSAO_ICONES = "1";
+
 export const metadata: Metadata = {
   title: "Pedro & Sophia · 25.07.2027",
   description: "Você está convidado para o nosso casamento. Confirme sua presença.",
   robots: { index: false, follow: false },
+  icons: {
+    icon: [
+      { url: `/convite/icone-32.png?v=${VERSAO_ICONES}`, sizes: "32x32", type: "image/png" },
+      { url: `/convite/icone-192.png?v=${VERSAO_ICONES}`, sizes: "192x192", type: "image/png" },
+    ],
+    apple: `/convite/icone-180.png?v=${VERSAO_ICONES}`,
+  },
+  appleWebApp: { capable: true, title: "Pedro & Sophia", statusBarStyle: "default" },
+  // "Adicionar à tela inicial" no Android: o manifesto do convite, com o monograma (o do painel tem o S&P).
+  manifest: "/convite/manifest.webmanifest",
   openGraph: {
     title: "Pedro & Sophia · 25 de julho de 2027",
     description: "Você está convidado para o nosso casamento. Confirme sua presença.",
+    type: "website",
+    locale: "pt_BR",
+    images: [{ url: `/convite/compartilhar.jpg?v=${VERSAO_ICONES}`, width: 1200, height: 630, alt: "Monograma P&S" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Pedro & Sophia · 25 de julho de 2027",
+    description: "Você está convidado para o nosso casamento. Confirme sua presença.",
+    images: [`/convite/compartilhar.jpg?v=${VERSAO_ICONES}`],
   },
 };
 
