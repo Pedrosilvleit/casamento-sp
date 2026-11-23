@@ -77,12 +77,23 @@ describe("busca do convite", () => {
     expect(await buscarNoConvite(planilha, "reservado", "nome")).toEqual({ tipo: "nenhum" });
   });
 
-  it("por família: quem não tem família e combina pelo nome vem como convite dele", async () => {
-    const { planilha, jose } = await montar();
-    expect(await buscarNoConvite(planilha, "antonio", "familia")).toEqual({
-      tipo: "achou",
-      convites: [{ id: jose.id, familia: "", nomes: ["José Antônio"] }],
-    });
+  it("por família: só famílias; pessoas sem família com o sobrenome não entram nem contam", async () => {
+    const { planilha, ana } = await montar();
+    expect(await buscarNoConvite(planilha, "antonio", "familia")).toEqual({ tipo: "nenhum" });
+    // muitos "Souza" sem família não atrapalham a busca pela Família Souza
+    for (let i = 0; i < 10; i++) await adicionarConvidado(planilha, pessoa(`Carlos Souza ${i}`));
+    const r = await buscarNoConvite(planilha, "souza", "familia");
+    expect(r).toMatchObject({ tipo: "achou", convites: [{ id: ana.id, familia: "Família Souza" }] });
+  });
+
+  it("por família: mostra até 12 famílias; mais que isso pede o sobrenome completo", async () => {
+    const planilha = new PlanilhaEmMemoria();
+    for (let i = 1; i <= 13; i++) {
+      const f = await adicionarFamilia(planilha, { nome: `Família Silva ${String(i).padStart(2, "0")}`, lado: "pedro", observacao: "" });
+      await adicionarConvidado(planilha, pessoa(`Pessoa ${i}`, { familiaId: f.id }));
+      if (i === 12) expect(await buscarNoConvite(planilha, "silva", "familia")).toMatchObject({ tipo: "achou" });
+    }
+    expect(await buscarNoConvite(planilha, "silva", "familia")).toEqual({ tipo: "muitos" });
   });
 
   it("com muitos nomes, pede o sobrenome em vez de mostrar a lista", async () => {

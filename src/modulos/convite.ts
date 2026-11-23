@@ -13,6 +13,8 @@ import { listarFamilias } from "./familias";
 export const BUSCA_MINIMA = 3;
 /** Mais nomes do que isso: pede para digitar também o sobrenome. */
 export const MAXIMO_RESULTADOS = 6;
+/** Na busca por família, mostra até esta quantidade de famílias (sobrenomes comuns, como Silva). */
+export const MAXIMO_FAMILIAS = 12;
 
 export type Resposta = "confirmado" | "nao_vai";
 
@@ -88,8 +90,8 @@ function semPalavraFamilia(busca: string): string {
 
 /**
  * Busca por nome: devolve as pessoas, uma por uma (cada uma responde só por ela).
- * Busca por família: devolve as famílias cujo nome combina, com todos os membros; quem não tem
- * família e combina pelo nome vem como um convite dele só.
+ * Busca por família: devolve só as famílias cujo nome combina, com todos os membros (até
+ * MAXIMO_FAMILIAS). Quem não tem família é achado na busca por nome.
  */
 export function buscarConvites(
   lista: Convidado[],
@@ -114,15 +116,11 @@ export function buscarConvites(
       .map((f) => ({ familia: f.nome, membros: visiveis.filter((c) => c.familiaId === f.id).sort(porNome) }))
       .filter((f) => f.membros.length > 0)
       .map((f) => ({ id: f.membros[0].id, familia: f.familia, nomes: f.membros.map((m) => m.nome) }));
-    const sozinhos = visiveis
-      .filter((c) => !c.familiaId && nomeCombina(c.nome, termo))
-      .map((c) => ({ id: c.id, familia: "", nomes: [c.nome] }));
-    convites = [...daFamilia, ...sozinhos].sort((a, b) =>
-      (a.familia || a.nomes[0]).localeCompare(b.familia || b.nomes[0], "pt-BR"),
-    );
+    // Só famílias: quem não tem família aparece na busca por nome.
+    convites = daFamilia.sort((a, b) => a.familia.localeCompare(b.familia, "pt-BR"));
   }
   if (convites.length === 0) return { tipo: "nenhum" };
-  if (convites.length > MAXIMO_RESULTADOS) return { tipo: "muitos" };
+  if (convites.length > (modo === "familia" ? MAXIMO_FAMILIAS : MAXIMO_RESULTADOS)) return { tipo: "muitos" };
   return { tipo: "achou", convites };
 }
 

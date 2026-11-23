@@ -325,7 +325,7 @@ function Busca({
         )}
         {resultado?.tipo === "muitos" && (
           <p className="rsvp-aviso">
-            {modo === "nome" ? "Encontramos muitas pessoas. Digite também o sobrenome." : "Encontramos muitas famílias. Digite o sobrenome completo."}
+            {modo === "nome" ? "Encontramos muitas pessoas. Digite também o sobrenome." : "Encontramos muitas famílias com esse nome. Digite o sobrenome completo (ex.: Silva Santos)."}
           </p>
         )}
         {/* Um resultado ou vários: a lista aparece enquanto digita (com um só, "Procurar" já abre). */}
