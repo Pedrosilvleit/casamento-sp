@@ -5,13 +5,13 @@ import { useSyncExternalStore } from "react";
 /*
  * Música do convite ("Can't Take My Eyes Off You", de referencia/site_casamento, convertida para MP3).
  * Os celulares só deixam tocar som depois de um toque: por isso ela começa no toque no selo
- * (ou no "Pular") e pula para 1:17 no toque em "Enviar resposta" com alguém confirmado.
+ * (ou no "Pular") e pula para 1:34 no toque em "Enviar resposta" com alguém confirmado.
  * Toca a música inteira, uma vez. O botão do canto pausa e volta a tocar.
  */
 
 const ARQUIVO = "/convite/musica.mp3";
-/** Onde a música vai quando a pessoa confirma a presença (1:17). */
-export const MOMENTO_CONFIRMOU = 77;
+/** Onde a música vai quando a pessoa confirma a presença (1:34). */
+export const MOMENTO_CONFIRMOU = 94;
 const VOLUME = 0.8;
 const SUBIDA_MS = 2000;
 

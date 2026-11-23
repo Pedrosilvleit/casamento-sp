@@ -402,7 +402,7 @@ function Grupo({
 
   function confirmar() {
     setErro("");
-    // Alguém confirmou: a música vai para 1:17 (no toque, antes de esperar o servidor).
+    // Alguém confirmou: a música vai para 1:34 (no toque, antes de esperar o servidor).
     if (Object.values(respostas).includes("confirmado")) tocarMusica(MOMENTO_CONFIRMOU);
     iniciar(async () => {
       try {
