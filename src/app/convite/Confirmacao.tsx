@@ -317,7 +317,7 @@ function Obrigado({ resumo, linkAgenda, onMudar }: { resumo: ResumoResposta; lin
             <br />
             Será uma alegria celebrar com você.
           </p>
-          <a className="cv-botao cv-botao-contorno" href={linkAgenda} target="_blank" rel="noreferrer">
+          <a className="cv-botao" href={linkAgenda} target="_blank" rel="noreferrer">
             Adicionar à agenda
           </a>
         </>

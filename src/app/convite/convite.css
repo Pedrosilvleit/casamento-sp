@@ -12,9 +12,9 @@
   --c-tinta: #111111;
   --c-suave: #111111;
   --c-linha: #e2dcd1;
-  --c-vinho-claro: #a3416f;
-  --c-vinho: #8f0054;
-  --c-vinho-escuro: #6e0041;
+  --c-bronze-claro: #d9a86f;
+  --c-bronze: #a8803f;
+  --c-ouro-selo: linear-gradient(180deg, #f0c18b 0%, #e8b983 55%, #d9a86f 100%);
   --logo-cor: #111111;
   --c-ouro: #b39a6a;
   --c-relevo-luz: rgb(255 255 255 / 1);
@@ -519,16 +519,19 @@ html.convite-travado body {
   color: var(--c-tinta);
 }
 
+/* Todos os botões no dourado do selo de cera (tons tirados de selo.png):
+   miolo dourado, aro bronze e texto preto. */
 .cv-botao {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: calc(50 * var(--u));
   padding: 0 calc(34 * var(--u));
-  border: 1px solid var(--c-vinho);
+  border: calc(2 * var(--u)) solid var(--c-bronze);
   border-radius: 1px;
-  background: var(--c-vinho);
-  color: #fff;
+  background: var(--c-ouro-selo);
+  color: #111111;
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 210, 0.5), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(94, 61, 15, 0.18);
   font: inherit;
   font-size: calc(11.5 * var(--u));
   font-weight: 600;
@@ -536,41 +539,18 @@ html.convite-travado body {
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.35s var(--c-curva), color 0.35s, opacity 0.3s;
+  transition: filter 0.35s var(--c-curva), box-shadow 0.35s var(--c-curva), opacity 0.3s;
 }
 
 .cv-botao:hover {
-  background: var(--c-vinho-escuro);
-}
-
-/* Dourado do selo de cera (tons tirados de selo.png), com brilho metálico */
-.cv-botao-ouro {
-  border: calc(2 * var(--u)) solid #a8803f;
-  background: linear-gradient(180deg, #f0c18b 0%, #e8b983 55%, #d9a86f 100%);
-  color: #111111;
-  box-shadow: inset 0 0 0 1px rgba(255, 240, 210, 0.5), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(94, 61, 15, 0.18);
-  transition: filter 0.35s var(--c-curva), box-shadow 0.35s var(--c-curva);
-}
-
-.cv-botao-ouro:hover {
-  background: linear-gradient(180deg, #f0c18b 0%, #e8b983 55%, #d9a86f 100%);
   filter: brightness(0.93);
   box-shadow: inset 0 0 0 1px rgba(255, 240, 210, 0.5), 0 calc(3 * var(--u)) calc(12 * var(--u)) rgba(94, 61, 15, 0.26);
 }
 
 .cv-botao:disabled {
   opacity: 0.4;
+  filter: none;
   cursor: default;
-}
-
-.cv-botao-contorno {
-  background: transparent;
-  color: var(--c-vinho);
-}
-
-.cv-botao-contorno:hover {
-  background: var(--c-vinho);
-  color: #fff;
 }
 
 /* ---------------------------------------------------------------- confirmação */
@@ -697,7 +677,7 @@ html.convite-travado body {
 }
 
 .rsvp-busca input:focus {
-  border-bottom-color: var(--c-vinho);
+  border-bottom-color: var(--c-bronze);
 }
 
 .rsvp-busca .cv-botao {
@@ -791,8 +771,8 @@ html.convite-travado body {
   flex: none;
   width: calc(8 * var(--u));
   height: calc(8 * var(--u));
-  border-top: 1px solid var(--c-vinho);
-  border-right: 1px solid var(--c-vinho);
+  border-top: 1px solid var(--c-bronze);
+  border-right: 1px solid var(--c-bronze);
   transform: rotate(45deg);
   transition: transform 0.3s var(--c-curva);
 }
@@ -881,19 +861,14 @@ html.convite-travado body {
 }
 
 .rsvp-escolha button:hover {
-  border-color: var(--c-vinho-claro);
+  border-color: var(--c-bronze-claro);
 }
 
-.rsvp-escolha button:first-child[aria-checked="true"] {
-  border-color: var(--c-vinho);
-  background: var(--c-vinho);
-  color: #fff;
-}
-
-.rsvp-escolha button:last-child[aria-checked="true"] {
-  border-color: #cfc7b9;
-  background: #f1ede5;
-  color: var(--c-tinta);
+.rsvp-escolha button[aria-checked="true"] {
+  border-color: var(--c-bronze);
+  background: var(--c-ouro-selo);
+  color: #111111;
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 210, 0.5);
 }
 
 .rsvp-todos {
@@ -924,7 +899,7 @@ html.convite-travado body {
 
 .rsvp-todos button:hover,
 .rsvp-link:hover {
-  color: var(--c-vinho);
+  color: var(--c-bronze);
   text-decoration-color: currentColor;
 }
 
@@ -997,7 +972,7 @@ html.convite-travado body {
 }
 
 .rsvp-check path {
-  stroke: var(--c-vinho);
+  stroke: var(--c-bronze);
   stroke-width: 1.6;
   stroke-dasharray: 1;
   animation: tracar-fino 0.6s 0.7s var(--c-curva) both;

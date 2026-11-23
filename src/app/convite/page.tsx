@@ -139,7 +139,7 @@ function CartaoConvite({ grupo }: { grupo: GrupoConvite | null }) {
         </p>
         <p className="cv-hora">às {CONVITE.hora.replace(":00", "h").replace(":", "h")}</p>
         <Contagem momento={MOMENTO_CASAMENTO} />
-        <a href="#confirmar" className="cv-botao cv-botao-ouro">
+        <a href="#confirmar" className="cv-botao">
           Confirmar presença
         </a>
       </div>
