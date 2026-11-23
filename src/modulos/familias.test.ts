@@ -75,3 +75,36 @@ describe("famílias", () => {
     ]);
   });
 });
+
+describe("adicionar várias pessoas numa família", () => {
+  it("põe todos na família, tira de outra família e ignora quem já é dela", async () => {
+    const { adicionarConvidado, listarConvidados } = await import("./convidados");
+    const { adicionarFamilia, adicionarNaFamilia } = await import("./familias");
+    const planilha = new PlanilhaEmMemoria();
+    const souza = await adicionarFamilia(planilha, { nome: "Família Souza", lado: "sophia", observacao: "" });
+    const lima = await adicionarFamilia(planilha, { nome: "Família Lima", lado: "pedro", observacao: "" });
+    const base = { tipo: "adulto" as const, ate10Anos: false, observacao: "" };
+    const ana = await adicionarConvidado(planilha, { ...base, nome: "Ana", familiaId: "" });
+    const bia = await adicionarConvidado(planilha, { ...base, nome: "Bia", familiaId: lima.id });
+    const caio = await adicionarConvidado(planilha, { ...base, nome: "Caio", familiaId: souza.id });
+
+    const nomes = await adicionarNaFamilia(planilha, souza.id, [ana.id, bia.id, caio.id]);
+    expect(nomes).toEqual(["Ana", "Bia"]);
+    const lista = await listarConvidados(planilha);
+    expect(lista.filter((c) => c.familiaId === souza.id).map((c) => c.nome).sort()).toEqual(["Ana", "Bia", "Caio"]);
+  });
+
+  it("recusa família inexistente, seleção vazia, gente que sumiu e vaga reservada", async () => {
+    const { adicionarConvidado } = await import("./convidados");
+    const { adicionarFamilia, adicionarNaFamilia } = await import("./familias");
+    const planilha = new PlanilhaEmMemoria();
+    const souza = await adicionarFamilia(planilha, { nome: "Família Souza", lado: "sophia", observacao: "" });
+    const base = { tipo: "adulto" as const, ate10Anos: false, observacao: "", familiaId: "" };
+    const ana = await adicionarConvidado(planilha, { ...base, nome: "Ana" });
+    const vaga = await adicionarConvidado(planilha, { ...base, nome: "", reservado: true });
+    await expect(adicionarNaFamilia(planilha, "nao-existe", [ana.id])).rejects.toThrow("Família não encontrada");
+    await expect(adicionarNaFamilia(planilha, souza.id, [])).rejects.toThrow("pelo menos uma");
+    await expect(adicionarNaFamilia(planilha, souza.id, [ana.id, "sumiu"])).rejects.toThrow("não está mais na lista");
+    await expect(adicionarNaFamilia(planilha, souza.id, [vaga.id])).rejects.toThrow("Vagas reservadas");
+  });
+});

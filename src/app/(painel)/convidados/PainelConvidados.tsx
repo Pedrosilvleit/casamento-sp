@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Icone } from "@/componentes/Icone";
 import {
   agruparPorFamilia,
+  ehReservado,
   filtrarConvidados,
   type Convidado,
   type GrupoFamilia,
@@ -14,6 +15,7 @@ import {
 import { conviteDaFamilia } from "@/modulos/convite";
 import { ROTULO_LADO, type Lado } from "@/modulos/familias";
 import { LinkConvite } from "./LinkConvite";
+import { AdicionarNaFamilia, type Candidato } from "../familias/AdicionarNaFamilia";
 import { LinhaConvidado } from "./ListaConvidados";
 import { Fichas as GrupoFichas } from "@/componentes/PilulaDeslizante";
 
@@ -71,6 +73,7 @@ function LinhaFamilia({
   aoAlternar,
   totalNaFamilia,
   idConvite,
+  candidatos,
 }: {
   grupo: GrupoFamilia;
   lado?: Lado;
@@ -80,6 +83,8 @@ function LinhaFamilia({
   totalNaFamilia: number;
   /** Quem abre o link pessoal do convite da família (null: ninguém da família aparece no site). */
   idConvite: string | null;
+  /** Quem pode entrar nesta família pela janela "Adicionar convidados". */
+  candidatos: Candidato[];
 }) {
   const confirmados = grupo.membros.filter((c) => c.presenca === "confirmado").length;
   const filtrado = grupo.membros.length !== totalNaFamilia;
@@ -120,6 +125,7 @@ function LinhaFamilia({
             <Link href={`/convidados/novo?familia=${grupo.familiaId}`}>
               <Icone nome="mais" tamanho={16} /> Pessoa nesta família
             </Link>
+            <AdicionarNaFamilia familiaId={grupo.familiaId} familia={grupo.nome} candidatos={candidatos} />
             <Link href={`/familias/${grupo.familiaId}`}>
               <Icone nome="editar" tamanho={16} /> Editar família
             </Link>
@@ -169,6 +175,11 @@ export function PainelConvidados({
   }, [convidados]);
 
   const filtrados = filtrarConvidados(convidados, { busca, presenca, tipo }, nomesFamilias);
+  /** Para a janela "Adicionar convidados": todos menos as vagas reservadas e quem já é da família. */
+  const candidatosPara = (familiaId: string): Candidato[] =>
+    convidados
+      .filter((c) => c.familiaId !== familiaId && !ehReservado(c))
+      .map((c) => ({ id: c.id, nome: c.nome, familia: nomesFamilias[c.familiaId] ?? "" }));
   const grupos = agruparPorFamilia(filtrados, familias);
   const temFiltro = Boolean(busca.trim() || presenca || tipo);
   // Com filtro ativo, as famílias encontradas já aparecem abertas.
@@ -250,6 +261,7 @@ export function PainelConvidados({
                 aoAlternar={() => alternar(g.familiaId)}
                 totalNaFamilia={totalPorFamilia.get(g.familiaId) ?? g.membros.length}
                 idConvite={conviteDaFamilia(convidados, g.familiaId)}
+                candidatos={candidatosPara(g.familiaId)}
               />
             ))}
           </ul>

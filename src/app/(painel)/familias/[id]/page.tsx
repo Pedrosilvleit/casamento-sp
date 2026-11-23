@@ -3,10 +3,11 @@ import { notFound } from "next/navigation";
 import { BotaoExcluir } from "@/componentes/BotaoExcluir";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
-import { listarConvidados } from "@/modulos/convidados";
+import { ehReservado, listarConvidados } from "@/modulos/convidados";
 import { listarFamilias, resumirFamilia, ROTULO_LADO } from "@/modulos/familias";
 import { ListaConvidados } from "../../convidados/ListaConvidados";
 import { excluirFamiliaAcao } from "../acoes";
+import { AdicionarNaFamilia } from "../AdicionarNaFamilia";
 import { FormularioFamilia } from "../FormularioFamilia";
 
 export const metadata = { title: "Família · Casamento S&P" };
@@ -22,6 +23,10 @@ export default async function PaginaFamilia({ params }: { params: Promise<{ id: 
   const familia = familias.find((f) => f.id === id);
   if (!familia) notFound();
   const r = resumirFamilia(familia, convidados);
+  const nomeDa = new Map(familias.map((f) => [f.id, f.nome]));
+  const candidatos = convidados
+    .filter((c) => c.familiaId !== familia.id && !ehReservado(c))
+    .map((c) => ({ id: c.id, nome: c.nome, familia: nomeDa.get(c.familiaId) ?? "" }));
 
   return (
     <>
@@ -30,9 +35,12 @@ export default async function PaginaFamilia({ params }: { params: Promise<{ id: 
       </p>
       <div className="titulo-secao">
         <h1>{familia.nome}</h1>
-        <Link href={`/convidados/novo?familia=${familia.id}`} className="botao">
-          + Convidado nesta família
-        </Link>
+        <div className="titulo-acoes">
+          <AdicionarNaFamilia familiaId={familia.id} familia={familia.nome} candidatos={candidatos} className="botao secundario" />
+          <Link href={`/convidados/novo?familia=${familia.id}`} className="botao">
+            + Convidado novo
+          </Link>
+        </div>
       </div>
       <p className="texto-suave">
         {ROTULO_LADO[familia.lado]}
@@ -60,7 +68,7 @@ export default async function PaginaFamilia({ params }: { params: Promise<{ id: 
 
       <ListaConvidados convidados={r.membros} voltarPara={`/familias/${familia.id}`} />
       <p className="texto-suave">
-        Para incluir alguém que já está na lista, abra o convidado e escolha esta família.
+        Para incluir quem já está na lista, use “Adicionar convidados”: dá para marcar várias pessoas de uma vez.
       </p>
 
       <h2>Editar família</h2>

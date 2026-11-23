@@ -1,5 +1,5 @@
 import type { AcessoPlanilha, DefinicaoAba, Registro } from "@/lib/planilha/tipos";
-import { ABA_CONVIDADOS, listarConvidados, type Convidado } from "./convidados";
+import { ABA_CONVIDADOS, ehReservado, listarConvidados, type Convidado } from "./convidados";
 
 export const ABA_FAMILIAS: DefinicaoAba = {
   nome: "Famílias",
@@ -89,4 +89,31 @@ export function resumirFamilia(familia: Familia, convidados: Convidado[]): Resum
     pendentes: membros.filter((c) => c.presenca === "pendente").length,
     naoVao: membros.filter((c) => c.presenca === "nao_vai").length,
   };
+}
+
+/**
+ * Coloca várias pessoas de uma vez numa família (quem estava em outra família sai dela).
+ * Vagas reservadas não entram, e quem já é da família é ignorado. Devolve os nomes de quem entrou.
+ */
+export async function adicionarNaFamilia(
+  planilha: AcessoPlanilha,
+  familiaId: string,
+  convidadoIds: string[],
+): Promise<string[]> {
+  const familia = (await listarFamilias(planilha)).find((f) => f.id === familiaId);
+  if (!familia) throw new Error("Família não encontrada.");
+  const ids = new Set(convidadoIds);
+  if (ids.size === 0) throw new Error("Escolha pelo menos uma pessoa.");
+  const lista = await listarConvidados(planilha);
+  const escolhidos = lista.filter((c) => ids.has(c.id));
+  if (escolhidos.length !== ids.size) throw new Error("Alguém da seleção não está mais na lista. Abra de novo e escolha outra vez.");
+  if (escolhidos.some(ehReservado)) throw new Error("Vagas reservadas não entram em famílias por aqui.");
+  const entram = escolhidos.filter((c) => c.familiaId !== familiaId);
+  if (entram.length > 0) {
+    await planilha.atualizarVarios(
+      ABA_CONVIDADOS,
+      entram.map((c) => ({ id: c.id, dados: { familia_id: familiaId } })),
+    );
+  }
+  return entram.map((c) => c.nome);
 }
