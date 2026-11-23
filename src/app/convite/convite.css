@@ -1517,6 +1517,7 @@ html:has(.cv) {
   gap: calc(24 * var(--u));
   padding: calc(60 * var(--u)) 6%;
   box-sizing: border-box;
+  margin-bottom: calc(4 * var(--vh));
   text-align: center;
   scroll-margin-top: calc(5 * var(--vh));
 }
