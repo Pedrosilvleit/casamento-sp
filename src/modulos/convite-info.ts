@@ -1,0 +1,34 @@
+import { DATA_CASAMENTO, HORA_CASAMENTO } from "./inicio";
+
+/*
+ * Textos do site do convite, num lugar só. O site serve só para confirmar presença.
+ * Trechos marcados com "A CONFIRMAR" ainda dependem do Pedro e da Sophia.
+ */
+
+export const CONVITE = {
+  /** Ordem do convite: Pedro & Sophia (como o logo P&S). */
+  noivos: { ele: "Pedro", ela: "Sophia" },
+  data: DATA_CASAMENTO,
+  hora: HORA_CASAMENTO,
+  /** Frase do convite. */
+  chamada: "Com alegria, convidamos você para celebrar o nosso casamento",
+  /** Lugar que vai no "Adicionar à agenda". */
+  local: "Casa Helenya", // A CONFIRMAR
+  /** Data-limite para responder (ISO). */
+  prazoResposta: "2027-06-25", // A CONFIRMAR
+} as const;
+
+/** Link "Adicionar ao Google Agenda" com o casamento (4 horas, a partir do horário de Brasília). */
+export function linkAgenda(): string {
+  const inicio = new Date(`${CONVITE.data}T${CONVITE.hora}:00-03:00`);
+  const fim = new Date(inicio.getTime() + 4 * 60 * 60 * 1000);
+  const utc = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const p = new URLSearchParams({
+    action: "TEMPLATE",
+    text: "Casamento Pedro & Sophia",
+    dates: `${utc(inicio)}/${utc(fim)}`,
+    location: CONVITE.local,
+    details: "Mal podemos esperar para celebrar com você.",
+  });
+  return `https://calendar.google.com/calendar/render?${p}`;
+}

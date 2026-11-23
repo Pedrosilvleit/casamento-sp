@@ -202,7 +202,7 @@ Cada gravação é feita por `id`. Se o Pedro e a Sophia editarem o mesmo regist
 
 ## Out of Scope
 
-- **Site de presença (RSVP) para os convidados.** Será a fase 2, no mesmo projeto, como página pública em que o convidado digita o nome (busca tolerante, poucos resultados) e confirma a própria presença.
+- **Site de presença (RSVP) para os convidados.** Em andamento no ticket 23 (`/convite`). Era a fase 2, no mesmo projeto, como página pública em que o convidado digita o nome (busca tolerante, poucos resultados) e confirma a própria presença.
 - Design visual elaborado. Nesta fase basta que funcione e seja responsivo.
 - "Outros gastos" (vestido, terno, aliança, flores etc.) e a lua de mel no financeiro.
 - Domínio próprio.

@@ -1,0 +1,148 @@
+import type { Metadata } from "next";
+import { obterPlanilha } from "@/lib/planilha";
+import { abrirConvite, primeiroNome, type GrupoConvite } from "@/modulos/convite";
+import { CONVITE, linkAgenda } from "@/modulos/convite-info";
+import { MOMENTO_CASAMENTO } from "@/modulos/inicio";
+import { Confirmacao } from "./Confirmacao";
+import { Contagem } from "./Contagem";
+import { Capa } from "./Capa";
+import { Caligrafia, LogoPS } from "./Ornamentos";
+import { Revelar } from "./Revelar";
+
+export const metadata: Metadata = {
+  title: "Pedro & Sophia · 25.07.2027",
+  description: "Você está convidado para o nosso casamento. Confirme sua presença.",
+  robots: { index: false, follow: false },
+  openGraph: {
+    title: "Pedro & Sophia · 25 de julho de 2027",
+    description: "Você está convidado para o nosso casamento. Confirme sua presença.",
+  },
+};
+
+/** Sempre na hora: a presença muda e o link pessoal precisa ler a planilha atual. */
+export const dynamic = "force-dynamic";
+
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const SEMANA = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+
+function dataPorExtenso(iso: string) {
+  const [a, m, d] = iso.split("-").map(Number);
+  const semana = SEMANA[new Date(Date.UTC(a, m - 1, d)).getUTCDay()];
+  return { dia: d, mes: MESES[m - 1], ano: a, semana };
+}
+
+/** Nome que vai no envelope ("Para Família Souza") quando o convidado chega pelo link pessoal. */
+function nomeNoEnvelope(grupo: GrupoConvite): string {
+  return grupo.familia || grupo.membros[0]?.nome || "";
+}
+
+function saudacao(grupo: GrupoConvite): string {
+  const nomes = grupo.membros.map((m) => primeiroNome(m.nome));
+  if (nomes.length <= 2) return nomes.join(" e ");
+  return `${nomes.slice(0, -1).join(", ")} e ${nomes.at(-1)}`;
+}
+
+export default async function PaginaConvite({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
+  const { c } = await searchParams;
+  let grupo: GrupoConvite | null = null;
+  if (c) {
+    try {
+      grupo = await abrirConvite(obterPlanilha(), c);
+    } catch {
+      grupo = null; // sem planilha: o convidado ainda pode buscar o nome
+    }
+  }
+  const prazo = dataPorExtenso(CONVITE.prazoResposta);
+  const varios = Boolean(grupo && grupo.membros.length > 1);
+
+  return (
+    <div className="cv">
+      <Capa destinatario={grupo ? nomeNoEnvelope(grupo) : undefined} carta={<CartaoConvite grupo={grupo} />} />
+
+      {/* ---------- o convite ---------- */}
+      <header className="cv-capa">
+        <div className="cv-cartao">
+          <CartaoConvite grupo={grupo} />
+        </div>
+      </header>
+
+      {/* ---------- confirmação ---------- */}
+      <main>
+        <Revelar as="section" className="cv-confirmar" id="confirmar">
+          <div className="cv-confirmar-titulo">
+            <p className="cv-sobretitulo">Confirmação de presença</p>
+            <h2>{varios ? "Vocês vêm?" : "Você vem?"}</h2>
+            <p className="cv-prazo">
+              Por gentileza, responda até {prazo.dia} de {prazo.mes}.
+            </p>
+          </div>
+          <div className="cv-confirmar-divisor" aria-hidden="true" />
+          <div className="cv-confirmar-form">
+            <Confirmacao grupoInicial={grupo ? { id: c!, grupo } : null} linkAgenda={linkAgenda()} />
+          </div>
+          <LogoPS className="cv-confirmar-logo" />
+        </Revelar>
+      </main>
+
+      <footer className="cv-rodape">
+        <LogoPS className="cv-rodape-logo" />
+        <p>com carinho,</p>
+        <strong>
+          <Caligrafia texto={`${CONVITE.noivos.ele} & ${CONVITE.noivos.ela}`} />
+        </strong>
+      </footer>
+    </div>
+  );
+}
+
+/**
+ * O conteúdo do cartão do convite. Aparece em dois lugares com o mesmo tamanho: dentro do envelope
+ * (a carta que sobe) e na página. No fim da abertura, a carta assenta exatamente sobre o cartão da página.
+ */
+function CartaoConvite({ grupo }: { grupo: GrupoConvite | null }) {
+  const data = dataPorExtenso(CONVITE.data);
+  const varios = Boolean(grupo && grupo.membros.length > 1);
+  return (
+    <>
+      {/* em cima: logo, saudação e convite */}
+      <div className="cv-faixa cv-faixa-topo">
+        <LogoPS className="cv-logo" />
+        {grupo && (
+          <p className="cv-saudacao">
+            <Caligrafia texto={`${saudacao(grupo)},`} />
+          </p>
+        )}
+        <p className="cv-chamada">{varios ? CONVITE.chamada.replace("você", "vocês") : CONVITE.chamada}</p>
+      </div>
+
+      {/* no meio: os nomes (numa linha só quando a tela é deitada) */}
+      <h1 className="cv-nomes">
+        <span>
+          <Caligrafia texto={CONVITE.noivos.ele} />
+        </span>
+        <span className="cv-e">&amp;</span>
+        <span>
+          <Caligrafia texto={CONVITE.noivos.ela} />
+        </span>
+      </h1>
+
+      {/* embaixo: a data em bloco de convite, a hora, a contagem e o botão */}
+      <div className="cv-faixa cv-faixa-base">
+        <p className="cv-quando">
+          <span className="cv-quando-lado">{data.semana}</span>
+          <span className="cv-quando-dia">{data.dia}</span>
+          <span className="cv-quando-lado">
+            {data.mes}
+            <br />
+            {data.ano}
+          </span>
+        </p>
+        <p className="cv-hora">às {CONVITE.hora.replace(":00", "h").replace(":", "h")}</p>
+        <Contagem momento={MOMENTO_CASAMENTO} />
+        <a href="#confirmar" className="cv-botao">
+          Confirmar presença
+        </a>
+      </div>
+    </>
+  );
+}
