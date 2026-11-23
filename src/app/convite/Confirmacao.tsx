@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { formatarData } from "@/lib/formato";
 import {
   BUSCA_MINIMA,
@@ -18,6 +18,9 @@ type Etapa =
   | { tipo: "busca" }
   | { tipo: "grupo"; id: string; grupo: GrupoConvite }
   | { tipo: "enviado"; id: string; grupo: GrupoConvite; resumo: ResumoResposta };
+
+/** Espera depois da última letra antes de buscar (não consulta a planilha a cada tecla). */
+const ESPERA_DIGITACAO_MS = 350;
 
 const FALHA = "Não conseguimos falar com o servidor agora. Confira a internet e tente de novo.";
 
@@ -86,17 +89,17 @@ export function Confirmacao({
 
 // ---------- 1. busca ----------
 
-const MODOS: Record<ModoBusca, { aba: string; rotulo: string; exemplo: string; dica: string }> = {
+const MODOS: Record<ModoBusca, { aba: string; rotulo: string; espaco: string; dica: string }> = {
   nome: {
     aba: "Por nome",
     rotulo: "Seu nome e sobrenome",
-    exemplo: "Ex.: Juliana Medeiros",
+    espaco: "Seu Nome Aqui",
     dica: "Você confirma só a sua presença.",
   },
   familia: {
     aba: "Por família",
     rotulo: "Sobrenome da família",
-    exemplo: "Ex.: Medeiros",
+    espaco: "Sua Família Aqui",
     dica: "Você confirma a presença de todos da família.",
   },
 };
@@ -108,13 +111,43 @@ function Busca({ onAbrir }: { onAbrir: (id: string, grupo: GrupoConvite) => void
   const [erro, setErro] = useState("");
   const [abrindo, setAbrindo] = useState<string | null>(null);
   const [pendente, iniciar] = useTransition();
+  const [digitando, setDigitando] = useState(false);
+  /** Só vale a resposta da busca mais recente (as antigas podem chegar depois). */
+  const ultima = useRef(0);
   const textos = MODOS[modo];
+
+  // A lista acompanha a digitação: busca um pouco depois da última letra.
+  useEffect(() => {
+    const termo = busca.trim();
+    if (termo.replace(/\s/g, "").length < BUSCA_MINIMA) {
+      ultima.current++;
+      setResultado(null);
+      setDigitando(false);
+      return;
+    }
+    setDigitando(true);
+    const vez = ++ultima.current;
+    const t = window.setTimeout(async () => {
+      try {
+        const r = await buscarNome(termo, modo);
+        if (vez !== ultima.current) return;
+        setErro("");
+        setResultado(r);
+      } catch {
+        if (vez === ultima.current) setErro(FALHA);
+      } finally {
+        if (vez === ultima.current) setDigitando(false);
+      }
+    }, ESPERA_DIGITACAO_MS);
+    return () => window.clearTimeout(t);
+  }, [busca, modo]);
 
   function trocarModo(novo: ModoBusca) {
     if (novo === modo) return;
     setModo(novo);
     setResultado(null);
     setErro("");
+    // a busca refaz sozinha, no modo novo, com o que já está digitado
   }
 
   async function abrir(id: string) {
@@ -123,12 +156,16 @@ function Busca({ onAbrir }: { onAbrir: (id: string, grupo: GrupoConvite) => void
     else setErro("Não encontramos este convite. Busque de novo.");
   }
 
+  /** Enter ou "Procurar": busca na hora e, se achar um só, já abre. */
   function buscar(e: React.FormEvent) {
     e.preventDefault();
     setErro("");
+    const vez = ++ultima.current;
+    setDigitando(false);
     iniciar(async () => {
       try {
         const r = await buscarNome(busca, modo);
+        if (vez !== ultima.current) return;
         setResultado(r);
         // Um resultado só: já abre.
         if (r.tipo === "achou" && r.convites.length === 1) await abrir(r.convites[0].id);
@@ -170,14 +207,14 @@ function Busca({ onAbrir }: { onAbrir: (id: string, grupo: GrupoConvite) => void
           id="rsvp-nome"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
-          placeholder={textos.exemplo}
+          placeholder={textos.espaco}
           autoComplete={modo === "nome" ? "name" : "family-name"}
           enterKeyHint="search"
           required
         />
         <p className="rsvp-dica">{textos.dica}</p>
         <button type="submit" className="cv-botao" disabled={pendente}>
-          {pendente && !abrindo ? <span className="rsvp-girando" aria-label="Buscando" /> : "Procurar"}
+          {(pendente && !abrindo) || digitando ? <span className="rsvp-girando" aria-label="Buscando" /> : "Procurar"}
         </button>
       </form>
 

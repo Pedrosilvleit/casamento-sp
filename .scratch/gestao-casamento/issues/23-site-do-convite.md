@@ -158,3 +158,4 @@ O Pedro pediu os textos espalhados pela página toda, não só no centro, em tod
   - **Por família:** acha pelo nome da família (a palavra "família" é ignorada) e traz todos para responder juntos. Quem não tem família e combina pelo nome aparece como "Convite individual".
   - Quando a busca não acha nada, o aviso sugere a outra busca.
   - O link pessoal `?c=` continua abrindo a família inteira.
+- **Busca enquanto digita:** a partir de 3 letras, a lista se atualiza 350 ms depois da última tecla (só vale a resposta mais recente). Enter ou "Procurar" busca na hora e abre direto se achar um só. O campo agora diz "Seu Nome Aqui" ou "Sua Família Aqui", sem o exemplo.
