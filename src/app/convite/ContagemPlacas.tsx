@@ -30,8 +30,8 @@ export function ContagemPlacas({ agoraServidor }: { agoraServidor: number }) {
   if (c.chegou) return <p className="cv-placas-hoje">É hoje!</p>;
 
   const unidades = [
-    { chave: "me", valor: String(c.meses), rotulo: c.meses === 1 ? "mês" : "meses", n: c.meses },
-    { chave: "d", valor: String(c.dias), rotulo: c.dias === 1 ? "dia" : "dias", n: c.dias },
+    { chave: "me", valor: dois(c.meses), rotulo: c.meses === 1 ? "mês" : "meses", n: c.meses },
+    { chave: "d", valor: dois(c.dias), rotulo: c.dias === 1 ? "dia" : "dias", n: c.dias },
     { chave: "h", valor: dois(c.horas), rotulo: c.horas === 1 ? "hora" : "horas", n: c.horas },
     { chave: "mi", valor: dois(c.minutos), rotulo: c.minutos === 1 ? "minuto" : "minutos", n: c.minutos },
     { chave: "s", valor: dois(c.segundos), rotulo: c.segundos === 1 ? "segundo" : "segundos", n: c.segundos },

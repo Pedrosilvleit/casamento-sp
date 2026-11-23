@@ -7,7 +7,7 @@ import { ContagemPlacas } from "./ContagemPlacas";
 import { AvisoVolume } from "./AvisoVolume";
 import { BotaoMusica } from "./BotaoMusica";
 import { Capa } from "./Capa";
-import { Caligrafia, LogoPS, Papel } from "./Ornamentos";
+import { Caligrafia, LogoPS, Papel, Titulo } from "./Ornamentos";
 import { Revelar } from "./Revelar";
 
 /*
@@ -170,7 +170,9 @@ export default async function PaginaConvite({ searchParams }: { searchParams: Pr
         {/* ---------- contagem regressiva ---------- */}
         <Revelar as="section" className="cv-contagem-pagina" id="contagem">
           <div className="cv-contagem-texto">
-            <h2>{CONVITE.contagem.titulo}</h2>
+            <h2>
+              <Titulo texto={CONVITE.contagem.titulo} />
+            </h2>
             {CONVITE.contagem.paragrafos.map((paragrafo) => (
               <p key={paragrafo}>{paragrafo}</p>
             ))}
@@ -221,7 +223,9 @@ export default async function PaginaConvite({ searchParams }: { searchParams: Pr
         <Revelar as="section" className="cv-confirmar" id="confirmar">
           <div className="cv-confirmar-titulo">
             <p className="cv-sobretitulo">Confirmação de presença</p>
-            <h2>{varios ? "Vocês vêm?" : "Você vem?"}</h2>
+            <h2>
+              <Titulo texto={varios ? "Vocês vêm?" : "Você vem?"} />
+            </h2>
             <p className="cv-prazo">
               Por gentileza, responda até {prazo.dia} de {prazo.mes}.
             </p>

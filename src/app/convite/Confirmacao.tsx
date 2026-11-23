@@ -227,6 +227,31 @@ function Busca({
     });
   }
 
+  // Convite aberto logo abaixo: a busca se recolhe numa linha com "Trocar" (continua livre para corrigir).
+  if (aberto) {
+    return (
+      <p className="rsvp-busca-fechada">
+        {busca.trim() ? (
+          <span>
+            Você procurou <strong>{busca.trim()}</strong>
+          </span>
+        ) : (
+          <span>Não é o seu convite?</span>
+        )}
+        <button
+          type="button"
+          className="rsvp-link-texto"
+          onClick={() => {
+            onEditar();
+            window.setTimeout(() => document.getElementById("rsvp-nome")?.focus(), 60);
+          }}
+        >
+          {busca.trim() ? "Trocar" : "Procurar outro nome"}
+        </button>
+      </p>
+    );
+  }
+
   return (
     <div className="rsvp-passo">
       {/* Por nome | Por família: a pílula dourada desliza até a opção escolhida */}

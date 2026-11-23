@@ -35,3 +35,24 @@ export function Caligrafia({ texto }: { texto: string }) {
     </>
   );
 }
+
+/**
+ * Título com as letras de circunflexo (ê, â, ô) na EB Garamond (classe .acento-legivel): na Cormorant,
+ * o acento desses títulos grandes fica alto e parece solto da letra ("Você vem?").
+ */
+export function Titulo({ texto }: { texto: string }) {
+  const partes = texto.split(/([êâôÊÂÔ])/);
+  return (
+    <>
+      {partes.map((parte, i) =>
+        /^[êâôÊÂÔ]$/.test(parte) ? (
+          <span key={i} className="acento-legivel">
+            {parte}
+          </span>
+        ) : (
+          parte
+        ),
+      )}
+    </>
+  );
+}

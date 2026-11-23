@@ -182,3 +182,13 @@ O Pedro pediu os textos espalhados pela página toda, não só no centro, em tod
   - Um botão redondo dourado no canto de baixo (`BotaoMusica`) pausa e volta a tocar. Quem pausou não tem a música religada sozinha ao confirmar.
 - **Correção:** na busca enquanto digita, um resultado único não aparecia (a lista só era mostrada com 2 ou mais). Agora aparece "É você?" ou "É a sua família?".
 - **Aviso do volume** (`AvisoVolume.tsx`): ao entrar no site, aparece por cima do envelope um cartãozinho com papel branco, moldura dupla dourada, alto-falante bronze, "Aumente o volume" e "para ter toda a experiência do nosso convite.", e o botão OK dourado. Só informa: o OK apenas fecha. Aparece uma vez por visita (`sessionStorage`).
+- **Ajustes da análise visual do celular (23/11/2026):**
+  - **Abertura:** "Pular" com folga da área segura (entalhe); o aviso do volume no alto da tela, deixando o selo livre.
+  - **Celular (< 480 px):** moldura dupla mais fina e menos margem lateral, para o texto ganhar largura.
+  - **Atalhos no celular:** um por linha (ícone, texto numa linha só, cantos de 12 px). No computador continuam lado a lado.
+  - **Contagem no celular:** em duas linhas (meses e dias; horas, minutos e segundos). Todos os números com 2 dígitos.
+  - **Confirmação:** depois de escolher o nome, a busca vira a linha "Você procurou X · Trocar" (continua livre para corrigir). A lista de resultados ganhou recuo lateral.
+  - **Mapa:** sem moldura, cantos de 12 px e altura mínima de 280 px. Maps e Waze com a mesma largura.
+  - **Folga:** 80 px no fim das páginas, para o botão da música não cobrir o conteúdo.
+  - **Circunflexo dos títulos** ("Você vem?"): na Cormorant o acento fica alto e solto, então ê, â e ô dos títulos vêm da EB Garamond (componente `Titulo`, classe `.acento-legivel`).
+  - O "N" redondo no canto dos prints é o indicador do Next.js em desenvolvimento; não aparece no site publicado.

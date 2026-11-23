@@ -256,8 +256,8 @@ html.convite-travado body {
 .env-pular {
   position: absolute;
   z-index: 8;
-  top: max(16px, env(safe-area-inset-top));
-  right: 16px;
+  top: calc(env(safe-area-inset-top, 0px) + 20px);
+  right: calc(env(safe-area-inset-right, 0px) + 18px);
   min-height: 0;
   padding: calc(8 * var(--u)) calc(10 * var(--u));
   border: 0;
@@ -420,6 +420,13 @@ html.convite-travado body {
   background: var(--logo-cor);
   -webkit-mask: url("/convite/logo-ps.png") center / contain no-repeat;
   mask: url("/convite/logo-ps.png") center / contain no-repeat;
+}
+
+/* Circunflexo dos títulos: a letra vem da EB Garamond (na Cormorant o acento fica alto e solto) */
+.acento-legivel {
+  font-family: var(--fonte-acento), "EB Garamond", Georgia, serif;
+  font-size: 0.92em;
+  font-weight: 500;
 }
 
 /* O "S" da Pinyon Script parece um "L": nos nomes, o S maiúsculo vem da Great Vibes. */
@@ -951,15 +958,17 @@ html:has(.cv) {
 }
 
 .cv-local-botoes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
   gap: calc(10 * var(--u));
   width: 100%;
 }
 
 .cv-local-botoes .cv-botao {
-  padding: 0 calc(10 * var(--u));
-  letter-spacing: 0.18em;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 calc(8 * var(--u));
+  letter-spacing: 0.14em;
+  white-space: nowrap;
 }
 
 /* O mapa: em tons de papel (sem as cores do Google), com o fio dourado em volta */
@@ -967,16 +976,18 @@ html:has(.cv) {
   position: relative;
   width: 100%;
   max-width: calc(300 * var(--u));
+  min-height: 280px;
   aspect-ratio: 4 / 3;
-  padding: calc(6 * var(--u));
-  border: 1px solid rgb(179 154 106 / 0.6);
-  box-sizing: border-box;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 calc(4 * var(--u)) calc(16 * var(--u)) rgb(94 61 15 / 0.12);
 }
 
 .cv-local-mapa iframe {
   display: block;
   width: 100%;
   height: 100%;
+  min-height: 280px;
   border: 0;
   filter: grayscale(1) sepia(0.18) contrast(0.95);
 }
@@ -988,9 +999,9 @@ html:has(.cv) {
   inset: 0;
   z-index: 200;
   display: grid;
-  place-items: center;
-  padding: 0 8%;
-  background: rgb(40 32 22 / 0.18);
+  place-items: start center;
+  padding: calc(env(safe-area-inset-top, 0px) + min(11dvh, 7vw)) 8% 0;
+  background: rgb(40 32 22 / 0.12);
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
   animation: aviso-fundo-entra 0.8s var(--c-curva) both;
@@ -1137,7 +1148,7 @@ html:has(.cv) {
 /* Uma "tela" do mesmo tamanho do convite (90% × 90% da tela), com a mesma moldura. */
 
 .cv main {
-  padding: 4dvh 5% 3dvh;
+  padding: 4dvh 5% calc(3dvh + 80px);
 }
 
 .cv-confirmar {
@@ -1297,6 +1308,25 @@ html:has(.cv) {
   border-bottom-color: var(--c-bronze);
 }
 
+/* Depois de escolher o nome: a busca vira uma linha discreta, com "Trocar" para corrigir */
+.rsvp-busca-fechada {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: calc(4 * var(--u)) calc(10 * var(--u));
+  margin: 0;
+  font-family: var(--c-serifa);
+  font-style: italic;
+  font-size: calc(16 * var(--u));
+  color: var(--c-tinta);
+}
+
+.rsvp-busca-fechada strong {
+  font-style: normal;
+  font-weight: 600;
+}
+
 /* O campo com o "×" para apagar tudo, à direita */
 .rsvp-campo {
   position: relative;
@@ -1435,7 +1465,7 @@ html:has(.cv) {
   justify-content: space-between;
   gap: calc(14 * var(--u));
   min-height: 0;
-  padding: calc(16 * var(--u)) calc(4 * var(--u));
+  padding: calc(16 * var(--u)) calc(12 * var(--u));
   border: 0;
   border-radius: 0;
   background: none;
@@ -1707,6 +1737,108 @@ html:has(.cv) {
   line-height: 1.2;
 }
 
+
+/* ---------------------------------------------------------------- celular */
+/* Em telas estreitas: moldura mais fina e margens menores (o texto respira), atalhos em lista
+   e a contagem em duas linhas. O cartão do convite (.cv-capa) não muda: a carta do envelope
+   assenta exatamente sobre ele. */
+@media (max-width: 479px) {
+  .cv main {
+    padding-left: 3%;
+    padding-right: 3%;
+  }
+
+  .cv-mensagem,
+  .cv-contagem-pagina,
+  .cv-local,
+  .cv-confirmar {
+    padding-left: 7%;
+    padding-right: 7%;
+    box-shadow:
+      0 calc(30 * var(--u)) calc(60 * var(--u)) rgb(70 60 45 / 0.1),
+      0 calc(2 * var(--u)) calc(8 * var(--u)) rgb(70 60 45 / 0.06),
+      inset 0 0 0 calc(7 * var(--u)) #fff,
+      inset 0 0 0 calc(8 * var(--u)) rgb(179 154 106 / 0.5),
+      inset 0 0 0 calc(10 * var(--u)) #fff,
+      inset 0 0 0 calc(11 * var(--u)) rgb(179 154 106 / 0.22);
+  }
+
+  .cv-mensagem-texto,
+  .cv-contagem-texto,
+  .cv-local-texto,
+  .cv-confirmar > * {
+    max-width: none;
+  }
+
+  .cv-local-mapa {
+    max-width: none;
+  }
+
+  /* Atalhos: um por linha, ícone à esquerda e o texto numa linha só */
+  .cv-atalhos {
+    grid-template-columns: 1fr;
+    gap: calc(10 * var(--u));
+    max-width: none;
+  }
+
+  .cv-atalho {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    justify-items: start;
+    gap: calc(14 * var(--u));
+    padding: calc(8 * var(--u)) calc(14 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u));
+    border: 1px solid rgb(179 154 106 / 0.55);
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  .cv-atalho-circulo {
+    width: calc(50 * var(--u));
+  }
+
+  .cv-atalho-texto {
+    font-size: calc(10 * var(--u));
+    text-align: left;
+    text-wrap: nowrap;
+  }
+
+  .cv-atalho-breve {
+    margin: 0;
+  }
+
+  .cv-atalho:hover .cv-atalho-circulo {
+    transform: none;
+  }
+
+  /* Contagem: meses e dias em cima; horas, minutos e segundos embaixo */
+  .cv-placas {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: calc(12 * var(--u)) calc(10 * var(--u));
+    max-width: none;
+  }
+
+  .cv-placa:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+
+  .cv-placa:nth-child(n + 3) {
+    grid-column: span 2;
+  }
+
+  .cv-placa-valor {
+    font-size: calc(40 * var(--u));
+  }
+
+  .cv-placa:nth-child(-n + 2) .cv-placa-valor {
+    font-size: calc(48 * var(--u));
+  }
+
+  .cv-placa-rotulo {
+    font-size: calc(10 * var(--u));
+    letter-spacing: 0.18em;
+  }
+}
 
 /* ---------------------------------------------------------------- tela deitada */
 /* Computador e celular deitado: o conteúdo se espalha pela largura do cartão. */
