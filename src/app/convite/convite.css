@@ -1611,6 +1611,8 @@ html:has(.cv) {
 
 .rsvp-modo button {
   position: relative;
+  border-radius: 0;
+  box-shadow: none;
   min-height: calc(40 * var(--u));
   padding: 0 calc(6 * var(--u));
   border: 0;
