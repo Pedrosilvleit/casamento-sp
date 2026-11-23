@@ -3,7 +3,7 @@ import type { AcessoPlanilha, DefinicaoAba, Registro } from "@/lib/planilha/tipo
 
 export const ABA_CONTRATOS: DefinicaoAba = {
   nome: "Contratos",
-  colunas: ["id", "nome", "valor_total", "prazo", "situacao", "observacao"],
+  colunas: ["id", "nome", "valor_total", "prazo", "situacao", "observacao", "categoria", "valor_orcado"],
 };
 
 export const ABA_PAGAMENTOS: DefinicaoAba = {
@@ -11,7 +11,8 @@ export const ABA_PAGAMENTOS: DefinicaoAba = {
   colunas: ["id", "data", "contrato_id", "tipo", "valor", "observacao"],
 };
 
-export type Situacao = "em_aberto" | "quitado";
+/** `planejado`: item orçado que ainda não virou contrato (vestido, alianças, lua de mel…). */
+export type Situacao = "planejado" | "em_aberto" | "quitado";
 export type TipoPagamento = "entrada" | "parcela";
 
 export interface Contrato {
@@ -22,7 +23,29 @@ export interface Contrato {
   prazo: string;
   situacao: Situacao;
   observacao: string;
+  /** Frente do casamento (ex.: "Buffet & Festa"). Vazio = "Geral". */
+  categoria: string;
+  /** Meta orçada para o item (0 = não informada). */
+  valorOrcado: number;
 }
+
+/** Categorias sugeridas no formulário (dá para digitar outra). */
+export const CATEGORIAS_CASAMENTO = [
+  "Buffet & Festa",
+  "Foto & Vídeo",
+  "Decoração & Flores",
+  "Trajes & Beleza",
+  "Música & Cerimônia",
+  "Papelaria & Lembrancinhas",
+  "Lua de Mel",
+  "Casa & Outros",
+];
+
+/** Categoria usada quando o contrato não tem uma. */
+export const CATEGORIA_GERAL = "Geral";
+
+/** Prazo assumido para um item planejado sem prazo: a véspera do casamento. */
+export const PRAZO_PLANEJADO_PADRAO = "2027-06-25";
 
 export interface Pagamento {
   id: string;
@@ -33,7 +56,10 @@ export interface Pagamento {
   observacao: string;
 }
 
-export type DadosContrato = Omit<Contrato, "id">;
+export type DadosContrato = Omit<Contrato, "id" | "categoria" | "valorOrcado"> & {
+  categoria?: string;
+  valorOrcado?: number;
+};
 export type DadosPagamento = Omit<Pagamento, "id">;
 
 // ---------- conversão ----------
@@ -44,8 +70,10 @@ function contratoDeRegistro(r: Registro): Contrato {
     nome: r.nome.trim(),
     valorTotal: lerValor(r.valor_total),
     prazo: r.prazo,
-    situacao: r.situacao === "quitado" ? "quitado" : "em_aberto",
+    situacao: r.situacao === "quitado" ? "quitado" : r.situacao === "planejado" ? "planejado" : "em_aberto",
     observacao: r.observacao,
+    categoria: (r.categoria ?? "").trim(),
+    valorOrcado: r.valor_orcado ? lerValor(r.valor_orcado) : 0,
   };
 }
 
@@ -65,9 +93,20 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 export function validarContrato(d: DadosContrato): DadosContrato {
   const nome = d.nome.replace(/\s+/g, " ").trim();
   if (!nome) throw new Error("Informe o nome do contrato.");
-  if (!(d.valorTotal > 0)) throw new Error("O valor total precisa ser maior que zero.");
-  if (!ISO.test(d.prazo)) throw new Error("Informe o prazo para quitar.");
-  return { ...d, nome, observacao: d.observacao.trim() };
+  const valorOrcado = d.valorOrcado ?? 0;
+  if (!Number.isFinite(valorOrcado) || valorOrcado < 0) throw new Error("O valor orçado não pode ser negativo.");
+  const categoria = (d.categoria ?? "").replace(/\s+/g, " ").trim();
+  let prazo = d.prazo;
+  if (d.situacao === "planejado") {
+    // Item ainda sem contrato: basta o valor estimado.
+    if (!(d.valorTotal >= 0)) throw new Error("O valor total não pode ser negativo.");
+    if (!(d.valorTotal > 0) && !(valorOrcado > 0)) throw new Error("Informe o valor orçado (estimado) do item planejado.");
+    if (!prazo) prazo = PRAZO_PLANEJADO_PADRAO;
+  } else if (!(d.valorTotal > 0)) {
+    throw new Error("O valor total precisa ser maior que zero.");
+  }
+  if (!ISO.test(prazo)) throw new Error("Informe o prazo para quitar.");
+  return { ...d, nome, prazo, categoria, valorOrcado, observacao: d.observacao.trim() };
 }
 
 export function validarPagamento(d: DadosPagamento): DadosPagamento {
@@ -92,6 +131,16 @@ export function mesesRestantes(hoje: string, prazo: string): number {
   return Math.max(0, anoP * 12 + mesP - (anoH * 12 + mesH) + 1);
 }
 
+/** Meta do item: o valor orçado; sem ele, o próprio valor total (contratos antigos não "estouram"). */
+export function orcadoEfetivo(c: Pick<Contrato, "valorOrcado" | "valorTotal">): number {
+  return c.valorOrcado > 0 ? c.valorOrcado : c.valorTotal;
+}
+
+/** Categoria para agrupar (vazio = "Geral"). */
+export function categoriaDoContrato(c: Pick<Contrato, "categoria">): string {
+  return c.categoria.trim() || CATEGORIA_GERAL;
+}
+
 export interface ResumoContrato {
   contrato: Contrato;
   pagamentos: Pagamento[];
@@ -113,7 +162,10 @@ export function resumirContrato(
     .filter((p) => p.contratoId === contrato.id)
     .sort((a, b) => a.data.localeCompare(b.data));
   const pagoCent = pagamentos.reduce((soma, p) => soma + centavos(p.valor), 0);
-  const saldoCent = centavos(contrato.valorTotal) - pagoCent;
+  const planejado = contrato.situacao === "planejado";
+  // Planejado sem valor fechado: o saldo previsto é o valor orçado.
+  const referencia = planejado && !(contrato.valorTotal > 0) ? contrato.valorOrcado : contrato.valorTotal;
+  const saldoCent = centavos(referencia) - pagoCent;
   const meses = mesesRestantes(hoje, contrato.prazo);
   const prazoVencido = saldoCent > 0 && hoje > contrato.prazo;
 
@@ -127,7 +179,7 @@ export function resumirContrato(
     saldo: Math.max(0, saldoCent) / 100,
     meses: prazoVencido ? 0 : meses,
     valorMensal: valorMensalCent / 100,
-    quitado: saldoCent <= 0 || contrato.situacao === "quitado",
+    quitado: !planejado && (saldoCent <= 0 || contrato.situacao === "quitado"),
     prazoVencido,
   };
 }
@@ -138,9 +190,11 @@ export interface TotaisFinanceiro {
   restante: number;
 }
 
+/** Totais só dos contratos fechados (os planejados ficam no Orçamento). */
 export function totalizar(resumos: ResumoContrato[]): TotaisFinanceiro {
+  const fechados = resumos.filter((r) => r.contrato.situacao !== "planejado");
   const soma = (f: (r: ResumoContrato) => number) =>
-    resumos.reduce((total, r) => total + centavos(f(r)), 0) / 100;
+    fechados.reduce((total, r) => total + centavos(f(r)), 0) / 100;
   return {
     valorTotal: soma((r) => r.contrato.valorTotal),
     pago: soma((r) => r.pago),
@@ -185,6 +239,8 @@ function contratoParaDados(d: DadosContrato): Record<string, string> {
     prazo: d.prazo,
     situacao: d.situacao,
     observacao: d.observacao,
+    categoria: d.categoria ?? "",
+    valor_orcado: d.valorOrcado && d.valorOrcado > 0 ? valorParaPlanilha(d.valorOrcado) : "",
   };
 }
 

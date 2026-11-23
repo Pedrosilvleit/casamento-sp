@@ -6882,3 +6882,177 @@ input[type="radio"] {
 .lista-convidados > .convidado:nth-child(6) { animation-delay: 0.35s; }
 .lista-convidados > .convidado:nth-child(7) { animation-delay: 0.42s; }
 .lista-convidados > .convidado:nth-child(n + 8) { animation-delay: 0.49s; }
+
+/* ---------- Financeiro Casamento: orçamento, projeções e simulação ---------- */
+
+.etiquetas-contrato {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* Item planejado: etiqueta tracejada dourada */
+.etiqueta-planejado {
+  background: transparent;
+  border: 1px dashed var(--ouro);
+  color: var(--ouro);
+}
+
+.selo-economia {
+  background: var(--verde-fundo);
+  color: var(--verde);
+}
+
+.selo-estouro {
+  background: var(--vermelho-fundo);
+  color: var(--vermelho);
+}
+
+.ficha-numero {
+  margin-left: 0.25rem;
+  opacity: 0.7;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.lista-contratos {
+  margin-top: 0.9rem;
+}
+
+.orcamento-saude {
+  display: grid;
+  gap: 1rem;
+}
+
+.orcamento-saude .titulo-grupo,
+.orcamento-saude p {
+  margin: 0;
+}
+
+/* Na barra do orçamento, o "Planejado" é dourado */
+.orcamento-saude .serie-neutra {
+  --cor-serie: var(--ouro);
+}
+
+.lista-orcamento .medidor-numero .etiqueta {
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+
+/* Três tiles: no celular, o terceiro ocupa a linha toda */
+.indicadores-tres {
+  margin: 1rem 0;
+}
+
+.indicadores-tres > :last-child {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 640px) {
+  .indicadores-tres {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .indicadores-tres > :last-child {
+    grid-column: auto;
+  }
+}
+
+/* Cronograma mês a mês (mesma "planilha" dos dias do casal) */
+.meses-casamento .dia-linha {
+  grid-template-columns: 3.4rem minmax(0, 1fr) 6.2rem 6.8rem;
+}
+
+@media (min-width: 640px) {
+  .meses-casamento .dia-linha {
+    grid-template-columns: 4rem minmax(0, 1fr) 8rem 9rem;
+  }
+}
+
+.meses-casamento .dia-cabeca span:nth-child(3),
+.meses-casamento .dia-cabeca span:nth-child(4),
+.meses-casamento .dia-diario {
+  text-align: right;
+  font-family: var(--fonte-titulo-pilha);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.meses-casamento .dia-detalhe {
+  padding-left: 1rem;
+}
+
+/* Simulador do casamento */
+.simulador-bloco {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+}
+
+.simulador-bloco legend {
+  padding: 0 0.3rem;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+
+.simulador-bloco > button {
+  justify-self: start;
+}
+
+.comparativo-veredito {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.3rem 0;
+}
+
+.comparativo-veredito dt {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.comparativo-veredito dd {
+  margin: 0;
+  font-family: var(--fonte-titulo-pilha);
+  font-size: 1.25rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.comparativo-veredito small {
+  font-family: var(--fonte-corpo, inherit);
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+/* Categorias do casal: realizado no mês × meta */
+.meta-categoria {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0 1rem 0.75rem;
+}
+
+.meta-categoria .medidor-rodape {
+  margin-top: 0.2rem;
+}
+
+/* Datas (dd/mm/aaaa) e meses: números alinhados e respiro menor, para caber em meia coluna */
+input[type="date"],
+input[type="month"] {
+  font-variant-numeric: lining-nums tabular-nums;
+  padding-inline: 0.65rem;
+}
+
+@media (max-width: 420px) {
+  .simulador-bloco .campos-lado {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

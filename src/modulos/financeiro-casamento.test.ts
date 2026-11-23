@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PlanilhaEmMemoria } from "@/lib/planilha/memoria";
 import {
+  ABA_CONTRATOS,
   ABA_PAGAMENTOS,
   acharBuffet,
   adicionarContrato,
@@ -150,6 +151,49 @@ describe("contratos e pagamentos", () => {
     await excluirContrato(planilha, buffet.id);
     expect(await listarPagamentos(planilha)).toEqual([]);
     expect((await resumirFinanceiro(planilha, "2026-11-05")).resumos).toEqual([]);
+  });
+
+  it("grava categoria e valor orçado no fim da aba Contratos (vazio quando não informado)", async () => {
+    const planilha = new PlanilhaEmMemoria();
+    await adicionarContrato(planilha, { nome: "Buffet", valorTotal: 52000, prazo: "2027-06-25", situacao: "em_aberto", observacao: "" });
+    await adicionarContrato(planilha, {
+      nome: "Fotógrafo",
+      valorTotal: 8000,
+      prazo: "2027-05-31",
+      situacao: "em_aberto",
+      observacao: "",
+      categoria: "Foto & Vídeo",
+      valorOrcado: 7000,
+    });
+    const bruto = (await planilha.lerAbaBruta(ABA_CONTRATOS.nome))!;
+    expect(bruto[0]).toEqual(["id", "nome", "valor_total", "prazo", "situacao", "observacao", "categoria", "valor_orcado"]);
+    expect(bruto[1].slice(6)).toEqual(["", ""]);
+    expect(bruto[2].slice(6)).toEqual(["Foto & Vídeo", "7000.00"]);
+  });
+
+  it("item planejado: sem valor fechado usa o orçado, assume o prazo do casamento e fica fora dos totais", async () => {
+    const { planilha } = await planilhaComBuffet();
+    const vestido = await adicionarContrato(planilha, {
+      nome: "Vestido",
+      valorTotal: 0,
+      prazo: "",
+      situacao: "planejado",
+      observacao: "",
+      valorOrcado: 6000,
+    });
+    expect(vestido).toMatchObject({ situacao: "planejado", prazo: "2027-06-25", valorOrcado: 6000, categoria: "" });
+
+    const { resumos, totais } = await resumirFinanceiro(planilha, "2026-11-05");
+    const resumo = resumos.find((r) => r.contrato.id === vestido.id)!;
+    expect(resumo).toMatchObject({ saldo: 6000, meses: 8, valorMensal: 750, quitado: false });
+    expect(totais).toEqual({ valorTotal: 52000, pago: 24891.44, restante: 27108.56 });
+  });
+
+  it("item planejado precisa de um valor orçado", async () => {
+    const planilha = new PlanilhaEmMemoria();
+    await expect(
+      adicionarContrato(planilha, { nome: "Alianças", valorTotal: 0, prazo: "", situacao: "planejado", observacao: "" }),
+    ).rejects.toThrow("orçado");
   });
 
   it("valida os dados do formulário", async () => {

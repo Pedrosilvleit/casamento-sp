@@ -9,6 +9,7 @@ import { avisar } from "@/lib/avisos";
 import { formatarReais, lerValor } from "@/lib/formato";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
+import { salvarTetoCasamento } from "@/modulos/casal";
 import {
   adicionarContrato,
   adicionarPagamento,
@@ -23,12 +24,15 @@ import {
 } from "@/modulos/financeiro-casamento";
 
 function lerContrato(dados: FormData): DadosContrato {
+  const situacao = texto(dados, "situacao");
   return {
     nome: texto(dados, "nome"),
     valorTotal: lerValor(texto(dados, "valor_total")),
     prazo: texto(dados, "prazo"),
-    situacao: texto(dados, "situacao") === "quitado" ? "quitado" : "em_aberto",
+    situacao: situacao === "quitado" ? "quitado" : situacao === "planejado" ? "planejado" : "em_aberto",
     observacao: texto(dados, "observacao"),
+    categoria: texto(dados, "categoria"),
+    valorOrcado: lerValor(texto(dados, "valor_orcado")),
   };
 }
 
@@ -44,6 +48,8 @@ function lerPagamento(dados: FormData): DadosPagamento {
 
 function atualizarTelas() {
   revalidatePath("/financeiro-casamento", "layout");
+  // A simulação do casal oferece as parcelas dos contratos.
+  revalidatePath("/casal/simulacao");
   revalidatePath("/");
 }
 
@@ -73,7 +79,11 @@ export async function salvarContrato(
     const c = salvo.c;
     avisar(
       email,
-      id ? `editou o contrato ${c.nome.trim()}` : `cadastrou o contrato ${c.nome.trim()} (${formatarReais(c.valorTotal)})`,
+      id
+        ? `editou o contrato ${c.nome.trim()}`
+        : c.situacao === "planejado"
+          ? `planejou ${c.nome.trim()} (${formatarReais(c.valorTotal > 0 ? c.valorTotal : (c.valorOrcado ?? 0))})`
+          : `cadastrou o contrato ${c.nome.trim()} (${formatarReais(c.valorTotal)})`,
       destino,
     );
   }
@@ -117,6 +127,26 @@ export async function salvarPagamento(
   // Recado para a tela do contrato mostrar o aviso que desce e some.
   if (!id) (await cookies()).set(COOKIE_AVISO, "Pagamento registrado", { path: "/", maxAge: 30 });
   redirect(`/financeiro-casamento/${p.contratoId}`);
+}
+
+export async function salvarTetoAcao(
+  _estado: EstadoAcao | null,
+  dados: FormData,
+): Promise<EstadoAcao | null> {
+  const email = await exigirUsuario();
+  const salvo = { teto: 0 };
+  const erro = await tentar(async () => {
+    salvo.teto = lerValor(texto(dados, "teto_casamento"));
+    await salvarTetoCasamento(obterPlanilha(), salvo.teto);
+  });
+  if (erro) return erro;
+  avisar(
+    email,
+    salvo.teto > 0 ? `definiu o teto do casamento em ${formatarReais(salvo.teto)}` : "tirou o teto do casamento",
+    "/financeiro-casamento/orcamento",
+  );
+  atualizarTelas();
+  redirect("/financeiro-casamento/orcamento");
 }
 
 export async function excluirPagamentoAcao(dados: FormData): Promise<void> {

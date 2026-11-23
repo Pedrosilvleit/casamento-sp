@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Medidor } from "@/componentes/Graficos";
 import { Icone } from "@/componentes/Icone";
 import { formatarReais, hojeIso } from "@/lib/formato";
 import { obterPlanilha } from "@/lib/planilha";
@@ -11,7 +12,18 @@ import { FormularioCategoria } from "../Formularios";
 
 export const metadata = { title: "Categorias e diário · Casamento S&P" };
 
-function ListaCategorias({ titulo, categorias, mediaReal }: { titulo: string; categorias: Categoria[]; mediaReal: Map<string, number> }) {
+function ListaCategorias({
+  titulo,
+  categorias,
+  mediaReal,
+  gastoNoMes,
+}: {
+  titulo: string;
+  categorias: Categoria[];
+  mediaReal: Map<string, number>;
+  /** Gasto lançado no mês atual por categoria (saídas). */
+  gastoNoMes: Map<string, number>;
+}) {
   if (categorias.length === 0) return null;
   return (
     <>
@@ -31,6 +43,22 @@ function ListaCategorias({ titulo, categorias, mediaReal }: { titulo: string; ca
               </span>
               <Icone nome="editar" tamanho={16} className="pagamento-editar" />
             </Link>
+            {c.tipo === "saida" && c.mediaMensal > 0 && (
+              <div className="meta-categoria">
+                <Medidor
+                  valor={gastoNoMes.get(c.id) ?? 0}
+                  total={c.mediaMensal}
+                  formato="reais"
+                  titulo={`${c.nome} neste mês`}
+                  classe={(gastoNoMes.get(c.id) ?? 0) > c.mediaMensal ? "serie-2" : "medidor-pago"}
+                  rodape={
+                    <span>
+                      Neste mês: {formatarReais(gastoNoMes.get(c.id) ?? 0)} de {formatarReais(c.mediaMensal)}
+                    </span>
+                  }
+                />
+              </div>
+            )}
           </li>
         ))}
       </ul>
@@ -146,9 +174,14 @@ export default async function PaginaCategorias() {
         <FormularioCategoria />
       </details>
 
-      <ListaCategorias titulo="Dia a dia (entra no diário)" categorias={doDiario} mediaReal={mediaReal} />
-      <ListaCategorias titulo="Contas e outros gastos" categorias={categorias.filter((c) => c.tipo === "saida" && !c.diario)} mediaReal={mediaReal} />
-      <ListaCategorias titulo="Entradas" categorias={categorias.filter((c) => c.tipo === "entrada")} mediaReal={mediaReal} />
+      <ListaCategorias titulo="Dia a dia (entra no diário)" categorias={doDiario} mediaReal={mediaReal} gastoNoMes={gastoNoMes} />
+      <ListaCategorias
+        titulo="Contas e outros gastos"
+        categorias={categorias.filter((c) => c.tipo === "saida" && !c.diario)}
+        mediaReal={mediaReal}
+        gastoNoMes={gastoNoMes}
+      />
+      <ListaCategorias titulo="Entradas" categorias={categorias.filter((c) => c.tipo === "entrada")} mediaReal={mediaReal} gastoNoMes={gastoNoMes} />
     </>
   );
 }

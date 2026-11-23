@@ -158,7 +158,8 @@ export async function montarInicio(
     respostas: respostas(convidados),
     familias: convidadosPorFamilia(convidados, familias),
     buffet: acharBuffet(financeiro.resumos),
-    contratos: financeiro.resumos,
+    // Itens planejados (ainda sem contrato) ficam no Orçamento do Financeiro.
+    contratos: financeiro.resumos.filter((r) => r.contrato.situacao !== "planejado"),
     totaisFinanceiro: financeiro.totais,
     pagamentosPorMes: somarPorMes(financeiro.resumos.flatMap((r) => r.pagamentos)),
     casal: {

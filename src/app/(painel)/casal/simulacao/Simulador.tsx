@@ -34,8 +34,11 @@ function lerNumero(texto: string): number {
   }
 }
 
-/** Item do plano na tela: o aumento de salário guarda um resumo próprio ("R$ 3.000 → R$ 4.000"). */
-type ItemTela = ItemPlano & { resumo?: string };
+/**
+ * Item do plano na tela: o aumento de salário guarda um resumo próprio ("R$ 3.000 → R$ 4.000").
+ * `origem: "casamento"` marca as parcelas que vieram dos contratos do Financeiro Casamento.
+ */
+export type ItemTela = ItemPlano & { resumo?: string; origem?: "casamento" };
 
 /** Sem fim cadastrado no salário, o aumento vale por 5 anos (cobre qualquer período da tabela). */
 const MESES_DO_AUMENTO = 60;
@@ -55,6 +58,7 @@ export function Simulador({
   reserva,
   marcoId,
   opcoesMarco,
+  compromissosCasamento = [],
 }: {
   dados: DadosCalculo;
   diarioAtual: number;
@@ -62,6 +66,8 @@ export function Simulador({
   reserva: number;
   marcoId: string;
   opcoesMarco: OpcaoMarco[];
+  /** Parcelas que faltam dos contratos do casamento, prontas para entrar no plano com um toque. */
+  compromissosCasamento?: ItemTela[];
 }) {
   const [horizonte, setHorizonte] = useState(12);
   const [plano, setPlano] = useState<ItemTela[]>([]);
@@ -211,16 +217,14 @@ export function Simulador({
               <p className="texto-suave">
                 {salarios.length === 1 && <>{salario.descricao}: </>}hoje <strong>{formatarReais(salario.valor)}</strong> por mês, todo dia {salario.dia}.
               </p>
-              <div className="campos-lado">
-                <label>
-                  Valor do aumento (R$)
-                  <input value={valorTexto} onChange={(e) => setValorTexto(e.target.value)} inputMode="decimal" placeholder="ex.: 1.000,00" />
-                </label>
-                <label>
-                  A partir de
-                  <input type="month" value={mesAumento} min={mesAtual} onChange={(e) => setMesAumentoTexto(e.target.value)} />
-                </label>
-              </div>
+              <label>
+                Valor do aumento (R$)
+                <input value={valorTexto} onChange={(e) => setValorTexto(e.target.value)} inputMode="decimal" placeholder="ex.: 1.000,00" />
+              </label>
+              <label>
+                A partir de
+                <input type="month" value={mesAumento} min={mesAtual} onChange={(e) => setMesAumentoTexto(e.target.value)} />
+              </label>
               {valorRascunho > 0 && (
                 <p className="texto-suave">
                   Salário novo: <strong>{formatarReais(salario.valor + valorRascunho)}</strong> por mês.
@@ -269,6 +273,12 @@ export function Simulador({
         <button type="button" onClick={adicionar} disabled={valorRascunho <= 0 || (tipo === "aumento" && !salario)}>
           <Icone nome="mais" tamanho={16} /> Pôr no plano
         </button>
+
+        {compromissosCasamento.length > 0 && !plano.some((i) => i.origem === "casamento") && (
+          <button type="button" className="secundario" onClick={() => setPlano((p) => [...p, ...compromissosCasamento])}>
+            <Icone nome="mais" tamanho={16} /> Incluir parcelas dos contratos do casamento
+          </button>
+        )}
 
         <details className="editar-recolhido simulador-diario">
           <summary>E se o diário fosse diferente?</summary>

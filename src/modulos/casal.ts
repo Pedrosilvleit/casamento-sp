@@ -401,6 +401,26 @@ export async function salvarConfigCasal(planilha: AcessoPlanilha, c: ConfigCasal
   await gravar("data_inicial", c.dataInicial);
 }
 
+// ---------- teto do casamento (Orçamento do Financeiro Casamento) ----------
+
+/** Teto global de gastos com o casamento, em reais (0 = não definido). */
+export async function lerTetoCasamento(planilha: AcessoPlanilha): Promise<number> {
+  const linha = (await planilha.listar(ABA_CONFIG_CASAL)).find((l) => l.chave === "teto_casamento");
+  try {
+    return Math.max(0, numero(linha?.valor ?? ""));
+  } catch {
+    return 0; // valor estranho digitado na planilha: sem teto
+  }
+}
+
+export async function salvarTetoCasamento(planilha: AcessoPlanilha, teto: number): Promise<void> {
+  if (!Number.isFinite(teto) || teto < 0) throw new Error("Informe um teto de zero para cima.");
+  const valor = valorParaPlanilha(Math.round(teto * 100) / 100);
+  const existente = (await planilha.listar(ABA_CONFIG_CASAL)).find((l) => l.chave === "teto_casamento");
+  if (existente) await planilha.atualizar(ABA_CONFIG_CASAL, existente.id, { valor });
+  else await planilha.adicionar(ABA_CONFIG_CASAL, { chave: "teto_casamento", valor });
+}
+
 // ---------- ciclo de investimento (reserva mínima e marco) ----------
 
 export interface AjustesCiclo {

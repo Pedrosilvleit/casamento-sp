@@ -4,15 +4,18 @@ import { hojeIso } from "@/lib/formato";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
 import { resumirFinanceiro } from "@/modulos/financeiro-casamento";
-import { CartaoContrato, ResumoPagamento } from "./CartaoContrato";
+import { ResumoPagamento } from "./CartaoContrato";
+import { ListaContratos } from "./ListaContratos";
 
 export const metadata = { title: "Financeiro Casamento · Casamento S&P" };
 
 export default async function PaginaFinanceiroCasamento() {
   await exigirUsuario();
   const { resumos, totais } = await resumirFinanceiro(obterPlanilha(), hojeIso());
-  // Primeiro o que ainda falta pagar; os quitados vão para o fim.
-  const ordenados = [...resumos].sort((a, b) => Number(a.quitado) - Number(b.quitado));
+  // Primeiro o que ainda falta pagar, depois os planejados; os quitados vão para o fim.
+  const ordem = (r: (typeof resumos)[number]) => (r.quitado ? 2 : r.contrato.situacao === "planejado" ? 1 : 0);
+  const ordenados = [...resumos].sort((a, b) => ordem(a) - ordem(b));
+  const temFechados = resumos.some((r) => r.contrato.situacao !== "planejado");
 
   return (
     <>
@@ -28,7 +31,7 @@ export default async function PaginaFinanceiroCasamento() {
         )}
       </header>
 
-      {resumos.length > 0 && (
+      {temFechados && (
         <section className="cartao resumo-financeiro" aria-label="Total dos contratos">
           <ResumoPagamento pago={totais.pago} total={totais.valorTotal} falta={totais.restante} grande />
         </section>
@@ -48,11 +51,7 @@ export default async function PaginaFinanceiroCasamento() {
           Nenhum contrato cadastrado ainda. Comece em “Novo contrato” (ex.: buffet, fotógrafo).
         </p>
       ) : (
-        <div className="lista-contratos">
-          {ordenados.map((resumo) => (
-            <CartaoContrato key={resumo.contrato.id} resumo={resumo} />
-          ))}
-        </div>
+        <ListaContratos resumos={ordenados} />
       )}
     </>
   );

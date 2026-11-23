@@ -5,9 +5,9 @@ import { Icone } from "@/componentes/Icone";
 import { formatarData, formatarReais, hojeIso } from "@/lib/formato";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
-import { resumirFinanceiro } from "@/modulos/financeiro-casamento";
+import { categoriaDoContrato, resumirFinanceiro } from "@/modulos/financeiro-casamento";
 import { excluirContratoAcao } from "../acoes";
-import { NumerosContrato } from "../CartaoContrato";
+import { NumerosContrato, SeloOrcamento } from "../CartaoContrato";
 import { FormularioContrato } from "../Formularios";
 
 export const metadata = { title: "Contrato · Casamento S&P" };
@@ -32,6 +32,11 @@ export default async function PaginaContrato({ params }: { params: Promise<{ id:
         <div>
           <p className="sobretitulo">Contrato</p>
           <h1>{contrato.nome}</h1>
+          <span className="etiquetas-contrato">
+            {contrato.situacao === "planejado" && <span className="etiqueta etiqueta-planejado">Planejado</span>}
+            <span className="etiqueta">{categoriaDoContrato(contrato)}</span>
+            <SeloOrcamento resumo={resumo} />
+          </span>
           {contrato.observacao && <p className="texto-suave">{contrato.observacao}</p>}
         </div>
         <Link href={`/financeiro-casamento/pagamentos/novo?contrato=${contrato.id}`} className="botao">

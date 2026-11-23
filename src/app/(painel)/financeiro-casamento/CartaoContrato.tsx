@@ -54,8 +54,37 @@ export function ResumoPagamento({
   );
 }
 
+/** Valor de referência do contrato: o fechado; num planejado sem valor, o estimado. */
+export const valorDeReferencia = (resumo: ResumoContrato) =>
+  resumo.contrato.situacao === "planejado" && !(resumo.contrato.valorTotal > 0)
+    ? resumo.contrato.valorOrcado
+    : resumo.contrato.valorTotal;
+
+/** Contrato fechado com valor orçado: economia (verde) ou quanto passou do orçado (vermelho). */
+export function SeloOrcamento({ resumo }: { resumo: ResumoContrato }) {
+  const { contrato } = resumo;
+  if (contrato.situacao === "planejado" || !(contrato.valorOrcado > 0)) return null;
+  const desvio = Math.round((contrato.valorOrcado - contrato.valorTotal) * 100) / 100;
+  if (desvio === 0) return null;
+  return desvio > 0 ? (
+    <span className="etiqueta selo-economia">Economia de {formatarReais(desvio)}</span>
+  ) : (
+    <span className="etiqueta selo-estouro">+{formatarReais(-desvio)} sobre o orçado</span>
+  );
+}
+
 /** Situação do contrato numa etiqueta: quitado, prazo vencido ou o valor por mês até o prazo. */
 function SituacaoContrato({ resumo }: { resumo: ResumoContrato }) {
+  if (resumo.contrato.situacao === "planejado") {
+    return (
+      <>
+        <span className="etiqueta etiqueta-planejado">Planejado</span>
+        <span className="etiqueta">
+          estimado em {formatarReais(valorDeReferencia(resumo))} até {formatarData(resumo.contrato.prazo)}
+        </span>
+      </>
+    );
+  }
   if (resumo.quitado) return <span className="etiqueta etiqueta-quitado">Quitado</span>;
   if (resumo.prazoVencido) {
     return <span className="etiqueta etiqueta-vencido">Prazo vencido em {formatarData(resumo.contrato.prazo)}</span>;
@@ -78,7 +107,10 @@ export function CartaoContrato({ resumo }: { resumo: ResumoContrato }) {
           <h2>
             <Link href={`/financeiro-casamento/${contrato.id}`}>{contrato.nome}</Link>
           </h2>
-          <SituacaoContrato resumo={resumo} />
+          <span className="etiquetas-contrato">
+            <SituacaoContrato resumo={resumo} />
+            <SeloOrcamento resumo={resumo} />
+          </span>
         </div>
         {!resumo.quitado && (
           <Link href={`/financeiro-casamento/pagamentos/novo?contrato=${contrato.id}`} className="botao botao-pequeno">
@@ -86,7 +118,7 @@ export function CartaoContrato({ resumo }: { resumo: ResumoContrato }) {
           </Link>
         )}
       </div>
-      <ResumoPagamento pago={resumo.pago} total={contrato.valorTotal} falta={resumo.saldo} quitado={resumo.quitado} />
+      <ResumoPagamento pago={resumo.pago} total={valorDeReferencia(resumo)} falta={resumo.saldo} quitado={resumo.quitado} />
       <Link href={`/financeiro-casamento/${contrato.id}`} className="contrato-ver">
         {resumo.pagamentos.length} {resumo.pagamentos.length === 1 ? "pagamento" : "pagamentos"} · ver detalhes
         <Icone nome="seta" tamanho={16} />
@@ -109,12 +141,17 @@ export function NumerosContrato({ resumo }: { resumo: ResumoContrato }) {
       <section className="cartao">
         <ResumoPagamento
           pago={resumo.pago}
-          total={contrato.valorTotal}
+          total={valorDeReferencia(resumo)}
           falta={resumo.saldo}
           quitado={resumo.quitado}
           grande
         />
-        {!resumo.quitado && !resumo.prazoVencido && (
+        {contrato.situacao === "planejado" ? (
+          <p className="dica" style={{ marginTop: "0.9rem" }}>
+            Item planejado, ainda sem contrato: estimado em <strong>{formatarReais(valorDeReferencia(resumo))}</strong>{" "}
+            até {formatarData(contrato.prazo)}. Quando fechar, edite e mude a situação para “Em aberto”.
+          </p>
+        ) : !resumo.quitado && !resumo.prazoVencido && (
           <p className="dica" style={{ marginTop: "0.9rem" }}>
             <strong>{formatarReais(resumo.valorMensal)}</strong> por mês, nos próximos {resumo.meses}{" "}
             {resumo.meses === 1 ? "mês" : "meses"}, para quitar até {formatarData(contrato.prazo)}.

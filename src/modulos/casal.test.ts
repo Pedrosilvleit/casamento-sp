@@ -10,6 +10,7 @@ import {
   excluirCategoria,
   lerAjustesCiclo,
   lerConfigCasal,
+  lerTetoCasamento,
   listarCategorias,
   mediaRealPorCategoria,
   paraCalculo,
@@ -18,6 +19,7 @@ import {
   salvarConfigCasal,
   salvarContaFixa,
   salvarInvestimento,
+  salvarTetoCasamento,
 } from "./casal";
 
 const PEDRO = "pedrosilv.leit@gmail.com";
@@ -126,5 +128,18 @@ describe("média real por categoria", () => {
     const lancamentos = [l("2026-08-10", 999), l("2026-09-10", 600), l("2026-10-05", 300), l("2026-10-20", 300), l("2026-11-02", 50)];
     expect(mediaRealPorCategoria(lancamentos, "2026-11-11", "2026-09-01").get("comida")).toBe(600); // set e out
     expect(mediaRealPorCategoria(lancamentos, "2026-11-11", "2026-01-01").get("comida")).toBe(733); // ago, set, out
+  });
+});
+
+describe("teto do casamento", () => {
+  it("começa em zero, grava na Config Casal e atualiza a mesma linha", async () => {
+    const planilha = new PlanilhaEmMemoria();
+    expect(await lerTetoCasamento(planilha)).toBe(0);
+    await salvarTetoCasamento(planilha, 80000);
+    await salvarTetoCasamento(planilha, 75000.5);
+    expect(await lerTetoCasamento(planilha)).toBe(75000.5);
+    const bruto = (await planilha.lerAbaBruta("Config Casal"))!;
+    expect(bruto.slice(1).map((l) => l.slice(1))).toEqual([["teto_casamento", "75000.50"]]);
+    await expect(salvarTetoCasamento(planilha, -1)).rejects.toThrow("zero");
   });
 });

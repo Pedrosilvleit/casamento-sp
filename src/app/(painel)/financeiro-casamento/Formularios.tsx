@@ -1,8 +1,8 @@
 "use client";
 
 import { Formulario } from "@/componentes/Formulario";
-import type { Contrato, Pagamento } from "@/modulos/financeiro-casamento";
-import { salvarContrato, salvarPagamento } from "./acoes";
+import { CATEGORIAS_CASAMENTO, type Contrato, type Pagamento } from "@/modulos/financeiro-casamento";
+import { salvarContrato, salvarPagamento, salvarTetoAcao } from "./acoes";
 
 /** Valor para o campo de texto no formato brasileiro: 3093.31 → "3093,31". */
 const paraCampo = (valor?: number) => (valor === undefined ? "" : valor.toFixed(2).replace(".", ","));
@@ -20,30 +20,72 @@ export function FormularioContrato({ contrato }: { contrato?: Contrato }) {
         <input name="nome" defaultValue={contrato?.nome} required placeholder="ex.: Fotógrafo" />
       </label>
       <label>
-        Valor total (R$)
-        <input
-          name="valor_total"
-          inputMode="decimal"
-          defaultValue={paraCampo(contrato?.valorTotal)}
-          required
-          placeholder="ex.: 52000,00"
-        />
-      </label>
-      <label>
-        Prazo para quitar
-        <input name="prazo" type="date" defaultValue={contrato?.prazo} required />
-      </label>
-      <label>
         Situação
         <select name="situacao" defaultValue={contrato?.situacao ?? "em_aberto"}>
           <option value="em_aberto">Em aberto</option>
+          <option value="planejado">Planejado (ainda sem contrato)</option>
           <option value="quitado">Quitado</option>
         </select>
+      </label>
+      <label>
+        Categoria <span className="opcional">opcional</span>
+        <input name="categoria" list="categorias-casamento" defaultValue={contrato?.categoria} placeholder="ex.: Buffet & Festa" />
+        <datalist id="categorias-casamento">
+          {CATEGORIAS_CASAMENTO.map((c) => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
+      </label>
+      <div className="campos-lado">
+        <label>
+          Valor total (R$)
+          <input
+            name="valor_total"
+            inputMode="decimal"
+            defaultValue={contrato && contrato.valorTotal > 0 ? paraCampo(contrato.valorTotal) : ""}
+            placeholder="ex.: 52000,00"
+          />
+        </label>
+        <label>
+          Valor orçado / estimado (R$)
+          <input
+            name="valor_orcado"
+            inputMode="decimal"
+            defaultValue={contrato && contrato.valorOrcado > 0 ? paraCampo(contrato.valorOrcado) : ""}
+            placeholder="ex.: 55000,00"
+          />
+        </label>
+      </div>
+      <p className="texto-suave">
+        Planejado: basta o valor estimado; o valor total entra quando fechar o contrato. Sem valor orçado, a meta é o
+        próprio valor do contrato.
+      </p>
+      <label>
+        Prazo para quitar
+        <input name="prazo" type="date" defaultValue={contrato?.prazo} />
       </label>
       <label>
         Observação
         <textarea name="observacao" rows={2} defaultValue={contrato?.observacao} />
       </label>
+    </Formulario>
+  );
+}
+
+/** Teto global do casamento (0 ou vazio = sem teto: a meta passa a ser a soma do orçado). */
+export function FormularioTeto({ teto }: { teto: number }) {
+  return (
+    <Formulario acao={salvarTetoAcao} rotuloBotao="Salvar teto" className="formulario cartao">
+      <label>
+        Teto do casamento (R$)
+        <input
+          name="teto_casamento"
+          inputMode="decimal"
+          defaultValue={teto > 0 ? paraCampo(teto) : ""}
+          placeholder="ex.: 90000,00"
+        />
+      </label>
+      <p className="texto-suave">Deixe vazio para usar a soma do orçado como meta.</p>
     </Formulario>
   );
 }
