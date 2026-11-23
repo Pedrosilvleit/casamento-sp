@@ -27,6 +27,15 @@ export const CONVITE = {
    * Enquanto for null, o arco mostra o papel do convite com o logo P&S.
    */
   fotoCasal: null as string | null,
+  /** Página da contagem regressiva: título, parágrafos e a frase final (em caligrafia). */
+  contagem: {
+    titulo: "O grande dia está chegando!",
+    paragrafos: [
+      "Cada segundo nos aproxima de um dos momentos mais especiais das nossas vidas. A ansiedade e a felicidade só aumentam enquanto contamos os dias para dizer o nosso tão esperado “sim”!",
+      "Estamos preparando tudo com muito amor para viver esse sonho ao lado de pessoas tão especiais.",
+    ],
+    fecho: "Falta pouco para o nosso para sempre!",
+  },
 } as const;
 
 /** Link "Adicionar ao Google Agenda" com o casamento (4 horas, a partir do horário de Brasília). */

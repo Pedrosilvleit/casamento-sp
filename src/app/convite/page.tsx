@@ -5,6 +5,7 @@ import { CONVITE, linkAgenda } from "@/modulos/convite-info";
 import { MOMENTO_CASAMENTO } from "@/modulos/inicio";
 import { Confirmacao } from "./Confirmacao";
 import { Contagem } from "./Contagem";
+import { ContagemPlacas } from "./ContagemPlacas";
 import { Capa } from "./Capa";
 import { Caligrafia, LogoPS, Papel } from "./Ornamentos";
 import { Revelar } from "./Revelar";
@@ -91,6 +92,19 @@ export default async function PaginaConvite({ searchParams }: { searchParams: Pr
               <Caligrafia texto={CONVITE.noivos.ela} />
             </p>
           </div>
+        </Revelar>
+
+        {/* ---------- contagem regressiva ---------- */}
+        <Revelar as="section" className="cv-contagem-pagina" id="contagem">
+          <div className="cv-contagem-texto">
+            <h2>{CONVITE.contagem.titulo}</h2>
+            {CONVITE.contagem.paragrafos.map((paragrafo) => (
+              <p key={paragrafo}>{paragrafo}</p>
+            ))}
+            <p className="cv-contagem-fecho">{CONVITE.contagem.fecho}</p>
+          </div>
+          <div className="cv-fio" aria-hidden="true" />
+          <ContagemPlacas agoraServidor={Date.now()} />
         </Revelar>
 
         {/* ---------- confirmação ---------- */}

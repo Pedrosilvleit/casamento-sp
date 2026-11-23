@@ -376,6 +376,7 @@ html.convite-travado body {
 /* Moldura dupla fina, a mesma no convite e na confirmação */
 .cv-cartao,
 .cv-mensagem,
+.cv-contagem-pagina,
 .cv-confirmar {
   background: #fff;
   box-shadow:
@@ -656,6 +657,131 @@ html.convite-travado body {
 .cv-mensagem-nomes .cv-e {
   margin: 0 0.25em;
   font-size: 0.5em;
+}
+
+/* ---------------------------------------------------------------- contagem regressiva */
+/* Terceira "tela": a mensagem, um fio dourado sutil e a contagem em placas que viram. */
+
+.cv-contagem-pagina {
+  width: 100%;
+  min-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(34 * var(--u));
+  margin-bottom: 4dvh;
+  padding: calc(60 * var(--u)) 7%;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.cv-contagem-texto {
+  width: 100%;
+  max-width: calc(300 * var(--u));
+}
+
+.cv-contagem-texto h2 {
+  margin: 0 0 calc(22 * var(--u));
+  font-family: var(--c-serifa);
+  font-weight: 500;
+  font-size: calc(34 * var(--u));
+  line-height: 1.1;
+  color: var(--c-tinta);
+}
+
+.cv-contagem-texto p {
+  margin: calc(14 * var(--u)) 0 0;
+  font-family: var(--c-serifa);
+  font-size: calc(17 * var(--u));
+  line-height: 1.6;
+  color: var(--c-tinta);
+}
+
+.cv-contagem-texto .cv-contagem-fecho {
+  margin-top: calc(24 * var(--u));
+  font-family: var(--c-caligrafia);
+  font-size: calc(30 * var(--u));
+  line-height: 1.25;
+}
+
+/* Fio dourado que some nas pontas (o mesmo da página da mensagem, deitado) */
+.cv-fio {
+  width: 70%;
+  max-width: calc(260 * var(--u));
+  height: 1px;
+  flex: none;
+  background: linear-gradient(90deg, transparent, var(--c-ouro), transparent);
+}
+
+.cv-placas {
+  display: flex;
+  justify-content: center;
+  gap: calc(8 * var(--u));
+  width: 100%;
+  max-width: calc(320 * var(--u));
+}
+
+.cv-placa {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: calc(8 * var(--u));
+}
+
+/* A placa: papel branco, borda dourada fina e o vinco dourado no meio */
+.cv-placa-valor {
+  position: relative;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: calc(10 * var(--u)) 0 calc(8 * var(--u));
+  border: 1px solid rgb(179 154 106 / 0.6);
+  border-radius: 1px;
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 50%, #faf7f1 50%, #f6f2ea 100%);
+  box-shadow: 0 calc(2 * var(--u)) calc(6 * var(--u)) rgb(94 61 15 / 0.08);
+  font-family: var(--c-serifa);
+  font-weight: 500;
+  font-size: calc(34 * var(--u));
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+  color: var(--c-tinta);
+}
+
+.cv-placa-valor::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgb(179 154 106 / 0.45);
+  pointer-events: none;
+}
+
+/* As metades que giram tapam o número de trás: na cor da placa */
+.cv-placa .flap-caindo {
+  background: #ffffff;
+}
+
+.cv-placa .flap-assentando {
+  background: #f8f5ee;
+}
+
+.cv-placa-rotulo {
+  font-size: calc(7.5 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-tinta);
+}
+
+.cv-placas-hoje {
+  margin: 0;
+  font-family: var(--c-caligrafia);
+  font-size: calc(54 * var(--u));
+  color: var(--c-tinta);
 }
 
 /* ---------------------------------------------------------------- confirmação */
@@ -1142,6 +1268,30 @@ html.convite-travado body {
 
   .cv-quando-dia {
     font-size: calc(64 * var(--u));
+  }
+
+  /* Contagem: o texto mais largo e as placas maiores */
+  .cv-contagem-texto {
+    max-width: calc(560 * var(--u));
+  }
+
+  .cv-contagem-texto h2 {
+    font-size: calc(44 * var(--u));
+  }
+
+  .cv-placas {
+    max-width: calc(560 * var(--u));
+    gap: calc(14 * var(--u));
+  }
+
+  .cv-placa-valor {
+    font-size: calc(54 * var(--u));
+    padding: calc(14 * var(--u)) 0 calc(12 * var(--u));
+  }
+
+  .cv-placa-rotulo {
+    font-size: calc(10 * var(--u));
+    letter-spacing: 0.2em;
   }
 
   /* Mensagem: texto à esquerda, foto à direita, com o fio dourado vertical entre eles. */
