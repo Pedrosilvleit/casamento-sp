@@ -65,9 +65,10 @@ function dataPorExtenso(iso: string) {
  * círculo com o ícone de traço e um texto curto embaixo. Os ícones são recortes da própria referência
  * (public/convite/atalhos). Sem `href`: a página ainda não existe e o atalho aparece como "em breve".
  */
-const ATALHOS: { icone: "taca" | "igreja" | "presente"; texto: string; href: string | null }[] = [
+const ATALHOS: { icone: "taca" | "igreja" | "fotos" | "presente"; texto: string; href: string | null }[] = [
   { icone: "taca", texto: "Confirmar Presença", href: "#confirmar" },
   { icone: "igreja", texto: "Local Cerimônia e Buffet", href: "#local" },
+  { icone: "fotos", texto: "Nossos Momentos", href: "#fotos" },
   { icone: "presente", texto: "Lista de Presentes", href: null },
 ];
 
@@ -169,20 +170,6 @@ export default async function PaginaConvite({ searchParams }: { searchParams: Pr
           <Atalhos />
         </Revelar>
 
-        {/* ---------- mural de fotos do pré-wedding ---------- */}
-        {FOTOS_CONVITE.length > 0 && (
-          <Revelar as="section" className="cv-mural" id="fotos">
-            <div className="cv-mural-titulo">
-              <p className="cv-sobretitulo">Pré-wedding</p>
-              <h2>
-                <Titulo texto="Nossos momentos" />
-              </h2>
-              <p className="cv-mural-dica">Toque numa foto para ver de perto.</p>
-            </div>
-            <MuralFotos fotos={FOTOS_CONVITE} />
-          </Revelar>
-        )}
-
         {/* ---------- contagem regressiva ---------- */}
         <Revelar as="section" className="cv-contagem-pagina" id="contagem">
           <div className="cv-contagem-texto">
@@ -252,6 +239,20 @@ export default async function PaginaConvite({ searchParams }: { searchParams: Pr
           </div>
           <LogoPS className="cv-confirmar-logo" />
         </Revelar>
+
+        {/* ---------- mural de fotos do pré-wedding ---------- */}
+        {FOTOS_CONVITE.length > 0 && (
+          <Revelar as="section" className="cv-mural" id="fotos">
+            <div className="cv-mural-titulo">
+              <p className="cv-sobretitulo">Pré-wedding</p>
+              <h2>
+                <Titulo texto="Nossos momentos" />
+              </h2>
+              <p className="cv-mural-dica">Toque numa foto para ver de perto.</p>
+            </div>
+            <MuralFotos fotos={FOTOS_CONVITE} />
+          </Revelar>
+        )}
       </main>
 
       <footer className="cv-rodape">

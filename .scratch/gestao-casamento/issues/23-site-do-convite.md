@@ -204,3 +204,4 @@ O Pedro pediu os textos espalhados pela página toda, não só no centro, em tod
   - Cada foto deitada ocupa 1 espaço, cada foto em pé ocupa 1 × 2, e a mais panorâmica vira destaque 2 × 2 quando é preciso fechar a conta em múltiplo de 4.
   - O encaixe é calculado para 2 colunas (celular) e 4 (computador), com volta atrás quando trava. Se não houver encaixe possível, o mural volta às colunas soltas.
   - A ordem vem de `referencia/Fotos_teste/ordem.txt` (lido por `scripts/fotos-convite.mjs`) e foi escolhida para que fotos parecidas (anel, escadaria, portão, caminhando) não fiquem encostadas.
+- **Mural no fim** (depois da confirmação) e **4º atalho, "Nossos Momentos"** (`#fotos`). A referência não tem ícone de fotos, então a câmera foi desenhada em traço fino, no estilo dos outros ícones (`public/convite/atalhos/fotos.svg`). No computador, os 4 atalhos ficam lado a lado; no celular, em lista.

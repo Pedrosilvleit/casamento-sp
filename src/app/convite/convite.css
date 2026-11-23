@@ -680,7 +680,7 @@ html.convite-travado body {
    recortado da referência pintado de preto e um texto curto embaixo. */
 .cv-atalhos {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: calc(10 * var(--u));
   width: 100%;
   max-width: calc(320 * var(--u));
@@ -731,6 +731,11 @@ html.convite-travado body {
 .cv-atalho-icone[data-icone="igreja"] {
   -webkit-mask-image: url("/convite/atalhos/igreja.png");
   mask-image: url("/convite/atalhos/igreja.png");
+}
+
+.cv-atalho-icone[data-icone="fotos"] {
+  -webkit-mask-image: url("/convite/atalhos/fotos.svg");
+  mask-image: url("/convite/atalhos/fotos.svg");
 }
 
 .cv-atalho-icone[data-icone="presente"] {
@@ -2314,8 +2319,8 @@ html:has(.cv) {
   .cv-atalhos {
     grid-area: atalhos;
     justify-self: center;
-    max-width: calc(520 * var(--u));
-    gap: calc(40 * var(--u));
+    max-width: calc(680 * var(--u));
+    gap: calc(34 * var(--u));
     margin-top: 0;
   }
 
