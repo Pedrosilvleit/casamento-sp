@@ -106,29 +106,27 @@ export function Buganvilia({ variante = "trio", className }: { variante?: "canto
   );
 }
 
-/** Monograma pequeno (cabeçalho): círculo com anel dourado, S e P em serifada e o "&" em magenta. */
+/**
+ * Monograma P&S (o mesmo do site do convite, public/convite/logo-ps.png), pintado com a cor do
+ * texto de cada aparência: tinta escura no Claro, creme no Escuro, preto no Convite.
+ */
 export function Monograma({ tamanho = 44, className }: { tamanho?: number; className?: string }) {
   return (
-    <svg className={className} width={tamanho} height={tamanho} viewBox="0 0 200 200" aria-hidden="true">
-      <circle cx="100" cy="100" r="92" fill="var(--surf)" stroke="var(--ouro)" strokeWidth="5" />
-      <text x="66" y="128" textAnchor="middle" fontFamily="var(--fonte-titulo-pilha)" fontWeight="600" fontSize="84" fill="var(--texto)">
-        S
-      </text>
-      <text x="136" y="128" textAnchor="middle" fontFamily="var(--fonte-titulo-pilha)" fontWeight="600" fontSize="84" fill="var(--texto)">
-        P
-      </text>
-      <text x="101" y="112" textAnchor="middle" fontFamily="var(--fonte-titulo-pilha)" fontStyle="italic" fontWeight="600" fontSize="44" fill="var(--primaria)">
-        &amp;
-      </text>
-    </svg>
+    <span
+      className={`monograma-ps ${className ?? ""}`}
+      style={{ width: tamanho, height: tamanho }}
+      role="img"
+      aria-label="Pedro & Sophia"
+    />
   );
 }
 
-/** Logo A (círculo): anel dourado duplo, nomes e data em arco, S & P e o ramo de buganvília cruzando o anel. */
+/** Logo A (círculo): anel dourado duplo, nomes e data em arco, o monograma P&S no centro e o ramo de buganvília cruzando o anel. */
 export function LogoCirculo({ tamanho = 232, className }: { tamanho?: number; className?: string }) {
   const id = useId().replace(/:/g, "");
   return (
-    <svg className={className} width={tamanho} height={tamanho} viewBox="0 0 200 200" style={{ overflow: "visible" }} role="img" aria-label="Sophia & Pedro, 25 de julho de 2027">
+    <span className={`logo-circulo ${className ?? ""}`} style={{ width: tamanho, height: tamanho }}>
+    <svg width={tamanho} height={tamanho} viewBox="0 0 200 200" style={{ overflow: "visible" }} role="img" aria-label="Sophia & Pedro, 25 de julho de 2027">
       <defs>
         <path id={`${id}t`} d="M 30,100 A 70,70 0 0 1 170,100" />
         <path id={`${id}b`} d="M 22,100 A 78,78 0 0 0 178,100" />
@@ -145,15 +143,6 @@ export function LogoCirculo({ tamanho = 232, className }: { tamanho?: number; cl
           25 · 07 · 2027
         </textPath>
       </text>
-      <text className="logo-texto" x="70" y="126" textAnchor="middle" fontFamily="var(--fonte-titulo-pilha)" fontWeight="500" fontSize="82" fill="var(--texto)">
-        S
-      </text>
-      <text className="logo-texto" x="132" y="126" textAnchor="middle" fontFamily="var(--fonte-titulo-pilha)" fontWeight="500" fontSize="82" fill="var(--texto)">
-        P
-      </text>
-      <text className="logo-texto" x="101" y="112" textAnchor="middle" fontFamily="var(--fonte-titulo-pilha)" fontStyle="italic" fontWeight="500" fontSize="40" fill="var(--ouro)">
-        &amp;
-      </text>
       <path className="ramo" d="M142 74C156 64 168 54 176 38" stroke={FOLHA_VERDE} strokeWidth="1.6" fill="none" strokeLinecap="round" pathLength={1} />
       <Folha x={150} y={70} angulo={40} escala={0.5} />
       <Folha x={158} y={62} angulo={72} escala={0.45} oliva />
@@ -164,5 +153,8 @@ export function LogoCirculo({ tamanho = 232, className }: { tamanho?: number; cl
       <Folha x={36} y={156} angulo={-140} escala={0.42} oliva />
       <Folha x={32} y={162} angulo={-100} escala={0.36} />
     </svg>
+      {/* O monograma P&S do convite no centro do anel */}
+      <span className="monograma-ps logo-circulo-ps" aria-hidden="true" />
+    </span>
   );
 }
