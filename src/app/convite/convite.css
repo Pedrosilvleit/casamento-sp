@@ -1047,6 +1047,62 @@ html.convite-travado body {
   border-bottom-color: var(--c-bronze);
 }
 
+/* O campo com o "×" para apagar tudo, à direita */
+.rsvp-campo {
+  position: relative;
+}
+
+.rsvp-campo input {
+  padding: 0 calc(34 * var(--u));
+}
+
+.rsvp-limpar {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: calc(32 * var(--u));
+  height: calc(32 * var(--u));
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  translate: 0 -50%;
+  cursor: pointer;
+}
+
+.rsvp-limpar::before,
+.rsvp-limpar::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(14 * var(--u));
+  height: 1px;
+  background: var(--c-bronze);
+  translate: -50% -50%;
+  rotate: 45deg;
+}
+
+.rsvp-limpar::after {
+  rotate: -45deg;
+}
+
+.rsvp-limpar:hover::before,
+.rsvp-limpar:hover::after {
+  background: var(--c-tinta);
+}
+
+/* O convite aberto, logo abaixo da busca, separado por um fio dourado */
+.rsvp-aberto {
+  margin-top: calc(10 * var(--u));
+  scroll-margin-top: 4dvh;
+}
+
+.rsvp-fio {
+  justify-self: center;
+  margin-bottom: calc(10 * var(--u));
+}
+
 .rsvp-dica {
   margin: 0;
   font-family: var(--c-serifa);

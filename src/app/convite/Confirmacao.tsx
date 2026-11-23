@@ -16,7 +16,8 @@ import { Caligrafia } from "./Ornamentos";
 
 type Etapa =
   | { tipo: "busca" }
-  | { tipo: "grupo"; id: string; grupo: GrupoConvite }
+  /** `rolar`: veio de uma escolha na lista, então a tela desce até a confirmação. */
+  | { tipo: "grupo"; id: string; grupo: GrupoConvite; rolar?: boolean }
   | { tipo: "enviado"; id: string; grupo: GrupoConvite; resumo: ResumoResposta };
 
 /** Espera depois da última letra antes de buscar (não consulta a planilha a cada tecla). */
@@ -27,7 +28,8 @@ const FALHA = "Não conseguimos falar com o servidor agora. Confira a internet e
 /**
  * Confirmação de presença:
  * 1) o convidado busca pelo nome (responde só por ele) ou pela família (responde por todos);
- * 2) responde; 3) agradecimento.
+ * 2) responde, logo abaixo da busca; 3) agradecimento.
+ * A busca fica sempre à vista e livre: mexer nela fecha o convite aberto e volta para a lista.
  */
 export function Confirmacao({
   grupoInicial,
@@ -37,6 +39,9 @@ export function Confirmacao({
   linkAgenda: string;
 }) {
   const [etapa, setEtapa] = useState<Etapa>(grupoInicial ? { tipo: "grupo", ...grupoInicial } : { tipo: "busca" });
+  // O que está digitado e o modo ficam aqui: continuam iguais depois de abrir, enviar e voltar.
+  const [busca, setBusca] = useState("");
+  const [modo, setModo] = useState<ModoBusca>("nome");
 
   /** O endereço guarda o convite da família (?c=…): recarregar a página volta para ele. */
   function lembrar(id: string | null) {
@@ -50,24 +55,40 @@ export function Confirmacao({
     }
   }
 
+  /** Mexeu na busca (digitou, apagou, trocou o modo): fecha o convite aberto e volta para a lista. */
+  function editarBusca() {
+    if (etapa.tipo !== "grupo") return;
+    lembrar(null);
+    setEtapa({ tipo: "busca" });
+  }
+
   return (
     <div className="rsvp">
-      {etapa.tipo === "busca" && (
+      {etapa.tipo !== "enviado" && (
         <Busca
+          busca={busca}
+          setBusca={setBusca}
+          modo={modo}
+          setModo={setModo}
+          aberto={etapa.tipo === "grupo"}
+          onEditar={editarBusca}
           onAbrir={(id, grupo) => {
             lembrar(grupo.individual ? null : id);
-            setEtapa({ tipo: "grupo", id, grupo });
+            setEtapa({ tipo: "grupo", id, grupo, rolar: true });
           }}
         />
       )}
       {etapa.tipo === "grupo" && (
         <Grupo
-          key={etapa.id}
+          key={`${etapa.id}-${etapa.grupo.individual}`}
           id={etapa.id}
           grupo={etapa.grupo}
+          rolar={etapa.rolar === true}
           onVoltar={() => {
             lembrar(null);
+            setBusca("");
             setEtapa({ tipo: "busca" });
+            document.getElementById("rsvp-nome")?.focus();
           }}
           onFamilia={(grupo) => {
             lembrar(etapa.id);
@@ -104,9 +125,24 @@ const MODOS: Record<ModoBusca, { aba: string; rotulo: string; espaco: string; di
   },
 };
 
-function Busca({ onAbrir }: { onAbrir: (id: string, grupo: GrupoConvite) => void }) {
-  const [modo, setModo] = useState<ModoBusca>("nome");
-  const [busca, setBusca] = useState("");
+function Busca({
+  busca,
+  setBusca,
+  modo,
+  setModo,
+  aberto,
+  onEditar,
+  onAbrir,
+}: {
+  busca: string;
+  setBusca: (busca: string) => void;
+  modo: ModoBusca;
+  setModo: (modo: ModoBusca) => void;
+  /** Há um convite aberto logo abaixo: a lista fica escondida até a pessoa mexer na busca. */
+  aberto: boolean;
+  onEditar: () => void;
+  onAbrir: (id: string, grupo: GrupoConvite) => void;
+}) {
   const [resultado, setResultado] = useState<ResultadoBusca | null>(null);
   const [erro, setErro] = useState("");
   const [abrindo, setAbrindo] = useState<string | null>(null);
@@ -147,6 +183,7 @@ function Busca({ onAbrir }: { onAbrir: (id: string, grupo: GrupoConvite) => void
     setModo(novo);
     setResultado(null);
     setErro("");
+    onEditar();
     // a busca refaz sozinha, no modo novo, com o que já está digitado
   }
 
@@ -203,21 +240,39 @@ function Busca({ onAbrir }: { onAbrir: (id: string, grupo: GrupoConvite) => void
 
       <form className="rsvp-busca" onSubmit={buscar} role="search">
         <label htmlFor="rsvp-nome">{textos.rotulo}</label>
-        <input
-          id="rsvp-nome"
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder={textos.espaco}
-          autoComplete={modo === "nome" ? "name" : "family-name"}
-          enterKeyHint="search"
-          required
-        />
+        <div className="rsvp-campo">
+          <input
+            id="rsvp-nome"
+            value={busca}
+            onChange={(e) => {
+              setBusca(e.target.value);
+              onEditar();
+            }}
+            placeholder={textos.espaco}
+            autoComplete={modo === "nome" ? "name" : "family-name"}
+            enterKeyHint="search"
+            required
+          />
+          {busca && (
+            <button
+              type="button"
+              className="rsvp-limpar"
+              aria-label="Apagar o que foi digitado"
+              onClick={() => {
+                setBusca("");
+                onEditar();
+                document.getElementById("rsvp-nome")?.focus();
+              }}
+            />
+          )}
+        </div>
         <p className="rsvp-dica">{textos.dica}</p>
         <button type="submit" className="cv-botao" disabled={pendente}>
           {(pendente && !abrindo) || digitando ? <span className="rsvp-girando" aria-label="Buscando" /> : "Procurar"}
         </button>
       </form>
 
+      {!aberto && (
       <div aria-live="polite" className="rsvp-resultado">
         {erro && <p className="rsvp-aviso rsvp-aviso-erro">{erro}</p>}
         {resultado?.tipo === "curta" && <p className="rsvp-aviso">Digite pelo menos {BUSCA_MINIMA} letras.</p>}
@@ -279,6 +334,7 @@ function Busca({ onAbrir }: { onAbrir: (id: string, grupo: GrupoConvite) => void
           </>
         )}
       </div>
+      )}
     </div>
   );
 }
@@ -288,12 +344,14 @@ function Busca({ onAbrir }: { onAbrir: (id: string, grupo: GrupoConvite) => void
 function Grupo({
   id,
   grupo,
+  rolar,
   onVoltar,
   onFamilia,
   onEnviado,
 }: {
   id: string;
   grupo: GrupoConvite;
+  rolar: boolean;
   onVoltar: () => void;
   onFamilia: (grupo: GrupoConvite) => void;
   onEnviado: (resumo: ResumoResposta, grupo: GrupoConvite) => void;
@@ -303,6 +361,13 @@ function Grupo({
   );
   const [erro, setErro] = useState("");
   const [pendente, iniciar] = useTransition();
+  const topo = useRef<HTMLDivElement>(null);
+
+  // Escolheu na lista: desce até o convite, que abre logo abaixo da busca.
+  useEffect(() => {
+    if (rolar) topo.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const jaRespondeu = grupo.membros.find((m) => m.presenca !== "pendente" && m.dataResposta);
   const faltam = grupo.membros.filter((m) => !respostas[m.id]).length;
@@ -345,7 +410,8 @@ function Grupo({
   }
 
   return (
-    <div className="rsvp-passo">
+    <div className="rsvp-passo rsvp-aberto" ref={topo}>
+      <div className="cv-fio rsvp-fio" aria-hidden="true" />
       <div className="rsvp-cabecalho">
         <p className="rsvp-familia">
           <Caligrafia texto={grupo.individual ? grupo.membros[0].nome : grupo.familia || grupo.membros[0].nome} />
