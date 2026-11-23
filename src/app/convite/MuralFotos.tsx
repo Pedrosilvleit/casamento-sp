@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import { montarMural } from "@/modulos/convite-mural";
 
 export interface FotoMural {
   nome: string;
@@ -23,8 +24,11 @@ const semMenu = (e: React.SyntheticEvent) => e.preventDefault();
  * na tela. Tocar numa foto abre a foto grande (setas, deslizar, teclado). Sem opção de baixar:
  * sem menu da imagem, sem arrastar, e a imagem não recebe o toque (o toque longo do iPhone não salva).
  */
-export function MuralFotos({ fotos }: { fotos: FotoMural[] }) {
+export function MuralFotos({ fotos: originais }: { fotos: FotoMural[] }) {
   const [aberta, setAberta] = useState<number | null>(null);
+  // Grade sem buracos (posições para 2 e 4 colunas); sem encaixe possível, colunas soltas.
+  const pecas = montarMural(originais);
+  const fotos = pecas ? pecas.map((p) => p.foto) : originais;
   const mural = useRef<HTMLDivElement>(null);
 
   // Cada polaroide pousa quando entra na tela (uma vez).
@@ -52,29 +56,49 @@ export function MuralFotos({ fotos }: { fotos: FotoMural[] }) {
 
   return (
     <>
-      <div className="cv-mural-quadro" ref={mural} onContextMenu={semMenu}>
-        {fotos.map((f, i) => (
-          <button
-            key={f.nome}
-            type="button"
-            className="cv-polaroid"
-            style={{ "--giro": `${GIROS[i % GIROS.length]}deg`, "--atraso": `${(i % 3) * 90}ms` } as CSSProperties}
-            onClick={() => setAberta(i)}
-            aria-label={`Ver a foto ${i + 1} de ${fotos.length}`}
-          >
-            <span className="cv-polaroid-fita" aria-hidden="true" />
-            <img
-              src={mini(f)}
-              width={f.largura}
-              height={f.altura}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-              onContextMenu={semMenu}
-            />
-          </button>
-        ))}
+      <div className="cv-mural-quadro" onContextMenu={semMenu}>
+        <div className={pecas ? "cv-mural-grade" : "cv-mural-colunas"} ref={mural}>
+          {fotos.map((f, i) => {
+            const p = pecas?.[i];
+            const estilo = {
+              "--giro": `${GIROS[i % GIROS.length] * (p ? 0.5 : 1)}deg`,
+              "--atraso": `${(i % 3) * 90}ms`,
+              ...(p && {
+                "--c2": p.em2.coluna,
+                "--l2": p.em2.largura,
+                "--r2": p.em2.linha,
+                "--a2": p.em2.altura,
+                "--c4": p.em4.coluna,
+                "--l4": p.em4.largura,
+                "--r4": p.em4.linha,
+                "--a4": p.em4.altura,
+              }),
+            } as CSSProperties;
+            return (
+              <button
+                key={f.nome}
+                type="button"
+                className="cv-polaroid"
+                data-forma={p?.forma}
+                style={estilo}
+                onClick={() => setAberta(i)}
+                aria-label={`Ver a foto ${i + 1} de ${fotos.length}`}
+              >
+                <span className="cv-polaroid-fita" aria-hidden="true" />
+                <img
+                  src={mini(f)}
+                  width={f.largura}
+                  height={f.altura}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                  onContextMenu={semMenu}
+                />
+              </button>
+            );
+          })}
+        </div>
       </div>
       {aberta !== null && <FotoAberta fotos={fotos} inicio={aberta} aoFechar={() => setAberta(null)} />}
     </>

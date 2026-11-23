@@ -1,8 +1,9 @@
 // Prepara as fotos do mural do convite (pré-wedding) a partir de uma pasta de originais:
 //   node scripts/fotos-convite.mjs [pasta]   (padrão: referencia/Fotos_teste)
+// A ordem do mural vem de <pasta>/ordem.txt, se existir (uma foto por linha).
 // Gera public/convite/fotos/NN-mini.webp (mural, lado maior 900 px) e NN.webp (ampliada, 2200 px),
 // sem os dados EXIF (local, câmera…), e src/modulos/convite-fotos.ts com a lista e as proporções.
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 
@@ -11,9 +12,15 @@ const saida = "public/convite/fotos";
 rmSync(saida, { recursive: true, force: true });
 mkdirSync(saida, { recursive: true });
 
+// Ordem: a do arquivo ordem.txt da pasta (uma foto por linha; # comenta); as que faltarem vão no fim.
+const ordemArquivo = join(pasta, "ordem.txt");
+const ordem = existsSync(ordemArquivo)
+  ? readFileSync(ordemArquivo, "utf8").split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"))
+  : [];
+const posicao = (f) => (ordem.includes(f) ? ordem.indexOf(f) : ordem.length);
 const arquivos = readdirSync(pasta)
   .filter((f) => /\.(jpe?g|png|webp|heic)$/i.test(f))
-  .sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
+  .sort((a, b) => posicao(a) - posicao(b) || a.localeCompare(b, "pt-BR", { numeric: true }));
 
 const lista = [];
 for (const [i, arquivo] of arquivos.entries()) {

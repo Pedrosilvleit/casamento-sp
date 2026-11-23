@@ -4,13 +4,13 @@
 export const FOTOS_CONVITE: { nome: string; largura: number; altura: number }[] = [
   {
     "nome": "01",
-    "largura": 600,
-    "altura": 900
+    "largura": 900,
+    "altura": 559
   },
   {
     "nome": "02",
-    "largura": 600,
-    "altura": 900
+    "largura": 900,
+    "altura": 600
   },
   {
     "nome": "03",
@@ -24,8 +24,8 @@ export const FOTOS_CONVITE: { nome: string; largura: number; altura: number }[] 
   },
   {
     "nome": "05",
-    "largura": 900,
-    "altura": 600
+    "largura": 600,
+    "altura": 900
   },
   {
     "nome": "06",
@@ -34,18 +34,18 @@ export const FOTOS_CONVITE: { nome: string; largura: number; altura: number }[] 
   },
   {
     "nome": "07",
+    "largura": 900,
+    "altura": 600
+  },
+  {
+    "nome": "08",
     "largura": 600,
     "altura": 900
   },
   {
-    "nome": "08",
-    "largura": 900,
-    "altura": 600
-  },
-  {
     "nome": "09",
-    "largura": 900,
-    "altura": 600
+    "largura": 600,
+    "altura": 900
   },
   {
     "nome": "10",
@@ -59,6 +59,31 @@ export const FOTOS_CONVITE: { nome: string; largura: number; altura: number }[] 
   },
   {
     "nome": "12",
+    "largura": 900,
+    "altura": 600
+  },
+  {
+    "nome": "13",
+    "largura": 900,
+    "altura": 600
+  },
+  {
+    "nome": "14",
+    "largura": 900,
+    "altura": 600
+  },
+  {
+    "nome": "15",
+    "largura": 900,
+    "altura": 600
+  },
+  {
+    "nome": "16",
+    "largura": 600,
+    "altura": 900
+  },
+  {
+    "nome": "17",
     "largura": 600,
     "altura": 900
   }

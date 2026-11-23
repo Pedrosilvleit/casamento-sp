@@ -200,3 +200,7 @@ O Pedro pediu os textos espalhados pela página toda, não só no centro, em tod
   - tocar numa foto abre a foto grande, sobre fundo de papel (nunca escuro), com zoom lento, setas douradas, contador "02 / 12", deslizar para os lados, puxar para baixo para fechar e teclado (setas e Esc).
   - **Sem baixar:** sem menu da imagem (botão direito e toque longo), sem arrastar, e a imagem não recebe o toque (`pointer-events: none` e `-webkit-touch-callout: none`). Captura de tela não dá para impedir.
   - **Fotos:** `node scripts/fotos-convite.mjs [pasta]` (padrão `referencia/Fotos_teste`) gera `public/convite/fotos/NN-mini.webp` (900 px) e `NN.webp` (2200 px), sem os dados EXIF, e a lista `src/modulos/convite-fotos.ts`. As 12 fotos de teste ocupam 3,9 MB, contra cerca de 150 MB dos originais.
+- **Mural sem espaços em branco (17 fotos):** grade montada em `src/modulos/convite-mural.ts` (com testes).
+  - Cada foto deitada ocupa 1 espaço, cada foto em pé ocupa 1 × 2, e a mais panorâmica vira destaque 2 × 2 quando é preciso fechar a conta em múltiplo de 4.
+  - O encaixe é calculado para 2 colunas (celular) e 4 (computador), com volta atrás quando trava. Se não houver encaixe possível, o mural volta às colunas soltas.
+  - A ordem vem de `referencia/Fotos_teste/ordem.txt` (lido por `scripts/fotos-convite.mjs`) e foi escolhida para que fotos parecidas (anel, escadaria, portão, caminhando) não fiquem encostadas.

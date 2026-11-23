@@ -796,8 +796,7 @@ html.convite-travado body {
 
 /* Colunas como um mural (as fotos em pé e deitadas se encaixam) */
 .cv-mural-quadro {
-  columns: 2;
-  column-gap: calc(18 * var(--u));
+  container-type: inline-size;
   margin-top: calc(30 * var(--u));
   padding: calc(26 * var(--u)) calc(14 * var(--u)) calc(4 * var(--u));
   border-radius: 2px;
@@ -805,6 +804,42 @@ html.convite-travado body {
   box-shadow: inset 0 0 0 1px rgb(179 154 106 / 0.25), inset 0 calc(2 * var(--u)) calc(14 * var(--u)) rgb(70 60 45 / 0.06);
   -webkit-touch-callout: none;
   user-select: none;
+}
+
+/* Sem encaixe possível: colunas soltas */
+.cv-mural-colunas {
+  columns: 2;
+  column-gap: calc(18 * var(--u));
+}
+
+/* Grade sem buracos: cada foto na posição calculada (convite-mural.ts) para 2 ou 4 colunas.
+   A altura da linha segue a largura da coluna: uma foto deitada (3:2) cabe inteira numa célula. */
+.cv-mural-grade {
+  --cols: 2;
+  --vao: calc(14 * var(--u));
+  --coluna: calc((100cqw - (var(--cols) - 1) * var(--vao)) / var(--cols));
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: calc((var(--coluna) - 12 * var(--u)) / 1.5 + 30 * var(--u));
+  gap: var(--vao);
+  padding-bottom: calc(10 * var(--u));
+}
+
+.cv-mural-grade .cv-polaroid {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin: 0;
+  padding: calc(6 * var(--u)) calc(6 * var(--u)) calc(24 * var(--u));
+  grid-column: var(--c2) / span var(--l2);
+  grid-row: var(--r2) / span var(--a2);
+}
+
+.cv-mural-grade .cv-polaroid img {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  object-fit: cover;
 }
 
 .cv-polaroid {
@@ -2219,10 +2254,20 @@ html:has(.cv) {
     aspect-ratio: 4 / 5;
   }
 
-  /* Mural: mais colunas na tela deitada */
-  .cv-mural-quadro {
+  /* Mural: 4 colunas na tela deitada */
+  .cv-mural-colunas {
     columns: 4;
     column-gap: calc(26 * var(--u));
+  }
+
+  .cv-mural-grade {
+    --cols: 4;
+    --vao: calc(22 * var(--u));
+  }
+
+  .cv-mural-grade .cv-polaroid {
+    grid-column: var(--c4) / span var(--l4);
+    grid-row: var(--r4) / span var(--a4);
   }
 
   .cv-mural-titulo h2 {
