@@ -4,34 +4,23 @@ import { useEffect, useState } from "react";
 import { COOKIE_TEMA, COR_TEMA, lerTema, ROTULO_TEMA, type Tema } from "@/modulos/tema";
 import { usePilulaDeslizante } from "./PilulaDeslizante";
 
-const OPCOES: Tema[] = ["dia", "noite", "auto"];
+const OPCOES: Tema[] = ["dia", "noite", "convite"];
 
 function temaAtual(): Tema {
   return lerTema(document.documentElement.dataset.tema);
 }
 
-/** Troca as metas theme-color para o tema escolhido (no Auto, uma por esquema do aparelho). */
+/** Troca a meta theme-color (cor da barra do navegador) para o tema escolhido. */
 function atualizarCorDaBarra(tema: Tema) {
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
-  const metas: [string, string | null][] =
-    tema === "auto"
-      ? [
-          [COR_TEMA.dia, "(prefers-color-scheme: light)"],
-          [COR_TEMA.noite, "(prefers-color-scheme: dark)"],
-        ]
-      : [[COR_TEMA[tema], null]];
-  for (const [cor, media] of metas) {
-    const meta = document.createElement("meta");
-    meta.name = "theme-color";
-    meta.content = cor;
-    if (media) meta.media = media;
-    document.head.appendChild(meta);
-  }
+  const meta = document.createElement("meta");
+  meta.name = "theme-color";
+  meta.content = COR_TEMA[tema];
+  document.head.appendChild(meta);
 }
 
 function aplicar(tema: Tema) {
-  if (tema === "auto") delete document.documentElement.dataset.tema;
-  else document.documentElement.dataset.tema = tema;
+  document.documentElement.dataset.tema = tema;
   atualizarCorDaBarra(tema);
   try {
     document.cookie = `${COOKIE_TEMA}=${tema}; path=/; max-age=${60 * 60 * 24 * 400}; samesite=lax`;
@@ -40,28 +29,22 @@ function aplicar(tema: Tema) {
   }
 }
 
-/** O tema que aparece de fato na tela (resolve o Auto pelo aparelho). */
-function escuroNaTela(tema: Tema) {
-  return tema === "noite" || (tema === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
-}
-
 /**
- * Seletor Claro | Escuro | Auto, com o marcador em degradê que desliza.
+ * Seletor Claro | Escuro | Convite, com o marcador que desliza.
  * Ao trocar, a nova aparência se abre num círculo a partir do botão tocado (quando o navegador permite).
  */
 export function SeletorTema() {
-  const [tema, setTema] = useState<Tema>("auto");
+  const [tema, setTema] = useState<Tema>("dia");
   const ref = usePilulaDeslizante<HTMLDivElement>();
 
   useEffect(() => setTema(temaAtual()), []);
 
   const escolher = (novo: Tema, botao: HTMLElement) => {
     if (novo === tema) return;
-    const mudaNaTela = escuroNaTela(novo) !== escuroNaTela(tema);
     setTema(novo);
     const doc = document as Document & { startViewTransition?: (f: () => void) => { ready: Promise<void> } };
     const reduzir = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!mudaNaTela || reduzir || !doc.startViewTransition) {
+    if (reduzir || !doc.startViewTransition) {
       aplicar(novo);
       return;
     }

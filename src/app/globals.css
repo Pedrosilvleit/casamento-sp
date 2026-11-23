@@ -4,7 +4,8 @@
    principal), pôr do sol tropical (degradê de destaque) e dourado champanhe
    (detalhes, números de destaque e a linha de vagas).
    Títulos em Cormorant Garamond (serifada de convite); texto em Manrope.
-   Tema: <html data-tema="dia|noite">; sem o atributo ("Auto"), segue o aparelho.
+   Tema: <html data-tema="dia|noite|convite">. "convite" segue o site do convite: papel branco,
+   texto preto, dourado e bronze do selo, sem magenta (bloco no fim deste arquivo).
    ========================================================================= */
 
 :root {
@@ -89,7 +90,7 @@
 
 /* Escuro: os mesmos nomes, valores da noite. Vale com data-tema="noite" ou, no Auto, quando o aparelho está escuro. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema="dia"]) {
+  :root:not([data-tema]) {
     --bg: #160a11;
     --surf: #231019;
     --surf2: #2d1622;
@@ -1173,7 +1174,7 @@ textarea:focus {
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema="dia"]) .vagas {
+  :root:not([data-tema]) .vagas {
     --amarelo: #e8c25a;
   }
 
@@ -1999,7 +2000,7 @@ button.seta:disabled {
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema="dia"]) {
+  :root:not([data-tema]) {
     --marca-texto: #7a2a2e;
     --marca-texto-tinta: #ffe3e1;
   }
@@ -2137,7 +2138,7 @@ h1 .marca-reservado {
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema="dia"]) {
+  :root:not([data-tema]) {
     --verde-agua: #1f4d44;
     --verde-agua-tinta: #d4fbef;
   }
@@ -2981,7 +2982,7 @@ h1 .marca-reservado {
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema="dia"]) {
+  :root:not([data-tema]) {
     --fx-muito-negativo-fundo: #5a2023;
     --fx-muito-negativo-texto: #ffc9cb;
     --fx-negativo-fundo: #3d2527;
@@ -7176,4 +7177,214 @@ input[type="month"] {
   .simulador-bloco .campos-lado {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+
+/* =========================================================================
+   Tema Convite: o painel com a cara do site do convite.
+   Papel branco, texto preto, dourado e bronze do selo de cera, monograma P&S.
+   Sem magenta e sem flores coloridas. Pago × falta em dourado × terracota.
+   ========================================================================= */
+
+:root[data-tema="convite"] {
+  --bg: #f5f2ec;
+  --surf: #ffffff;
+  --surf2: #f6f2ea;
+  --borda: #e6ddcc;
+  --borda2: #d4c4a6;
+  --texto: #111111;
+  --suave: #5f5649;
+  --ouro: #b39a6a;
+  --ouro-suave: #f3ead7;
+  --primaria: #a8803f;
+  --primaria-txt: #111111;
+  --pink: #b39a6a;
+  --pink-suave: #f3ead7;
+  --laranja: #c58a3d;
+  --amarelo: #d9a86f;
+  --fogo: #a8803f;
+  --azul: #5b7da8;
+  --roxo: #7d6a9a;
+  --verde: #7a5c1e;
+  --verde-fundo: #f1e7cf;
+  --vermelho: #9b3d2e;
+  --vermelho-fundo: #f6e3de;
+  --alerta-fundo: #f8efda;
+  --alerta-txt: #6e5419;
+  --nav: rgb(255 255 255 / 0.9);
+  --sombra: 0 1px 2px rgb(70 60 45 / 0.06), 0 8px 24px rgb(70 60 45 / 0.08);
+  --sombra-alta: 0 14px 40px rgb(70 60 45 / 0.18);
+  --primaria-texto: #8a6a2f;
+  --sombra-primaria: 0 6px 16px rgb(94 61 15 / 0.2);
+  --azul-texto: #44658f;
+  --roxo-texto: #65547f;
+  --salvia-forte: #7a5c1e;
+  --grad-por-do-sol: linear-gradient(180deg, #ffffff, #fbf8f2);
+  --grad-botao: linear-gradient(180deg, #f0c18b 0%, #e8b983 55%, #d9a86f 100%);
+  --grad-ativo: linear-gradient(180deg, #f0c18b 0%, #e8b983 55%, #d9a86f 100%);
+  --grad-pago: linear-gradient(90deg, #a8803f, #e8b983);
+  --pago-barra-1: #a8803f;
+  --pago-barra-2: #e8b983;
+  --luz-1: rgb(179 154 106 / 0.1);
+  --luz-2: rgb(232 185 131 / 0.1);
+  --luz-3: rgb(255 255 255 / 0);
+  --marca-texto: #f3dcd6;
+  --marca-texto-tinta: #7a2e22;
+  --verde-agua: #ece6d8;
+  --verde-agua-tinta: #5a4a2a;
+  color-scheme: light;
+}
+
+/* Botões e itens ativos: dourado do selo com aro bronze e texto preto (como no convite) */
+:root[data-tema="convite"] button:not(.secundario):not(.ficha):not(.botao-icone):not(.link):not([class*="acao-link"]),
+:root[data-tema="convite"] .botao:not(.secundario) {
+  border-color: #a8803f;
+  color: #111;
+  box-shadow: inset 0 0 0 1px rgb(255 240 210 / 0.5), 0 4px 12px rgb(94 61 15 / 0.16);
+}
+
+:root[data-tema="convite"] .menu-lateral a[aria-current="page"],
+:root[data-tema="convite"] .menu-inferior a[aria-current="page"],
+:root[data-tema="convite"] [data-pilula="pronta"] > .ficha[aria-pressed="true"],
+:root[data-tema="convite"] [data-pilula="pronta"] > a[aria-current="page"],
+:root[data-tema="convite"] .menu-lateral[data-pilula="pronta"] > a[aria-current="page"]:hover,
+:root[data-tema="convite"] .seletor-tema[data-pilula="pronta"] > .ficha[aria-pressed="true"] {
+  color: #111;
+}
+
+:root[data-tema="convite"] .menu-lateral a[aria-current="page"],
+:root[data-tema="convite"] .pilula-deslizante,
+:root[data-tema="convite"] .seletor-tema > .pilula-deslizante {
+  box-shadow: inset 0 0 0 1px rgb(168 128 63 / 0.6), 0 4px 12px rgb(94 61 15 / 0.18);
+}
+
+/* Títulos em preto, como no convite */
+:root[data-tema="convite"] h1,
+:root[data-tema="convite"] h2,
+:root[data-tema="convite"] h3 {
+  color: #111;
+}
+
+/* Fundo de papel: sem as manchas coloridas */
+:root[data-tema="convite"] body {
+  background: var(--bg);
+}
+
+/* Monograma: o P&S do convite no lugar do S&P */
+.marca-ps {
+  display: none;
+}
+
+:root[data-tema="convite"] .marca .marca-monograma {
+  display: none;
+}
+
+:root[data-tema="convite"] .marca-ps {
+  display: block;
+  flex: none;
+  width: 34px;
+  height: 40px;
+  background: #111;
+  -webkit-mask: url("/convite/logo-ps.png") center / contain no-repeat;
+  mask: url("/convite/logo-ps.png") center / contain no-repeat;
+}
+
+/* Sem flores coloridas */
+:root[data-tema="convite"] .contagem-flores,
+:root[data-tema="convite"] .entrar-ramo-canto,
+:root[data-tema="convite"] .entrar-ramo-pe {
+  display: none;
+}
+
+/* Contagem do Início: cartão branco com moldura dourada e placas brancas, como no convite */
+:root[data-tema="convite"] .contagem-casamento.contagem-hero {
+  color: #111;
+  background: #fff;
+  box-shadow:
+    0 14px 34px rgb(70 60 45 / 0.12),
+    inset 0 0 0 10px #fff,
+    inset 0 0 0 11px rgb(179 154 106 / 0.55),
+    inset 0 0 0 13px #fff,
+    inset 0 0 0 14px rgb(179 154 106 / 0.25);
+  --flap-fundo: #fff;
+}
+
+:root[data-tema="convite"] .contagem-hero .sobretitulo,
+:root[data-tema="convite"] .contagem-hero .contagem-numero,
+:root[data-tema="convite"] .contagem-hero .contagem-valor,
+:root[data-tema="convite"] .contagem-hero .contagem-unidade:last-child .contagem-valor,
+:root[data-tema="convite"] .contagem-hero .contagem-numeros strong,
+:root[data-tema="convite"] .contagem-hero .contagem-numeros span:last-child strong,
+:root[data-tema="convite"] .contagem-hero .contagem-texto,
+:root[data-tema="convite"] .contagem-hero .contagem-faltam,
+:root[data-tema="convite"] .contagem-hero .contagem-data,
+:root[data-tema="convite"] .contagem-hero .contagem-data-curta {
+  color: #111;
+}
+
+:root[data-tema="convite"] .contagem-hero .contagem-numero small,
+:root[data-tema="convite"] .contagem-hero .contagem-numeros small,
+:root[data-tema="convite"] .contagem-hero .contagem-rotulo {
+  color: #5f5649;
+}
+
+:root[data-tema="convite"] .contagem-digito,
+:root[data-tema="convite"] .contagem-hero .contagem-unidade {
+  background: linear-gradient(180deg, #fff 0%, #fff 50%, #faf7f1 50%, #f6f2ea 100%);
+  border: 1px solid rgb(179 154 106 / 0.6);
+  border-radius: 2px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-tema="convite"] .contagem-digito::after,
+:root[data-tema="convite"] .contagem-hero .contagem-unidade::after {
+  background: rgb(179 154 106 / 0.45);
+}
+
+:root[data-tema="convite"] .contagem-hero .seletor-modo {
+  background: #f6f2ea;
+  border-color: rgb(179 154 106 / 0.6);
+}
+
+:root[data-tema="convite"] .contagem-hero .seletor-modo button {
+  color: #5f5649;
+}
+
+:root[data-tema="convite"] .contagem-hero .seletor-pilula {
+  background: linear-gradient(180deg, #f0c18b 0%, #e8b983 55%, #d9a86f 100%);
+  box-shadow: inset 0 0 0 1px rgb(168 128 63 / 0.6);
+}
+
+:root[data-tema="convite"] .contagem-hero .seletor-modo button[aria-pressed="true"],
+:root[data-tema="convite"] .contagem-hero .seletor-modo button[aria-pressed="true"]:hover {
+  color: #111;
+}
+
+:root[data-tema="convite"] .contagem-hero .botao-icone {
+  color: #5f5649;
+}
+
+/* Agenda: o dia de hoje em dourado */
+:root[data-tema="convite"] .agenda-celula.hoje {
+  color: #111;
+  box-shadow: inset 0 0 0 1px rgb(168 128 63 / 0.6), 0 4px 12px rgb(94 61 15 / 0.18);
+}
+
+/* Placas da contagem: o verso que vira é branco (no tema colorido cada placa tem sua cor) */
+:root[data-tema="convite"] .contagem-hero .contagem-unidade,
+:root[data-tema="convite"] .contagem-digito {
+  --flap-fundo: #fff;
+}
+
+/* Hoje na Agenda da semana: dourado do selo com texto preto */
+:root[data-tema="convite"] .semana-dia.hoje {
+  background: linear-gradient(180deg, #f0c18b 0%, #e8b983 55%, #d9a86f 100%);
+  border-color: #a8803f;
+  box-shadow: inset 0 0 0 1px rgb(255 240 210 / 0.5), 0 4px 12px rgb(94 61 15 / 0.16);
+}
+
+:root[data-tema="convite"] .semana-dia.hoje .semana-nome,
+:root[data-tema="convite"] .semana-dia.hoje .semana-numero {
+  color: #111;
 }

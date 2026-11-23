@@ -50,24 +50,18 @@ export async function generateViewport(): Promise<Viewport> {
     maximumScale: 1,
     userScalable: false,
     viewportFit: "cover",
-    themeColor:
-      tema === "auto"
-        ? [
-            { media: "(prefers-color-scheme: light)", color: COR_TEMA.dia },
-            { media: "(prefers-color-scheme: dark)", color: COR_TEMA.noite },
-          ]
-        : COR_TEMA[tema],
+    themeColor: COR_TEMA[tema],
   };
 }
 
 export default async function LayoutRaiz({ children }: { children: React.ReactNode }) {
-  // O tema vem do cookie já no servidor: a página chega pintada certa, sem piscar. No Auto, o CSS segue o aparelho.
+  // O tema vem do cookie já no servidor: a página chega pintada certa, sem piscar.
   const tema = await temaDoCookie();
   return (
     <html
       lang="pt-BR"
       className={`${fonteTitulo.variable} ${fonteTexto.variable}`}
-      data-tema={tema === "auto" ? undefined : tema}
+      data-tema={tema}
       suppressHydrationWarning
     >
       <body>

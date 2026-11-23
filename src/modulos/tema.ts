@@ -1,13 +1,16 @@
-/** Aparência do painel: Claro ("dia"), Escuro ("noite") ou Auto (segue o aparelho). Fica num cookie, por aparelho. */
-export type Tema = "dia" | "noite" | "auto";
+/**
+ * Aparência do painel: Claro ("dia"), Escuro ("noite") ou Convite ("convite": papel branco,
+ * preto e dourado, como o site do convite). Fica num cookie, por aparelho. O antigo "Auto" virou Claro.
+ */
+export type Tema = "dia" | "noite" | "convite";
 
 export const COOKIE_TEMA = "tema";
 
-export const ROTULO_TEMA: Record<Tema, string> = { dia: "Claro", noite: "Escuro", auto: "Auto" };
+export const ROTULO_TEMA: Record<Tema, string> = { dia: "Claro", noite: "Escuro", convite: "Convite" };
 
 /** Cor da barra do navegador/sistema em cada tema. */
-export const COR_TEMA = { dia: "#FBF3E8", noite: "#160A11" } as const;
+export const COR_TEMA: Record<Tema, string> = { dia: "#FBF3E8", noite: "#160A11", convite: "#F5F2EC" };
 
 export function lerTema(valor: string | undefined): Tema {
-  return valor === "dia" || valor === "noite" ? valor : "auto";
+  return valor === "noite" || valor === "convite" ? valor : "dia";
 }

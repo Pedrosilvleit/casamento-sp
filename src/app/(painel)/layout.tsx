@@ -13,6 +13,8 @@ function Marca() {
   return (
     <Link href="/" className="marca">
       <Monograma className="marca-monograma" />
+      {/* Tema Convite: o monograma P&S do convite (o CSS mostra um ou outro) */}
+      <span className="marca-ps" role="img" aria-hidden="true" />
       <span className="marca-texto">
         <strong>Sophia &amp; Pedro</strong>
         <small>25 · 07 · 2027</small>
