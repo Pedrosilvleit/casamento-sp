@@ -617,7 +617,27 @@ textarea:focus {
   .lateral-rodape {
     margin-top: auto;
     display: grid;
+    /* a coluna não estica com o conteúdo: tudo cabe nos 260 px da lateral */
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
+  }
+
+  .lateral > * {
+    min-width: 0;
+  }
+
+  /* Aparência na lateral: o seletor ocupa a largura da coluna, com os três botões iguais */
+  .lateral .seletor-tema {
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .lateral .seletor-tema .ficha {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
   }
 
   .lateral-usuario {

@@ -31,14 +31,17 @@ export function TelaProjecoes({
 
   return (
     <>
-      <Fichas rotulo="O que entra na projeção">
-        <button type="button" className="ficha" aria-pressed={!incluir} onClick={() => setIncluir(false)}>
-          Só contratos fechados
-        </button>
-        <button type="button" className="ficha" aria-pressed={incluir} onClick={() => setIncluir(true)} disabled={!temPlanejados}>
-          Com itens planejados
-        </button>
-      </Fichas>
+      {/* faixa que rola para o lado no celular, sem empurrar a página */}
+      <div className="filtros-fichas">
+        <Fichas rotulo="O que entra na projeção">
+          <button type="button" className="ficha" aria-pressed={!incluir} onClick={() => setIncluir(false)}>
+            Só contratos fechados
+          </button>
+          <button type="button" className="ficha" aria-pressed={incluir} onClick={() => setIncluir(true)} disabled={!temPlanejados}>
+            Com itens planejados
+          </button>
+        </Fichas>
+      </div>
 
       {c.meses.length === 0 ? (
         <p className="vazio">

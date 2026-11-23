@@ -28,13 +28,16 @@ export function ListaContratos({ resumos }: { resumos: ResumoContrato[] }) {
   const visiveis = resumos.filter((r) => passa(r, filtro));
   return (
     <>
-      <Fichas rotulo="Filtrar contratos">
-        {FILTROS.map((f) => (
-          <button key={f.valor} type="button" className="ficha" aria-pressed={filtro === f.valor} onClick={() => setFiltro(f.valor)}>
-            {f.rotulo} <span className="ficha-numero">{resumos.filter((r) => passa(r, f.valor)).length}</span>
-          </button>
-        ))}
-      </Fichas>
+      {/* faixa que rola para o lado no celular, sem empurrar a página */}
+      <div className="filtros-fichas">
+        <Fichas rotulo="Filtrar contratos">
+          {FILTROS.map((f) => (
+            <button key={f.valor} type="button" className="ficha" aria-pressed={filtro === f.valor} onClick={() => setFiltro(f.valor)}>
+              {f.rotulo} <span className="ficha-numero">{resumos.filter((r) => passa(r, f.valor)).length}</span>
+            </button>
+          ))}
+        </Fichas>
+      </div>
       {visiveis.length === 0 ? (
         <p className="vazio">{FILTROS.find((f) => f.valor === filtro)!.vazio}</p>
       ) : (
