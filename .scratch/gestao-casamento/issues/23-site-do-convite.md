@@ -136,3 +136,11 @@ O Pedro pediu os textos espalhados pela página toda, não só no centro, em tod
   - no celular, título em cima, formulário no meio e o logo P&S fechando embaixo;
   - na tela deitada, duas colunas com um fio dourado vertical entre elas: título e logo à esquerda, busca, família e agradecimento à direita.
 - O fio com raminho e a linha de data antiga saíram.
+
+## Ajustes de 23/11/2026
+
+- **Botões:** todos no dourado do selo (miolo `#e8b983`, aro bronze `#a8803f`, texto preto). O vinho saiu do site; os detalhes que eram vinho viraram bronze.
+- **Capa nítida:** `papel.webp` refeito do original (recorte das bordas, 2× Lanczos, nitidez leve, sem CLAHE) e com a foto espelhada ao lado. A foto cabe pela altura da tela e repete espelhada na largura (escolha do Pedro para o computador).
+- **Cartão do convite sem o botão "Confirmar presença":** só as informações.
+- **Página nova, "mensagem do casal"** (`.cv-mensagem`, entre o convite e a confirmação), com a mesma moldura: o texto do casal assinado "Com carinho, Pedro & Sophia" e a foto num arco com fio dourado. No computador, texto à esquerda e foto à direita; no celular, foto em cima e texto embaixo. O texto fica em `CONVITE.mensagem`.
+- **A CONFIRMAR:** a foto do pré-wedding. Pôr o arquivo em `public/convite/` e o caminho em `CONVITE.fotoCasal`. Enquanto for `null`, o arco mostra o papel com o logo P&S.

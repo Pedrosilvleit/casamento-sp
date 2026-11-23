@@ -375,6 +375,7 @@ html.convite-travado body {
 
 /* Moldura dupla fina, a mesma no convite e na confirmação */
 .cv-cartao,
+.cv-mensagem,
 .cv-confirmar {
   background: #fff;
   box-shadow:
@@ -554,6 +555,107 @@ html.convite-travado body {
   opacity: 0.4;
   filter: none;
   cursor: default;
+}
+
+/* ---------------------------------------------------------------- mensagem do casal */
+/* Segunda "tela": a foto do casal num arco com fio dourado e a mensagem.
+   No celular, a foto em cima e o texto embaixo; na tela deitada, o texto à esquerda e a foto à direita. */
+
+.cv-mensagem {
+  width: 100%;
+  min-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(34 * var(--u));
+  margin-bottom: 4dvh;
+  padding: calc(60 * var(--u)) 8%;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.cv-mensagem-foto {
+  position: relative;
+  width: 100%;
+  max-width: calc(240 * var(--u));
+  aspect-ratio: 4 / 5;
+  margin: calc(8 * var(--u)) 0 0;
+}
+
+/* fio dourado acompanhando o arco, um pouco afastado da foto */
+.cv-mensagem-foto::after {
+  content: "";
+  position: absolute;
+  inset: calc(-8 * var(--u));
+  border: 1px solid rgb(179 154 106 / 0.6);
+  border-radius: 999px 999px 0 0;
+  pointer-events: none;
+}
+
+.cv-mensagem-foto img,
+.cv-mensagem-foto-vazia {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px 999px 0 0;
+  overflow: hidden;
+  object-fit: cover;
+}
+
+/* Sem a foto ainda: o papel do convite com o logo P&S no meio. */
+.cv-mensagem-foto-vazia {
+  display: grid;
+  place-items: center;
+}
+
+/* só a foto original (a metade esquerda do papel.webp), sem o espelho */
+.cv-mensagem-foto-vazia .papel {
+  background-size: 200% auto;
+  background-position: 0 50%;
+  background-repeat: no-repeat;
+}
+
+.cv-mensagem-foto-vazia .logo-ps {
+  position: relative;
+  width: 34%;
+  opacity: 0.85;
+}
+
+.cv-mensagem-texto {
+  width: 100%;
+  max-width: calc(300 * var(--u));
+}
+
+.cv-mensagem-texto p {
+  margin: calc(16 * var(--u)) 0 0;
+  font-family: var(--c-serifa);
+  font-size: calc(17 * var(--u));
+  line-height: 1.6;
+  color: var(--c-tinta);
+}
+
+.cv-mensagem-texto p:first-child {
+  margin-top: 0;
+}
+
+.cv-mensagem-texto .cv-mensagem-carinho {
+  margin-top: calc(26 * var(--u));
+  font-style: italic;
+}
+
+.cv-mensagem-texto .cv-mensagem-nomes {
+  margin-top: calc(2 * var(--u));
+  font-family: var(--c-caligrafia);
+  font-size: calc(38 * var(--u));
+  line-height: 1.2;
+}
+
+/* o "&" igual ao do cartão: serifa itálica, menor */
+.cv-mensagem-nomes .cv-e {
+  margin: 0 0.25em;
+  font-size: 0.5em;
 }
 
 /* ---------------------------------------------------------------- confirmação */
@@ -1040,6 +1142,39 @@ html.convite-travado body {
 
   .cv-quando-dia {
     font-size: calc(64 * var(--u));
+  }
+
+  /* Mensagem: texto à esquerda, foto à direita, com o fio dourado vertical entre eles. */
+  .cv-mensagem {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    grid-template-areas: "texto divisor foto";
+    align-items: center;
+    column-gap: 6%;
+    padding: calc(60 * var(--u)) 7%;
+  }
+
+  .cv-mensagem::before {
+    content: "";
+    grid-area: divisor;
+    align-self: stretch;
+    margin: calc(40 * var(--u)) 0;
+    background: linear-gradient(transparent, var(--c-ouro), transparent);
+  }
+
+  .cv-mensagem-texto {
+    grid-area: texto;
+    justify-self: center;
+    max-width: calc(400 * var(--u));
+  }
+
+  .cv-mensagem-foto {
+    grid-area: foto;
+    justify-self: center;
+    width: auto;
+    max-width: none;
+    height: calc(520 * var(--u));
+    margin: 0;
   }
 
   /* Duas colunas: título e logo à esquerda, fio dourado, formulário à direita. */

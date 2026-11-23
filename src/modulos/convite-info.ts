@@ -1,7 +1,7 @@
 import { DATA_CASAMENTO, HORA_CASAMENTO } from "./inicio";
 
 /*
- * Textos do site do convite, num lugar só. O site serve só para confirmar presença.
+ * Textos do site do convite, num lugar só: o convite, a mensagem do casal e a confirmação de presença.
  * Trechos marcados com "A CONFIRMAR" ainda dependem do Pedro e da Sophia.
  */
 
@@ -16,6 +16,17 @@ export const CONVITE = {
   local: "Casa Helenya", // A CONFIRMAR
   /** Data-limite para responder (ISO). */
   prazoResposta: "2027-06-25", // A CONFIRMAR
+  /** Mensagem do casal (segunda página), um item por parágrafo. Assinada "Com carinho, Pedro & Sophia". */
+  mensagem: [
+    "Nossa história é feita de amor, cumplicidade, sonhos e muitos momentos especiais que nos trouxeram até aqui. E agora, estamos prestes a viver um dos capítulos mais felizes das nossas vidas!",
+    "É com o coração cheio de alegria e gratidão que queremos celebrar esse dia tão especial ao lado de pessoas que fazem parte da nossa história e que tornam nossa caminhada ainda mais bonita.",
+    "Ter vocês conosco tornará esse momento ainda mais inesquecível. Mal podemos esperar para compartilhar essa felicidade!",
+  ],
+  /**
+   * Foto do casal ao lado da mensagem (em public/convite). A CONFIRMAR: foto do pré-wedding.
+   * Enquanto for null, o arco mostra o papel do convite com o logo P&S.
+   */
+  fotoCasal: null as string | null,
 } as const;
 
 /** Link "Adicionar ao Google Agenda" com o casamento (4 horas, a partir do horário de Brasília). */

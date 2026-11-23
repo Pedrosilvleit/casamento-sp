@@ -6,7 +6,7 @@ import { MOMENTO_CASAMENTO } from "@/modulos/inicio";
 import { Confirmacao } from "./Confirmacao";
 import { Contagem } from "./Contagem";
 import { Capa } from "./Capa";
-import { Caligrafia, LogoPS } from "./Ornamentos";
+import { Caligrafia, LogoPS, Papel } from "./Ornamentos";
 import { Revelar } from "./Revelar";
 
 export const metadata: Metadata = {
@@ -66,8 +66,34 @@ export default async function PaginaConvite({ searchParams }: { searchParams: Pr
         </div>
       </header>
 
-      {/* ---------- confirmação ---------- */}
       <main>
+        {/* ---------- mensagem do casal, com a foto ---------- */}
+        <Revelar as="section" className="cv-mensagem" id="mensagem">
+          <figure className="cv-mensagem-foto">
+            {CONVITE.fotoCasal ? (
+              // eslint-disable-next-line @next/next/no-img-element -- foto fixa do casal
+              <img src={CONVITE.fotoCasal} alt="Pedro e Sophia" />
+            ) : (
+              <div className="cv-mensagem-foto-vazia" aria-hidden="true">
+                <Papel />
+                <LogoPS />
+              </div>
+            )}
+          </figure>
+          <div className="cv-mensagem-texto">
+            {CONVITE.mensagem.map((paragrafo) => (
+              <p key={paragrafo}>{paragrafo}</p>
+            ))}
+            <p className="cv-mensagem-carinho">Com carinho,</p>
+            <p className="cv-mensagem-nomes">
+              <Caligrafia texto={CONVITE.noivos.ele} />
+              <span className="cv-e">&amp;</span>
+              <Caligrafia texto={CONVITE.noivos.ela} />
+            </p>
+          </div>
+        </Revelar>
+
+        {/* ---------- confirmação ---------- */}
         <Revelar as="section" className="cv-confirmar" id="confirmar">
           <div className="cv-confirmar-titulo">
             <p className="cv-sobretitulo">Confirmação de presença</p>
@@ -126,7 +152,7 @@ function CartaoConvite({ grupo }: { grupo: GrupoConvite | null }) {
         </span>
       </h1>
 
-      {/* embaixo: a data em bloco de convite, a hora, a contagem e o botão */}
+      {/* embaixo: a data em bloco de convite, a hora e a contagem */}
       <div className="cv-faixa cv-faixa-base">
         <p className="cv-quando">
           <span className="cv-quando-lado">{data.semana}</span>
@@ -139,9 +165,6 @@ function CartaoConvite({ grupo }: { grupo: GrupoConvite | null }) {
         </p>
         <p className="cv-hora">às {CONVITE.hora.replace(":00", "h").replace(":", "h")}</p>
         <Contagem momento={MOMENTO_CASAMENTO} />
-        <a href="#confirmar" className="cv-botao">
-          Confirmar presença
-        </a>
       </div>
     </>
   );
