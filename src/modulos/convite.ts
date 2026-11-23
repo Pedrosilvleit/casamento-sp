@@ -200,6 +200,32 @@ export async function responderConvite(
   return { vao, naoVao: grupo.membros.length - vao, quem: grupo.membros[0].nome };
 }
 
+/**
+ * Id que abre o convite da família pelo link pessoal (/convite?c=…): o primeiro membro, em ordem
+ * alfabética, que aparece no site (sem vagas reservadas e sem fornecedores). `null` se ninguém aparece.
+ */
+export function conviteDaFamilia(lista: Convidado[], familiaId: string): string | null {
+  const membros = lista.filter((c) => c.familiaId === familiaId && aparece(c)).sort(porNome);
+  return membros[0]?.id ?? null;
+}
+
+/** Link pessoal do convite: abre o envelope "Para Família X" e já mostra a família para responder. */
+export function linkDoConvite(origem: string, convidadoId: string): string {
+  return `${origem.replace(/\/$/, "")}/convite?c=${encodeURIComponent(convidadoId)}`;
+}
+
+/** Mensagem pronta para mandar o link pelo WhatsApp (dá para editar antes de enviar). */
+export function mensagemDoConvite(familia: string, link: string): string {
+  return [
+    `Olá, ${familia}!`,
+    "Com muita alegria, convidamos vocês para o nosso casamento.",
+    `Abram o convite e confirmem a presença por aqui: ${link}`,
+    "",
+    "Com carinho,",
+    "Pedro & Sophia",
+  ].join("\n");
+}
+
 export function primeiroNome(nome: string): string {
   return nome.trim().split(/\s+/)[0] ?? nome;
 }

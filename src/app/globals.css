@@ -1738,7 +1738,8 @@ textarea:focus {
   }
 }
 
-.grupo-acoes a {
+.grupo-acoes a,
+.grupo-acoes .acao-link {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -1746,6 +1747,16 @@ textarea:focus {
   font-weight: 600;
   text-decoration: none;
   padding: 0.3rem 0;
+}
+
+/* Botões do link do convite: com cara de link, como os vizinhos */
+.grupo-acoes .acao-link {
+  min-height: 0;
+  border: 0;
+  background: none;
+  color: var(--salvia);
+  font-family: inherit;
+  cursor: pointer;
 }
 
 /* ---------- Tabelas e setas (outras telas) ---------- */

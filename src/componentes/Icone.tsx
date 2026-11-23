@@ -82,6 +82,13 @@ const DESENHOS = {
   voltar: <path d="m15 6-6 6 6 6" />,
   fechar: <path d="M6 6l12 12M18 6 6 18" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  link: (
+    <>
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+      <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+    </>
+  ),
+  mensagem: <path d="M4 5h16v11H9l-5 4V5z" />,
   setaCima: <path d="M12 19V5M6 11l6-6 6 6" />,
   setaBaixo: <path d="M12 5v14M6 13l6 6 6-6" />,
   dica: (

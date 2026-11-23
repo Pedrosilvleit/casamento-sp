@@ -11,7 +11,9 @@ import {
   type Presenca,
   type Tipo,
 } from "@/modulos/convidados";
+import { conviteDaFamilia } from "@/modulos/convite";
 import { ROTULO_LADO, type Lado } from "@/modulos/familias";
+import { LinkConvite } from "./LinkConvite";
 import { LinhaConvidado } from "./ListaConvidados";
 import { Fichas as GrupoFichas } from "@/componentes/PilulaDeslizante";
 
@@ -68,6 +70,7 @@ function LinhaFamilia({
   aberta,
   aoAlternar,
   totalNaFamilia,
+  idConvite,
 }: {
   grupo: GrupoFamilia;
   lado?: Lado;
@@ -75,6 +78,8 @@ function LinhaFamilia({
   aoAlternar: () => void;
   /** Quantos membros a família tem ao todo (sem filtro). */
   totalNaFamilia: number;
+  /** Quem abre o link pessoal do convite da família (null: ninguém da família aparece no site). */
+  idConvite: string | null;
 }) {
   const confirmados = grupo.membros.filter((c) => c.presenca === "confirmado").length;
   const filtrado = grupo.membros.length !== totalNaFamilia;
@@ -118,6 +123,7 @@ function LinhaFamilia({
             <Link href={`/familias/${grupo.familiaId}`}>
               <Icone nome="editar" tamanho={16} /> Editar família
             </Link>
+            {idConvite && <LinkConvite convidadoId={idConvite} familia={grupo.nome} />}
           </li>
         </ul>
       </div>
@@ -243,6 +249,7 @@ export function PainelConvidados({
                 aberta={estaAberta(g.familiaId)}
                 aoAlternar={() => alternar(g.familiaId)}
                 totalNaFamilia={totalPorFamilia.get(g.familiaId) ?? g.membros.length}
+                idConvite={conviteDaFamilia(convidados, g.familiaId)}
               />
             ))}
           </ul>

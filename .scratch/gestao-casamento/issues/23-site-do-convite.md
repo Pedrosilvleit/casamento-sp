@@ -170,3 +170,9 @@ O Pedro pediu os textos espalhados pela página toda, não só no centro, em tod
   - `compartilhar.jpg` (1200 × 630, o papel da capa com o logo num cartão), para a prévia no WhatsApp e afins;
   - `manifest.webmanifest` próprio do convite.
   - Tudo vem dos metadados de `/convite`. Para trocar uma imagem: mudar `VERSAO_ICONES` em `page.tsx`.
+- **Link pessoal da família no painel** (Convidados, família aberta):
+  - "Copiar link do convite" copia `/convite?c=<id>`, que abre o envelope "Para Família X" já com a família para responder;
+  - "Enviar no WhatsApp" abre o WhatsApp com uma mensagem pronta (`mensagemDoConvite`).
+  - O id é o do primeiro membro, em ordem alfabética, que aparece no site (`conviteDaFamilia`).
+  - O link usa o endereço aberto: na produção, o da produção.
+  - Ícones novos no painel: `link` e `mensagem`.

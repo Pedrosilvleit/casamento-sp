@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { PlanilhaEmMemoria } from "@/lib/planilha/memoria";
 import { adicionarConvidado, listarConvidados, type DadosConvidado } from "./convidados";
-import { abrirConvite, buscarNoConvite, MAXIMO_RESULTADOS, nomeCombina, responderConvite } from "./convite";
+import {
+  abrirConvite,
+  buscarNoConvite,
+  conviteDaFamilia,
+  linkDoConvite,
+  MAXIMO_RESULTADOS,
+  mensagemDoConvite,
+  nomeCombina,
+  responderConvite,
+} from "./convite";
 import { adicionarFamilia } from "./familias";
 
 const pessoa = (nome: string, extra: Partial<DadosConvidado> = {}): DadosConvidado => ({
@@ -146,5 +155,24 @@ describe("responder o convite", () => {
       ),
     ).rejects.toThrow("não é deste convite");
     expect((await listarConvidados(planilha)).every((c) => c.presenca === "pendente")).toBe(true);
+  });
+});
+
+describe("link pessoal da família", () => {
+  it("abre pelo primeiro membro que aparece no site (sem a vaga reservada)", async () => {
+    const { planilha, ana } = await montar();
+    const lista = await listarConvidados(planilha);
+    const familiaId = lista.find((c) => c.id === ana.id)!.familiaId;
+    expect(conviteDaFamilia(lista, familiaId)).toBe(ana.id);
+    expect(conviteDaFamilia(lista, "nao-existe")).toBeNull();
+    expect((await abrirConvite(planilha, ana.id))?.familia).toBe("Família Souza");
+  });
+
+  it("monta o link e a mensagem", () => {
+    const link = linkDoConvite("https://casamento-sp.vercel.app/", "abc123");
+    expect(link).toBe("https://casamento-sp.vercel.app/convite?c=abc123");
+    const msg = mensagemDoConvite("Família Souza", link);
+    expect(msg).toContain("Olá, Família Souza!");
+    expect(msg).toContain(link);
   });
 });
