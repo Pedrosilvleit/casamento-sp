@@ -30,6 +30,44 @@ function dataPorExtenso(iso: string) {
   return { dia: d, mes: MESES[m - 1], ano: a, semana };
 }
 
+/**
+ * Atalhos da página da mensagem, no estilo da referência (referencia/site_casamento/Botões de atalho.png):
+ * círculo com o ícone de traço e um texto curto embaixo. Os ícones são recortes da própria referência
+ * (public/convite/atalhos). Sem `href`: a página ainda não existe e o atalho aparece como "em breve".
+ */
+const ATALHOS: { icone: "taca" | "igreja" | "presente"; texto: string; href: string | null }[] = [
+  { icone: "taca", texto: "Confirmar Presença", href: "#confirmar" },
+  { icone: "igreja", texto: "Local Cerimônia e Buffet", href: "#local" },
+  { icone: "presente", texto: "Lista de Presentes", href: null },
+];
+
+function Atalhos() {
+  return (
+    <nav className="cv-atalhos" aria-label="Atalhos do convite">
+      {ATALHOS.map((a) => {
+        const conteudo = (
+          <>
+            <span className="cv-atalho-circulo" aria-hidden="true">
+              <span className="cv-atalho-icone" data-icone={a.icone} />
+            </span>
+            <span className="cv-atalho-texto">{a.texto}</span>
+            {!a.href && <small className="cv-atalho-breve">em breve</small>}
+          </>
+        );
+        return a.href ? (
+          <a key={a.icone} className="cv-atalho" href={a.href}>
+            {conteudo}
+          </a>
+        ) : (
+          <span key={a.icone} className="cv-atalho cv-atalho-desligado" aria-disabled="true">
+            {conteudo}
+          </span>
+        );
+      })}
+    </nav>
+  );
+}
+
 /** "19:00" → "19h"; "19:30" → "19h30". */
 function horaPorExtenso(hora: string): string {
   return hora.replace(":00", "h").replace(":", "h");
@@ -96,6 +134,7 @@ export default async function PaginaConvite({ searchParams }: { searchParams: Pr
               <Caligrafia texto={CONVITE.noivos.ela} />
             </p>
           </div>
+          <Atalhos />
         </Revelar>
 
         {/* ---------- contagem regressiva ---------- */}

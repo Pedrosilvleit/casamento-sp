@@ -652,6 +652,95 @@ html.convite-travado body {
   font-size: 0.5em;
 }
 
+/* Atalhos (abaixo do texto e da foto): três círculos dourados iguais, lado a lado, com o ícone
+   recortado da referência pintado de preto e um texto curto embaixo. */
+.cv-atalhos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(10 * var(--u));
+  width: 100%;
+  max-width: calc(320 * var(--u));
+  margin-top: calc(8 * var(--u));
+}
+
+.cv-atalho {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: calc(10 * var(--u));
+  color: var(--c-tinta);
+  text-decoration: none;
+}
+
+.cv-atalho-circulo {
+  display: grid;
+  place-items: center;
+  width: calc(78 * var(--u));
+  aspect-ratio: 1;
+  border: calc(2 * var(--u)) solid var(--c-bronze);
+  border-radius: 50%;
+  background: var(--c-ouro-selo);
+  box-shadow:
+    inset 0 0 0 calc(3 * var(--u)) rgb(255 240 210 / 0.55),
+    0 calc(3 * var(--u)) calc(10 * var(--u)) rgb(94 61 15 / 0.18);
+  transition: transform 0.45s var(--c-curva), filter 0.35s var(--c-curva);
+}
+
+.cv-atalho:hover .cv-atalho-circulo {
+  transform: translateY(calc(-3 * var(--u)));
+  filter: brightness(0.95);
+}
+
+.cv-atalho-icone {
+  width: 60%;
+  aspect-ratio: 1;
+  background: #111111;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+
+.cv-atalho-icone[data-icone="taca"] {
+  -webkit-mask-image: url("/convite/atalhos/taca.png");
+  mask-image: url("/convite/atalhos/taca.png");
+}
+
+.cv-atalho-icone[data-icone="igreja"] {
+  -webkit-mask-image: url("/convite/atalhos/igreja.png");
+  mask-image: url("/convite/atalhos/igreja.png");
+}
+
+.cv-atalho-icone[data-icone="presente"] {
+  -webkit-mask-image: url("/convite/atalhos/presente.png");
+  mask-image: url("/convite/atalhos/presente.png");
+}
+
+.cv-atalho-texto {
+  max-width: 100%;
+  font-size: calc(8.6 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1.55;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.cv-atalho-breve {
+  margin-top: calc(-6 * var(--u));
+  font-family: var(--c-serifa);
+  font-style: italic;
+  font-size: calc(13 * var(--u));
+}
+
+/* Página ainda não existe: o círculo fica mais claro e não reage ao toque */
+.cv-atalho-desligado {
+  cursor: default;
+}
+
+.cv-atalho-desligado .cv-atalho-circulo {
+  opacity: 0.55;
+}
+
 /* ---------------------------------------------------------------- contagem regressiva */
 /* Terceira "tela": a mensagem, um fio dourado sutil e a contagem em placas que viram. */
 
@@ -780,6 +869,15 @@ html.convite-travado body {
 /* ---------------------------------------------------------------- local */
 /* Quarta "tela": o nome do local, o endereço, os botões do Maps e do Waze e o mapa.
    No celular, tudo em coluna (o mapa embaixo); na tela deitada, o texto à esquerda e o mapa à direita. */
+
+html:has(.cv) {
+  scroll-behavior: smooth;
+}
+
+.cv-local,
+.cv-mensagem {
+  scroll-margin-top: 5dvh;
+}
 
 .cv-local {
   width: 100%;
@@ -1548,10 +1646,29 @@ html.convite-travado body {
   .cv-mensagem {
     display: grid;
     grid-template-columns: 1fr 1px 1fr;
-    grid-template-areas: "texto divisor foto";
+    grid-template-areas:
+      "texto divisor foto"
+      "atalhos atalhos atalhos";
     align-items: center;
     column-gap: 6%;
-    padding: calc(60 * var(--u)) 7%;
+    row-gap: calc(34 * var(--u));
+    padding: calc(50 * var(--u)) 7%;
+  }
+
+  .cv-atalhos {
+    grid-area: atalhos;
+    justify-self: center;
+    max-width: calc(520 * var(--u));
+    gap: calc(40 * var(--u));
+    margin-top: 0;
+  }
+
+  .cv-atalho-circulo {
+    width: calc(88 * var(--u));
+  }
+
+  .cv-atalho-texto {
+    font-size: calc(9.5 * var(--u));
   }
 
   .cv-mensagem::before {
@@ -1573,7 +1690,7 @@ html.convite-travado body {
     justify-self: center;
     width: auto;
     max-width: none;
-    height: calc(520 * var(--u));
+    height: calc(430 * var(--u));
     margin: 0;
   }
 

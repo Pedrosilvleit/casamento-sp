@@ -160,3 +160,8 @@ O Pedro pediu os textos espalhados pela página toda, não só no centro, em tod
   - O link pessoal `?c=` continua abrindo a família inteira.
 - **Busca enquanto digita:** a partir de 3 letras, a lista se atualiza 350 ms depois da última tecla (só vale a resposta mais recente). Enter ou "Procurar" busca na hora e abre direto se achar um só. O campo agora diz "Seu Nome Aqui" ou "Sua Família Aqui", sem o exemplo.
 - **Busca sempre livre:** depois de escolher um nome, a busca continua à vista e editável, e o convite abre logo abaixo dela, depois de um fio dourado (a tela desce até ele). Digitar, apagar ou trocar "Por nome | Por família" fecha o convite aberto e a lista volta a atualizar. Um "×" no campo apaga tudo, e "Não sou eu" limpa o campo e põe o cursor nele. O que foi digitado continua lá depois de enviar e de "Alterar resposta".
+- **Atalhos na página da mensagem**, abaixo do texto e da foto: três círculos dourados iguais, lado a lado (miolo do selo, aro bronze e um anel claro por dentro), no estilo de `referencia/site_casamento/Botões de atalho.png`.
+  - Os ícones são recortes da própria referência, em `public/convite/atalhos/*.png`, usados como máscara e pintados de preto: a taça de brinde, a igreja e o presente.
+  - Os atalhos são "Confirmar Presença" (`#confirmar`), "Local Cerimônia e Buffet" (`#local`) e "Lista de Presentes", que ainda não tem página e aparece mais claro, com "em breve".
+  - A rolagem até a seção é suave.
+  - Para ligar a lista: pôr o `href` em `ATALHOS` (`page.tsx`).
