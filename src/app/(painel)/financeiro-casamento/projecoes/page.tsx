@@ -1,8 +1,8 @@
-import { hojeIso } from "@/lib/formato";
+import Link from "next/link";
+import { formatarReais, hojeIso } from "@/lib/formato";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
-import { saldoInvestimento } from "@/modulos/casal-calculo";
-import { carregarCasal } from "@/modulos/casal";
+import { carregarCasal, guardadoPorFinalidade } from "@/modulos/casal";
 import { resumirFinanceiro } from "@/modulos/financeiro-casamento";
 import { projetarCronogramaCasamento } from "@/modulos/financeiro-projecao";
 import { TelaProjecoes } from "./TelaProjecoes";
@@ -14,10 +14,7 @@ export default async function PaginaProjecoes() {
   const hoje = hojeIso();
   const planilha = obterPlanilha();
   const [{ resumos }, casal] = await Promise.all([resumirFinanceiro(planilha, hoje), carregarCasal(planilha)]);
-  const totalInvestido = casal.investimentos.reduce(
-    (t, i) => t + saldoInvestimento(casal.movimentos.filter((m) => m.investimentoId === i.id)),
-    0,
-  );
+  const guardado = guardadoPorFinalidade(casal.investimentos, casal.movimentos);
 
   return (
     <>
@@ -30,12 +27,18 @@ export default async function PaginaProjecoes() {
           </p>
         </div>
       </header>
+      {guardado.aDecidir > 0 && (
+        <p className="texto-suave">
+          Guardado a decidir: <strong>{formatarReais(guardado.aDecidir)}</strong> (fora da cobertura).{" "}
+          <Link href="/casal/investimentos">Ver investimentos</Link>
+        </p>
+      )}
       <TelaProjecoes
         hoje={hoje}
         fechados={projetarCronogramaCasamento(resumos, hoje)}
         comPlanejados={projetarCronogramaCasamento(resumos, hoje, { incluirPlanejados: true })}
         temPlanejados={resumos.some((r) => r.contrato.situacao === "planejado")}
-        totalInvestido={Math.round(totalInvestido * 100) / 100}
+        totalInvestido={guardado.casamento}
       />
     </>
   );

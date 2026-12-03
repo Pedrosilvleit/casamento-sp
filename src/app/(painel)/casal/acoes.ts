@@ -30,6 +30,7 @@ import {
   salvarConfigCasal,
   salvarContaFixa,
   salvarInvestimento,
+  type Finalidade,
 } from "@/modulos/casal";
 
 const valor = (dados: FormData, campo: string) => {
@@ -184,7 +185,7 @@ export async function excluirCategoriaAcao(_e: EstadoAcao | null, dados: FormDat
 export async function salvarInvestimentoAcao(_e: EstadoAcao | null, dados: FormData): Promise<EstadoAcao | null> {
   const email = await exigirUsuario();
   const id = texto(dados, "id");
-  const d = { nome: texto(dados, "nome"), tipo: texto(dados, "tipo_investimento"), taxaMensal: 0, observacao: texto(dados, "observacao") };
+  const d = { nome: texto(dados, "nome"), tipo: texto(dados, "tipo_investimento"), taxaMensal: 0, observacao: texto(dados, "observacao"), finalidade: texto(dados, "finalidade") as Finalidade };
   const erro = await tentar(async () => {
     const t = texto(dados, "taxa_mensal").trim();
     d.taxaMensal = t ? lerValor(t) : 0;

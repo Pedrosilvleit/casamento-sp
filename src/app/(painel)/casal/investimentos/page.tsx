@@ -12,6 +12,7 @@ import { FormularioInvestimento, FormularioMovimento } from "../Formularios";
 
 export const metadata = { title: "Investimentos · Casamento S&P" };
 
+const ROTULO_FINALIDADE = { casamento: "Casamento", a_decidir: "A decidir", outros: "Outros" } as const;
 const ROTULO_MOV = { aporte: "Guardou", resgate: "Resgatou", saldo: "Saldo atualizado" } as const;
 
 export default async function PaginaInvestimentos() {
@@ -76,7 +77,7 @@ export default async function PaginaInvestimentos() {
                   <div>
                     <h2>{inv.nome}</h2>
                     <span className="etiqueta">
-                      {[inv.tipo, inv.taxaMensal > 0 ? `${String(inv.taxaMensal).replace(".", ",")}% ao mês` : ""].filter(Boolean).join(" · ") || "sem taxa informada"}
+                      {[ROTULO_FINALIDADE[inv.finalidade], inv.tipo, inv.taxaMensal > 0 ? `${String(inv.taxaMensal).replace(".", ",")}% ao mês` : ""].filter(Boolean).join(" · ")}
                     </span>
                   </div>
                   <strong className="valor-investimento texto-pago">{formatarReais(saldos.get(inv.id) ?? 0)}</strong>

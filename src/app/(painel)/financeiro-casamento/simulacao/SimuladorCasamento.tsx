@@ -51,6 +51,7 @@ export function SimuladorCasamento({
   const contratoEscolhido = abertos.find((r) => r.contrato.id === contratoId) ?? abertos[0];
   const [mesExtra, setMesExtra] = useState(hoje);
   const [extraTexto, setExtraTexto] = useState("");
+  const [modo, setModo] = useState<"total" | "extra">("total");
 
   // Rascunho da cotação nova.
   const [nome, setNome] = useState("");
@@ -67,10 +68,20 @@ export function SimuladorCasamento({
   const temMudanca = incluirPlanejados || amortizacoes.length > 0 || novos.length > 0;
   const nomeDe = (id: string) => resumos.find((x) => x.contrato.id === id)?.contrato.nome ?? "contrato";
 
+  // O pagamento vai só até o prazo do contrato (vencido: só o mês atual).
+  const prazoContrato = contratoEscolhido?.contrato.prazo ?? "";
+  const dataMaxima = prazoContrato >= hoje ? prazoContrato : `${hoje.slice(0, 7)}-${new Date(Number(hoje.slice(0, 4)), Number(hoje.slice(5, 7)), 0).getDate()}`;
+  const quando = mesExtra > dataMaxima ? dataMaxima : mesExtra;
+
   function adicionarExtra() {
     const valor = lerNumero(extraTexto);
-    if (valor <= 0 || !contratoEscolhido || !mesExtra) return;
-    setAmortizacoes((a) => [...a, { contratoId: contratoEscolhido.contrato.id, mes: mesExtra, valorExtra: valor }]);
+    if (valor <= 0 || !contratoEscolhido || !quando) return;
+    const id = contratoEscolhido.contrato.id;
+    setAmortizacoes((a) => [
+      // Um "total do mês" substitui o que já havia naquele contrato e mês.
+      ...a.filter((x) => modo !== "total" || x.contratoId !== id || x.mes.slice(0, 7) !== quando.slice(0, 7)),
+      { contratoId: id, mes: quando, valorExtra: valor, modo },
+    ]);
     setExtraTexto("");
   }
 
@@ -86,6 +97,13 @@ export function SimuladorCasamento({
     setEntradaTexto("");
   }
 
+  // Só o último lançamento de cada contrato diz o que ficou pendente.
+  const pendentes = [...new Map(r.amortizacoesAplicadas.map((a) => [a.contratoId, a])).values()]
+    .filter((a) => a.pendente > 0)
+    .map((a) => {
+      const prazoMes = resumos.find((x) => x.contrato.id === a.contratoId)!.contrato.prazo.slice(0, 7);
+      return { ...a, prazoMes: prazoMes > hoje.slice(0, 7) ? prazoMes : hoje.slice(0, 7) };
+    });
   const atual = r.cronogramaAtual;
   const sim = r.cronogramaSimulado;
   const cobertura = sim.totalProjetado > 0 ? Math.min(100, Math.round((totalInvestido / sim.totalProjetado) * 100)) : 100;
@@ -107,7 +125,7 @@ export function SimuladorCasamento({
         </label>
 
         <fieldset className="simulador-bloco">
-          <legend>Pagamento extra num contrato</legend>
+          <legend>Pagamento num contrato</legend>
           {abertos.length === 0 ? (
             <p className="texto-suave">Nenhum contrato com saldo a pagar.</p>
           ) : (
@@ -122,18 +140,25 @@ export function SimuladorCasamento({
                   ))}
                 </select>
               </label>
+              <label>
+                Como informar
+                <select value={modo} onChange={(e) => setModo(e.target.value as "total" | "extra")}>
+                  <option value="total">Valor total que vamos dar no mês</option>
+                  <option value="extra">Extra além da parcela</option>
+                </select>
+              </label>
               <div className="campos-lado">
                 <label>
-                  Valor extra (R$)
+                  {modo === "total" ? "Total que ainda vão dar no mês (R$)" : "Valor extra (R$)"}
                   <input value={extraTexto} onChange={(e) => setExtraTexto(e.target.value)} inputMode="decimal" placeholder="ex.: 5.000,00" />
                 </label>
                 <label>
                   Quando
-                  <input type="date" value={mesExtra} min={hoje} onChange={(e) => setMesExtra(e.target.value)} />
+                  <input type="date" value={quando} min={hoje} max={dataMaxima} onChange={(e) => setMesExtra(e.target.value)} />
                 </label>
               </div>
               <button type="button" onClick={adicionarExtra} disabled={lerNumero(extraTexto) <= 0}>
-                <Icone nome="mais" tamanho={16} /> Simular extra
+                <Icone nome="mais" tamanho={16} /> Simular pagamento
               </button>
             </>
           )}
@@ -186,12 +211,12 @@ export function SimuladorCasamento({
             {amortizacoes.map((a, n) => (
               <li key={`a${n}`}>
                 <span>
-                  <strong>Extra no {nomeDe(a.contratoId)}</strong>
+                  <strong>{a.modo === "total" ? "Total do mês" : "Extra"} no {nomeDe(a.contratoId)}</strong>
                   <small className="texto-pago">
                     {formatarReais(a.valorExtra)} em {a.mes.length === 10 ? formatarData(a.mes) : nomeDoMes(a.mes)}
                   </small>
                 </span>
-                <button type="button" className="botao-icone" aria-label={`Tirar o extra no ${nomeDe(a.contratoId)}`} onClick={() => setAmortizacoes((x) => x.filter((_, k) => k !== n))}>
+                <button type="button" className="botao-icone" aria-label={`Tirar o pagamento no ${nomeDe(a.contratoId)}`} onClick={() => setAmortizacoes((x) => x.filter((_, k) => k !== n))}>
                   <Icone nome="fechar" tamanho={16} />
                 </button>
               </li>
@@ -243,12 +268,20 @@ export function SimuladorCasamento({
               )}
             </dd>
           </div>
-          {r.amortizacoesAplicadas.map((a, n) => (
+          {pendentes.map((a) => (
+            <div key={a.contratoId}>
+              <dt>Pendente no fim do prazo ({mesCurto(a.prazoMes)})</dt>
+              <dd className="texto-falta">
+                {a.nome}: <strong>{formatarReais(a.pendente)}</strong>
+              </dd>
+            </div>
+          ))}
+          {r.amortizacoesAplicadas.filter((a) => a.pendente === 0).map((a, n) => (
             <div key={n}>
               <dt>Parcela do {a.nome} depois de {mesCurto(a.mes)}</dt>
               <dd>
                 {formatarReais(a.parcelaAntes)} → <strong>{a.parcelaDepois > 0 ? formatarReais(a.parcelaDepois) : "quitado"}</strong>
-                {a.valorExtraAplicado > 0 && a.parcelaDepois > 0 && (
+                {a.valorExtraAplicado !== 0 && a.parcelaDepois > 0 && (
                   <small> nos {a.mesesSeguintes} {a.mesesSeguintes === 1 ? "mês seguinte" : "meses seguintes"}</small>
                 )}
               </dd>
@@ -264,7 +297,7 @@ export function SimuladorCasamento({
           )}
         </dl>
         <p>
-          As caixinhas do casal ({formatarReais(totalInvestido)}) cobrem <strong>{cobertura}%</strong> dos{" "}
+          As caixinhas para o casamento ({formatarReais(totalInvestido)}) cobrem <strong>{cobertura}%</strong> dos{" "}
           {formatarReais(sim.totalProjetado)} a pagar{temMudanca ? " com a simulação" : ""}.
         </p>
       </section>
@@ -301,9 +334,14 @@ export function SimuladorCasamento({
             </table>
           </div>
         )}
+        {pendentes.map((a) => (
+          <p key={a.contratoId} className="texto-falta">
+            Pendente no fim do prazo ({mesCurto(a.prazoMes)}) em {a.nome}: <strong>{formatarReais(a.pendente)}</strong>
+          </p>
+        ))}
         <p className="texto-suave">
-          “Atual” são só os contratos fechados, como estão hoje. Um extra num mês reparte o saldo que sobra pelos meses
-          seguintes até o prazo.
+          “Atual” são só os contratos fechados, como estão hoje. Um pagamento informado num mês reparte o saldo que sobra
+          pelos meses seguintes até o prazo.
         </p>
       </section>
     </div>

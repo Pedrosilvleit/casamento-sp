@@ -11,6 +11,7 @@ import {
   type LancamentoCalculo,
   type MovimentoCalculo,
   type TipoMovimento,
+  saldoInvestimento,
 } from "./casal-calculo";
 
 // ---------- abas ----------
@@ -29,7 +30,7 @@ export const ABA_CONTAS_FIXAS: DefinicaoAba = {
 };
 export const ABA_INVESTIMENTOS: DefinicaoAba = {
   nome: "Investimentos",
-  colunas: ["id", "nome", "tipo", "taxa_mensal", "observacao"],
+  colunas: ["id", "nome", "tipo", "taxa_mensal", "observacao", "finalidade"],
 };
 export const ABA_MOVIMENTOS_INVESTIMENTO: DefinicaoAba = {
   nome: "Movimentos Investimentos",
@@ -60,6 +61,7 @@ export interface LancamentoCasal extends LancamentoCalculo {
 export interface ContaFixa extends ContaFixaCalculo {
   categoriaId: string;
 }
+export type Finalidade = "casamento" | "a_decidir" | "outros";
 export interface Investimento {
   id: string;
   nome: string;
@@ -67,6 +69,7 @@ export interface Investimento {
   /** Rendimento esperado em % ao mês (0 = não informado). */
   taxaMensal: number;
   observacao: string;
+  finalidade: Finalidade;
 }
 export interface MovimentoInvestimento extends MovimentoCalculo {
   id: string;
@@ -309,12 +312,16 @@ export async function confirmarContaFixa(
 
 // ---------- investimentos ----------
 
+// Vazio (linhas antigas) = casamento.
+const finalidadeDe = (v: string | undefined): Finalidade => (v === "a_decidir" || v === "outros" ? v : "casamento");
+
 const investimentoDe = (r: Registro): Investimento => ({
   id: r.id,
   nome: r.nome.trim(),
   tipo: r.tipo,
   taxaMensal: numero(r.taxa_mensal),
   observacao: r.observacao,
+  finalidade: finalidadeDe(r.finalidade),
 });
 
 const movimentoDe = (r: Registro): MovimentoInvestimento => ({
@@ -338,17 +345,33 @@ export async function listarMovimentos(planilha: AcessoPlanilha): Promise<Movime
     .sort((a, b) => a.data.localeCompare(b.data));
 }
 
-export type DadosInvestimento = Omit<Investimento, "id">;
+export type DadosInvestimento = Omit<Investimento, "id" | "finalidade"> & { finalidade?: Finalidade };
 
 export async function salvarInvestimento(planilha: AcessoPlanilha, d: DadosInvestimento, id?: string): Promise<Investimento> {
   const nome = d.nome.replace(/\s+/g, " ").trim();
   if (!nome) throw new Error("Informe o nome do investimento (ex.: Caixinha Nubank).");
   const taxa = Number.isFinite(d.taxaMensal) && d.taxaMensal > 0 ? d.taxaMensal : 0;
   if (taxa > 20) throw new Error("A taxa é ao mês, em %. Ex.: 0,9 para 0,9% ao mês.");
-  const linha = { nome, tipo: d.tipo.trim(), taxa_mensal: String(taxa), observacao: d.observacao.trim() };
+  const linha = {
+    nome,
+    tipo: d.tipo.trim(),
+    taxa_mensal: String(taxa),
+    observacao: d.observacao.trim(),
+    // Sem informar, a edição mantém a finalidade gravada.
+    ...(d.finalidade && { finalidade: finalidadeDe(d.finalidade) }),
+  };
   return investimentoDe(
     id ? await planilha.atualizar(ABA_INVESTIMENTOS, id, linha) : await planilha.adicionar(ABA_INVESTIMENTOS, linha),
   );
+}
+
+/** Quanto está guardado para o casamento (cobertura) e quanto ainda está a decidir. */
+export function guardadoPorFinalidade(investimentos: Investimento[], movimentos: MovimentoInvestimento[]) {
+  const soma = (f: Finalidade) =>
+    investimentos
+      .filter((i) => i.finalidade === f)
+      .reduce((t, i) => t + Math.round(saldoInvestimento(movimentos.filter((m) => m.investimentoId === i.id)) * 100), 0) / 100;
+  return { casamento: soma("casamento"), aDecidir: soma("a_decidir") };
 }
 
 export async function excluirInvestimento(planilha: AcessoPlanilha, id: string): Promise<void> {

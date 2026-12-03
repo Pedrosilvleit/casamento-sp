@@ -102,7 +102,7 @@ describe("projeção mês a mês dos contratos", () => {
       meses: [],
       picoMensal: null,
       mediaMensal: 0,
-      totalProjetado: 0,
+      totalProjetado: 0, pendente: 0,
     });
   });
 });
@@ -170,7 +170,7 @@ describe("simulação do casamento", () => {
     expect(meses.at(-1)!.saldoDevedorFimMes).toBe(0);
     expect(s.cronogramaSimulado.totalProjetado).toBe(27108.56);
     expect(s.amortizacoesAplicadas).toEqual([
-      { contratoId: "buffet", nome: "Buffet", mes: "2026-12", valorExtraAplicado: 5000, parcelaAntes: 3388.57, parcelaDepois: 2555.24, mesesSeguintes: 6 },
+      { contratoId: "buffet", nome: "Buffet", mes: "2026-12", valorExtraAplicado: 5000, parcelaAntes: 3388.57, parcelaDepois: 2555.24, mesesSeguintes: 6, pendente: 0 },
     ]);
     expect(s.reducaoPicoMensal).toBe(-5000);
     const dez = s.comparativoMeses.find((m) => m.mes === "2026-12")!;
@@ -219,5 +219,50 @@ describe("simulação do casamento", () => {
     expect(s.novoTotalComprometido).toBe(52600 + 6000 + 3000);
     expect(s.economiaMediaMensal).toBeLessThan(0); // a média mensal sobe
     expect(s.cronogramaAtual.totalProjetado).toBe(27108.56);
+  });
+});
+
+describe("simulação pelo valor total do mês", () => {
+  const simular = (mes: string, valorExtra: number) =>
+    simularFinanceiroCasamento(resumir([BUFFET], "2026-11-05"), "2026-11-05", {
+      amortizacoes: [{ contratoId: "buffet", mes, valorExtra, modo: "total" }],
+    });
+  const total = (s: ReturnType<typeof simular>) => soma(s.cronogramaSimulado.meses.map((m) => m.totalMes));
+  const no = (s: ReturnType<typeof simular>, mes: string) => s.cronogramaSimulado.meses.find((m) => m.mes === mes)?.totalMes;
+
+  it("o valor é o pagamento do mês, maior ou menor que a parcela, sem somar", () => {
+    for (const [valor, maior] of [[5000, false], [1000, true]] as const) {
+      const s = simular("2026-12", valor);
+      expect(no(s, "2026-12")).toBe(valor);
+      expect(s.amortizacoesAplicadas[0].parcelaDepois > s.amortizacoesAplicadas[0].parcelaAntes).toBe(maior);
+      expect(total(s)).toBe(s.cronogramaAtual.totalProjetado);
+    }
+  });
+
+  it("não passa do saldo devedor; no último mês o que falta continua pendente", () => {
+    const cheio = simular("2026-12", 100000);
+    expect(total(cheio)).toBe(cheio.cronogramaAtual.totalProjetado);
+    expect(cheio.amortizacoesAplicadas[0].parcelaDepois).toBe(0);
+  });
+
+  it("no último mês a sobra fica pendente, sem parcela depois do prazo", () => {
+    const fim = simular("2027-06", 100);
+    const sim = fim.cronogramaSimulado;
+    const devido = no(simular("2027-06", 100000), "2027-06")!;
+    expect(no(fim, "2027-06")).toBe(100);
+    expect(sim.meses.at(-1)!.mes).toBe("2027-06");
+    expect(sim.pendente).toBe(soma([devido, -100]));
+    expect(sim.totalProjetado).toBe(fim.cronogramaAtual.totalProjetado);
+    expect(sim.meses.at(-1)!.saldoDevedorFimMes).toBe(sim.pendente);
+    expect(fim.amortizacoesAplicadas[0]).toMatchObject({ mesesSeguintes: 0, parcelaDepois: 0, pendente: sim.pendente });
+  });
+
+  it("dois lançamentos no último mês não somem com a sobra; mês depois do prazo não muda nada", () => {
+    const dois = simularFinanceiroCasamento(resumir([BUFFET], "2026-11-05"), "2026-11-05", {
+      amortizacoes: [100, 50].map((valorExtra) => ({ contratoId: "buffet", mes: "2027-06", valorExtra })),
+    });
+    expect(total(dois) * 100 + dois.cronogramaSimulado.pendente * 100).toBeCloseTo(dois.cronogramaAtual.totalProjetado * 100);
+    const depois = simular("2027-07", 100);
+    expect(depois.cronogramaSimulado).toEqual(depois.cronogramaAtual);
   });
 });

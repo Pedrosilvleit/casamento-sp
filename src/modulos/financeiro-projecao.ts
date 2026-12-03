@@ -142,7 +142,10 @@ export interface CronogramaCasamento {
   meses: MesProjetado[];
   picoMensal: { mes: string; valor: number } | null;
   mediaMensal: number;
+  /** Inclui o `pendente`. */
   totalProjetado: number;
+  /** O que sobra sem parcela depois do último mês do prazo (só na simulação). */
+  pendente: number;
 }
 
 /** Um contrato no cronograma: parcelas por mês, em centavos. */
@@ -154,6 +157,8 @@ interface Linha {
   /** Último mês para pagar (o mês do prazo). */
   ultimoMes: string;
   parcelas: Map<string, number>;
+  /** Centavos que ficaram sem pagar no último mês. */
+  pendente?: number;
 }
 
 /**
@@ -204,11 +209,12 @@ function linhasDosContratos(resumos: ResumoContrato[], hoje: string, incluirPlan
 function montarCronograma(linhas: Linha[], hoje: string): CronogramaCasamento {
   const mesAtual = hoje.slice(0, 7);
   const todos = linhas.flatMap((l) => [...l.parcelas].filter(([, v]) => v > 0).map(([mes]) => mes));
-  if (todos.length === 0) return { meses: [], picoMensal: null, mediaMensal: 0, totalProjetado: 0 };
+  const pendente = linhas.reduce((t, l) => t + (l.pendente ?? 0), 0);
+  if (todos.length === 0) return { meses: [], picoMensal: null, mediaMensal: 0, totalProjetado: reais(pendente), pendente: reais(pendente) };
 
   const ultimo = todos.reduce((a, b) => (b > a ? b : a));
   const primeiro = todos.reduce((a, b) => (b < a ? b : a), mesAtual);
-  const totalCent = linhas.reduce((t, l) => t + [...l.parcelas.values()].reduce((s, v) => s + v, 0), 0);
+  const totalCent = linhas.reduce((t, l) => t + [...l.parcelas.values()].reduce((s, v) => s + v, 0), 0) + pendente;
 
   const meses: MesProjetado[] = [];
   let acumulado = 0;
@@ -235,6 +241,7 @@ function montarCronograma(linhas: Linha[], hoje: string): CronogramaCasamento {
     picoMensal: pico ? { mes: pico.mes, valor: pico.totalMes } : null,
     mediaMensal: reais(Math.round(totalCent / meses.length)),
     totalProjetado: reais(totalCent),
+    pendente: reais(pendente),
   };
 }
 
@@ -258,6 +265,8 @@ export interface AmortizacaoSimulada {
   /** AAAA-MM ou AAAA-MM-DD */
   mes: string;
   valorExtra: number;
+  /** "total": o valor é o pagamento do mês. "extra" (sem informar): soma à parcela. */
+  modo?: "total" | "extra";
 }
 
 export interface NovoContratoSimulado {
@@ -292,13 +301,15 @@ export interface AmortizacaoAplicada {
   contratoId: string;
   nome: string;
   mes: string;
-  /** O extra que coube (nunca passa do saldo do contrato). */
+  /** Quanto o mês mudou em relação à parcela (nunca passa do saldo; negativo = pagou menos). */
   valorExtraAplicado: number;
   /** Parcela do mês seguinte, antes e depois de abater (0 = quitou). */
   parcelaAntes: number;
   parcelaDepois: number;
   /** Meses que sobram depois do mês do extra. */
   mesesSeguintes: number;
+  /** Sem pagar no fim do prazo, depois deste lançamento. */
+  pendente: number;
 }
 
 export interface ResultadoSimulacaoCasamento {
@@ -321,17 +332,18 @@ function aplicarAmortizacao(linha: Linha, a: AmortizacaoSimulada, mesAtual: stri
   const mes = mesAlvo < mesAtual ? mesAtual : mesAlvo;
   const seguinte = somarMeses(mes, 1);
   const parcelaAntes = linha.parcelas.get(seguinte) ?? 0;
-  const restante = [...linha.parcelas].filter(([m]) => m >= mes).reduce((t, [, v]) => t + v, 0);
+  const restante = [...linha.parcelas].filter(([m]) => m >= mes).reduce((t, [, v]) => t + v, linha.pendente ?? 0);
   const doMes = linha.parcelas.get(mes) ?? 0;
-  const pagoNoMes = Math.min(doMes + Math.max(0, centavos(a.valorExtra)), restante);
-  const extra = pagoNoMes - doMes;
+  const pagoNoMes = Math.min((a.modo === "total" ? 0 : doMes) + Math.max(0, centavos(a.valorExtra)), restante);
+  // Depois do prazo não há o que mudar.
+  const extra = mes > linha.ultimoMes ? 0 : pagoNoMes - doMes;
 
-  if (extra > 0) {
+  if (extra !== 0) {
     for (const m of [...linha.parcelas.keys()]) if (m >= mes) linha.parcelas.delete(m);
     linha.parcelas.set(mes, pagoNoMes);
     const novoSaldo = restante - pagoNoMes;
-    const ultimo = linha.ultimoMes > mes ? linha.ultimoMes : seguinte;
-    for (const [m, v] of distribuir(novoSaldo, seguinte, ultimo)) linha.parcelas.set(m, v);
+    if (mes < linha.ultimoMes) for (const [m, v] of distribuir(novoSaldo, seguinte, linha.ultimoMes)) linha.parcelas.set(m, v);
+    else linha.pendente = novoSaldo;
   }
 
   return {
@@ -342,6 +354,7 @@ function aplicarAmortizacao(linha: Linha, a: AmortizacaoSimulada, mesAtual: stri
     parcelaAntes: reais(parcelaAntes),
     parcelaDepois: reais(linha.parcelas.get(seguinte) ?? 0),
     mesesSeguintes: mesesEntre(seguinte, linha.ultimoMes),
+    pendente: reais(linha.pendente ?? 0),
   };
 }
 

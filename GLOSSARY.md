@@ -19,3 +19,11 @@ Termos do painel do casamento, como o Pedro e a Sophia usam.
 - **Link pessoal**: `/convite?c=<id do convidado>`. Abre direto no convite daquela pessoa ("Para Família X" no envelope).
 - **Grupo do convite**: quem responde junto: o convidado e os outros da mesma família, sem vagas reservadas e sem fornecedores.
 - **Resposta individual**: no site do convite, quem procura "Por nome" confirma só a própria presença, mesmo tendo família. "Por família" responde por todos do grupo.
+
+## Dinheiro guardado e simulação
+
+- **Finalidade**: para que é o dinheiro de um investimento: casamento, a decidir ou outros. Sem escolha, casamento.
+- **Guardado a decidir**: soma dos investimentos ainda sem destino. Entra no total investido, não na cobertura.
+- **Cobertura das caixinhas**: quanto do que falta pagar do casamento os investimentos de finalidade casamento já cobrem.
+- **Total no mês**: na simulação, o pagamento inteiro de um contrato naquele mês. O **extra** é o que se soma à parcela.
+- **Pendente no fim do prazo**: o que sobra quando o último mês do prazo não quita o contrato. Não é parcela nova nem prorrogação.

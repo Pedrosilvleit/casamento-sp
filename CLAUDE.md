@@ -1,5 +1,7 @@
 ## Agent skills
 
+Em tarefas de código, usar sempre a skill `ponytail:ponytail` (nível full).
+
 ### Issue tracker
 
 Issues are tracked as local markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.

@@ -212,6 +212,14 @@ export function FormularioInvestimento({ investimento }: { investimento?: Invest
         </label>
       </div>
       <label>
+        Para que é este dinheiro
+        <select name="finalidade" defaultValue={investimento?.finalidade ?? "casamento"}>
+          <option value="casamento">Casamento</option>
+          <option value="a_decidir">A decidir</option>
+          <option value="outros">Outros</option>
+        </select>
+      </label>
+      <label>
         Observação <span className="opcional">opcional</span>
         <input name="observacao" defaultValue={investimento?.observacao} />
       </label>

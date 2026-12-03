@@ -19,6 +19,9 @@ import {
   salvarConfigCasal,
   salvarContaFixa,
   salvarInvestimento,
+  guardadoPorFinalidade,
+  listarInvestimentos,
+  listarMovimentos,
   salvarTetoCasamento,
 } from "./casal";
 
@@ -141,5 +144,25 @@ describe("teto do casamento", () => {
     const bruto = (await planilha.lerAbaBruta("Config Casal"))!;
     expect(bruto.slice(1).map((l) => l.slice(1))).toEqual([["teto_casamento", "75000.50"]]);
     await expect(salvarTetoCasamento(planilha, -1)).rejects.toThrow("zero");
+  });
+});
+
+describe("finalidade do dinheiro guardado", () => {
+  it("vazio é casamento; a decidir e outros ficam fora da cobertura; editar sem informar mantém", async () => {
+    const planilha = new PlanilhaEmMemoria();
+    const base = { tipo: "", taxaMensal: 0, observacao: "" };
+    const guardar = async (nome: string, valor: number, finalidade?: "a_decidir" | "outros") => {
+      const i = await salvarInvestimento(planilha, { ...base, nome, finalidade });
+      await adicionarMovimento(planilha, { investimentoId: i.id, data: "2026-12-01", tipo: "saldo", valor, observacao: "" });
+      return i;
+    };
+    expect((await guardar("Antiga", 100)).finalidade).toBe("casamento");
+    const d = await guardar("Presente", 250.5, "a_decidir");
+    await guardar("Viagem", 40, "outros");
+    expect((await salvarInvestimento(planilha, { ...base, nome: "Presente" }, d.id)).finalidade).toBe("a_decidir");
+    const totais = async () => guardadoPorFinalidade(await listarInvestimentos(planilha), await listarMovimentos(planilha));
+    expect(await totais()).toEqual({ casamento: 100, aDecidir: 250.5 });
+    await salvarInvestimento(planilha, { ...base, nome: "Presente", finalidade: "casamento" }, d.id);
+    expect(await totais()).toEqual({ casamento: 350.5, aDecidir: 0 });
   });
 });

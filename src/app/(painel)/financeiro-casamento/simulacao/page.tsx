@@ -1,8 +1,8 @@
-import { hojeIso } from "@/lib/formato";
+import Link from "next/link";
+import { formatarReais, hojeIso } from "@/lib/formato";
 import { obterPlanilha } from "@/lib/planilha";
 import { exigirUsuario } from "@/lib/sessao";
-import { saldoInvestimento } from "@/modulos/casal-calculo";
-import { carregarCasal } from "@/modulos/casal";
+import { carregarCasal, guardadoPorFinalidade } from "@/modulos/casal";
 import { resumirFinanceiro } from "@/modulos/financeiro-casamento";
 import { SimuladorCasamento } from "./SimuladorCasamento";
 
@@ -13,10 +13,7 @@ export default async function PaginaSimulacaoCasamento() {
   const hoje = hojeIso();
   const planilha = obterPlanilha();
   const [{ resumos }, casal] = await Promise.all([resumirFinanceiro(planilha, hoje), carregarCasal(planilha)]);
-  const totalInvestido = casal.investimentos.reduce(
-    (t, i) => t + saldoInvestimento(casal.movimentos.filter((m) => m.investimentoId === i.id)),
-    0,
-  );
+  const guardado = guardadoPorFinalidade(casal.investimentos, casal.movimentos);
 
   return (
     <>
@@ -25,12 +22,18 @@ export default async function PaginaSimulacaoCasamento() {
           <p className="sobretitulo">Financeiro · Casamento</p>
           <h1>Simulação</h1>
           <p className="texto-suave">
-            E se…? Abata um valor extra num contrato (o 13º no buffet, por exemplo), teste uma cotação nova ou inclua os
+            E se…? Mude o pagamento de um mês num contrato (o 13º no buffet, por exemplo), teste uma cotação nova ou inclua os
             itens planejados, e veja como ficam as parcelas de cada mês. Nada aqui é gravado.
           </p>
         </div>
       </header>
-      <SimuladorCasamento resumos={resumos} hoje={hoje} totalInvestido={Math.round(totalInvestido * 100) / 100} />
+      {guardado.aDecidir > 0 && (
+        <p className="texto-suave">
+          Guardado a decidir: <strong>{formatarReais(guardado.aDecidir)}</strong> (fora da cobertura).{" "}
+          <Link href="/casal/investimentos">Ver investimentos</Link>
+        </p>
+      )}
+      <SimuladorCasamento resumos={resumos} hoje={hoje} totalInvestido={guardado.casamento} />
     </>
   );
 }
